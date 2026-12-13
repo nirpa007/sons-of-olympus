@@ -52034,6 +52034,27 @@ void main() {
     });
   }
   $("bload").onclick = () => loadMenu();
+  function newGame(btn, md, so) {
+    if (!btn.dataset.ok) {
+      btn.dataset.ok = 1;
+      const t = btn.textContent;
+      btn.textContent = "Start over? Press again";
+      setTimeout(() => {
+        btn.dataset.ok = "";
+        btn.textContent = t;
+      }, 3500);
+      return;
+    }
+    btn.dataset.ok = "";
+    try {
+      localStorage.removeItem(key(md, so));
+    } catch (e) {
+    }
+    pick2(md, so);
+  }
+  $("wSn").onclick = () => newGame($("wSn"), 1, 0);
+  $("wRn").onclick = () => newGame($("wRn"), 1, 1);
+  $("b2n").onclick = () => newGame($("b2n"), 2, 0);
   $("b1").onclick = () => who();
   $("wS").onclick = () => pick2(1, 0);
   $("wR").onclick = () => pick2(1, 1);
