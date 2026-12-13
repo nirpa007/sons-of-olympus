@@ -38102,6 +38102,7 @@ void main() {
     });
     const hipPos = new Float32Array(n * 3);
     const Qd = new Quaternion(), Qw = new Quaternion(), Pw = new Quaternion(), tmp3 = new Vector3(), wq = {};
+    let G0 = null;
     const inv0 = {};
     for (const [s] of pairs) inv0[s] = src2.q[s].clone().invert();
     const tgtParentRestW = (b) => {
@@ -38114,6 +38115,9 @@ void main() {
       times[i2] = t;
       mixer.setTime(t);
       srcRoot.updateMatrixWorld(true);
+      if (i2 === 0 && o.fixRoot) {
+        G0 = src2.B[hipS[0]].getWorldQuaternion(new Quaternion()).multiply(inv0[hipS[0]]).invert();
+      }
       for (const b of tgtOrder) {
         const sn = s2t[b.name];
         let parentW;
@@ -38123,6 +38127,7 @@ void main() {
         if (sn) {
           const Qs = src2.B[sn].getWorldQuaternion(Qw);
           Qd.copy(Qs).multiply(inv0[sn]);
+          if (G0) Qd.premultiply(G0);
           W2 = Qd.clone().multiply(tgt.q[b.name]);
         } else {
           W2 = parentW.clone().multiply(b.quaternion);
@@ -38140,6 +38145,7 @@ void main() {
         d.z = 0;
       }
       if (o.noRise) d.y = Math.min(d.y, 0);
+      if (o.noHip) d.set(0, 0, 0);
       const hp = tgt.B[TH].parent;
       const lp = tgt.p[TH].clone().add(d);
       hp.worldToLocal(lp);
@@ -42138,8 +42144,13 @@ void main() {
     }, void 0, () => res())))).then(() => {
       if (!(PBR[n] && PBR[n].d && PBR[n].n && PBR[n].a)) delete PBR[n];
     })));
-    const MIX = ["idle", "walk", "run", "jump", "air", "land", "cast", "cast2", "pick", "look", "win", "cheer", "sneak", "stairs", "sit"];
+    const MIX = ["idle", "walk", "run", "jump", "air", "land", "cast", "cast2", "pick", "look", "win", "cheer", "sneak", "stairs", "sit", "spellcast", "cast1h", "jumprun", "jumpup", "stop", "open", "push", "crouch", "happy", "wave", "talk", "fly", "swim", "k_cast", "k_cast2", "k_ready", "k_enter", "k_omni"];
     const mf = {};
+    let kM = null;
+    try {
+      kM = await FL.loadAsync(Q + "mix/k_model.fbx");
+    } catch (e) {
+    }
     await Promise.all(MIX.map(async (n) => {
       try {
         mf[n] = await FL.loadAsync(Q + "mix/" + n + ".fbx");
@@ -42147,6 +42158,12 @@ void main() {
         console.warn("mix", n, e);
       }
     }));
+    const KI = { "B-hips": "Hips", "B-spine": "Spine", "B-chest": "Spine2", "B-neck": "Neck", "B-head": "Head", "B-thighL": "LeftUpLeg", "B-shinL": "LeftLeg", "B-footL": "LeftFoot", "B-toeL": "LeftToeBase", "B-thighR": "RightUpLeg", "B-shinR": "RightLeg", "B-footR": "RightFoot", "B-toeR": "RightToeBase" };
+    for (const s of ["L", "R"]) {
+      const S2 = s === "L" ? "Left" : "Right";
+      Object.assign(KI, { ["B-shoulder" + s]: S2 + "Shoulder", ["B-upperArm" + s]: S2 + "Arm", ["B-forearm" + s]: S2 + "ForeArm", ["B-hand" + s]: S2 + "Hand" });
+      for (const [k, v] of [["index", "Index"], ["middle", "Middle"], ["ring", "Ring"], ["pinky", "Pinky"], ["thumb", "Thumb"]]) for (let i2 = 1; i2 <= 3; i2++) KI["B-" + k + (k === "thumb" || k === "pinky" ? "0" + i2 : "Finger0" + i2) + s] = S2 + "Hand" + v + i2;
+    }
     for (const hk of ["shaked", "rotem"]) {
       const H = A.heroes[hk];
       if (!H) continue;
@@ -42154,11 +42171,29 @@ void main() {
         const f = mf[n];
         const clip = f.animations && f.animations[0];
         if (!clip) continue;
+        const ki = n.startsWith("k_");
+        if (ki && !clip.__fixed) {
+          clip.__fixed = 1;
+          const rt = clip.tracks.filter((t) => /^B-root\./.test(t.name));
+          let rb = null;
+          kM.traverse((o) => {
+            if (o.name === "B-root") rb = o;
+          });
+          if (rb) {
+            for (const t of rt) {
+              const v = t.values;
+              if (/quaternion$/.test(t.name)) rb.quaternion.set(v[0], v[1], v[2], v[3]);
+              if (/position$/.test(t.name)) rb.position.set(v[0], v[1], v[2]);
+            }
+          }
+          clip.tracks = clip.tracks.filter((t) => !/^B-root\./.test(t.name));
+        }
+        if (ki && !kM) continue;
         try {
-          H.clips[n] = retarget(f, clip, H.scene, MX2MX, { inPlace: true, noRise: n === "jump" || n === "land" || n === "air", srcHead: "mixamorigHead", name: n });
+          H.clips[n] = retarget(ki ? kM : f, clip, H.scene, ki ? ((x2) => KI[x2]) : MX2MX, { inPlace: true, noRise: /^(jump|land|air|jumpup|jumprun)$/.test(n), noHip: ki, fixRoot: ki, srcHead: ki ? "B-head" : "mixamorigHead", name: n });
         } catch (e) {
           console.warn("mixRT", n, e);
-          window.__mixErr = e.stack;
+          window.__mixErr = (window.__mixErr || "") + n + ":" + e.message + " ";
         }
       }
     }
@@ -45301,7 +45336,7 @@ void main() {
     }
     W.root = new Group();
     scene.add(W.root);
-    Object.assign(W, { ceils: [], boxes: [], circles: [], things: [], targets: [], foes: [], upd: [], occ: [], goals: [], fx: [], projs: [], floor: () => 0, killY: -14, cam: { dist: 11, h: 7, yaw: 0, pitch: 0.55, fixed: false, fov: 55 }, spawn: [V(0, 0, 0), V(1.5, 0, 0)], busy: 0, done: false, lights: 0, lumos: false, mode: "walk", onFinish: null, hintI: 0, hints: [], split: false, noCast: false, camZones: [], cloakOn: false });
+    Object.assign(W, { broom: false, ceils: [], boxes: [], circles: [], things: [], targets: [], foes: [], upd: [], occ: [], goals: [], fx: [], projs: [], floor: () => 0, killY: -14, cam: { dist: 11, h: 7, yaw: 0, pitch: 0.55, fixed: false, fov: 55 }, spawn: [V(0, 0, 0), V(1.5, 0, 0)], busy: 0, done: false, lights: 0, lumos: false, mode: "walk", onFinish: null, hintI: 0, hints: [], split: false, noCast: false, camZones: [], cloakOn: false });
     CC = null;
     if (INS) closeInspect();
     scene.fog = null;
@@ -46197,9 +46232,11 @@ void main() {
     p.cd = 0.45;
     sfx("cast");
     if (p.acts.cast && (p.spd || 0) < 0.6 && p.ground) {
-      play(p, id === "stupefy" || id === "expelliarmus" || id === "incendio" ? "cast2" : "cast", { once: true, force: true, speed: id === "stupefy" || id === "expelliarmus" || id === "incendio" ? 1.7 : 1.5, fade: 0.12 });
+      const big = id === "stupefy" || id === "expelliarmus" || id === "incendio";
+      const an = big ? p.acts.k_cast2 ? "k_cast2" : "cast2" : p.acts.k_cast ? "k_cast" : "cast";
+      play(p, an, { once: true, force: true, speed: big ? 1.35 : 1.3, fade: 0.1 });
       p.act = "cast";
-      p.actT = 0.75;
+      p.actT = big ? 0.95 : 0.85;
     } else p.castT = 0.6;
     if (id === "cloak") {
       W.cloakOn = !W.cloakOn;
@@ -46368,6 +46405,7 @@ void main() {
       p.vx = (p.vx || 0) + (tvx - (p.vx || 0)) * Math.min(1, dt * acc);
       p.vz = (p.vz || 0) + (tvz - (p.vz || 0)) * Math.min(1, dt * acc);
       p.spd = Math.hypot(p.vx, p.vz);
+      p.lastSpd = Math.max(p.spd, (p.lastSpd || 0) - dt * 4);
       if (p.spd > 0.05) {
         const nx = p.x + p.vx * dt, nz = p.z + p.vz * dt;
         const o2 = W.players.find((q) => q !== p);
@@ -46395,9 +46433,11 @@ void main() {
       if (p.ground && free && press("jump") && p.frozen <= 0) {
         p.vy = 8;
         p.ground = false;
-        play(p, "jump", { once: true, force: true, speed: p.acts.cast ? 1.35 : 1.3, fade: 0.08 });
-        if (p.acts.cast && p.acts.jump) {
-          p.acts.jump.time = 0.38;
+        const rj = (p.spd || 0) > 3.5 && p.acts.jumprun, sj = !rj && p.acts.jumpup;
+        const jn = rj ? "jumprun" : sj ? "jumpup" : "jump";
+        play(p, jn, { once: true, force: true, speed: 1.35, fade: 0.08 });
+        if (p.acts[jn] && (rj || sj || p.acts.cast)) {
+          p.acts[jn].time = rj ? 0.25 : 0.42;
         }
         p.act = "jump";
         p.actT = 0.55;
@@ -46437,6 +46477,12 @@ void main() {
           const a = p.acts[an];
           if (a) a.timeScale = run ? Math.max(0.8, Math.min(1.25, p.spd / 5.8)) : Math.max(0.55, Math.min(1.5, p.spd / 3.6));
         } else {
+          if ((p.lastSpd || 0) > 4.6 && p.acts.stop && p.ground) {
+            play(p, "stop", { once: true, force: true, fade: 0.15, speed: 1.3 });
+            p.act = "stop";
+            p.actT = 0.55;
+            p.lastSpd = 0;
+          }
           p.idleT = (p.idleT || 0) + dt;
           if (p.idleT > 12 && p.acts.look) {
             p.idleT = -6;
@@ -46457,6 +46503,7 @@ void main() {
       }
     }
     if (W.mode === "fly" && p.fly) p.fly(p, I, dt, press);
+    if (W.mode === "fly" && p.fly && W.broom && p.acts.fly) play(p, "fly", { fade: 0.3 });
     if (p.carry) {
       const c = p.carry;
       c.obj.position.set(p.x + Math.sin(p.face) * 0.55, p.y + 1.25, p.z + Math.cos(p.face) * 0.55);
@@ -46522,10 +46569,14 @@ void main() {
       sfx("bad");
       return;
     }
-    if (p.acts.pick && /PICK|TAKE|GRAB|SEARCH|LIFT|OPEN|BREAD|FIRE SCREEN/i.test(t.label || "") && p.ground) {
-      play(p, "pick", { once: true, force: true, speed: 1.8, fade: 0.15 });
-      p.act = "pick";
-      p.actT = 0.9;
+    if (p.ground) {
+      const L = t.label || "";
+      const an = /DOOR|OPEN THE/i.test(L) && p.acts.open ? "open" : /LIFT|PUSH|MOVE|HEAVY/i.test(L) && p.acts.push ? "push" : /PICK|TAKE|GRAB|SEARCH|BREAD|FIRE SCREEN|RUG/i.test(L) && p.acts.pick ? "pick" : null;
+      if (an) {
+        play(p, an, { once: true, force: true, speed: an === "push" ? 1.4 : 1.8, fade: 0.15 });
+        p.act = an;
+        p.actT = an === "push" ? 1.1 : 0.9;
+      }
     }
     if (t.carry) {
       if (t.held) return;
@@ -48489,6 +48540,7 @@ void main() {
       setBloom(0.4, 0.9);
       W2.cam = { dist: 9, h: 4, yaw: 0, pitch: 0.25, fov: 62, follow: true };
       W2.mode = "fly";
+      W2.broom = true;
       W2.split = two;
       W2.floor = () => 0;
       const gr = mesh(W2.root, new CircleGeometry(160, 48), M("grass", { rep: [40, 40] }), 0, 0, 0, 0, false);
