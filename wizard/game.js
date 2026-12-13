@@ -56048,6 +56048,15 @@ void main() {
       if (m.isMesh) m.castShadow = false;
     });
     (o.par || W.root).add(g);
+    if (o.solid === void 0 && !o.par && !o.raw) {
+      const hh = bb.size.y * s, fp = Math.max(bb.size.x, bb.size.z) * s;
+      let fl2 = 0;
+      try {
+        fl2 = W.floor(x2, z);
+      } catch (e) {
+      }
+      if (hh > 0.55 && fp > 0.3 && fp < 14 && y - fl2 < 0.35) o.solid = 0.8;
+    }
     if (o.solid) {
       const c = Math.abs(Math.cos(ry)), sn = Math.abs(Math.sin(ry));
       const w = bb.size.x * s, d = bb.size.z * s;
@@ -60742,7 +60751,7 @@ void main() {
           q.o.rotation.y = -q.a;
         }
       });
-      const CARDS = [[-6, 330, "MERLIN"], [78, 300, "MORGANA"], [-200, 140, "CIRCE"], [-110, 60, "PARACELSUS"], [40, -60, "AGRIPPA"], [200, -180, "PTOLEMY"], [150, -120, "HENGIST"], [-140, -336, "BERTIE BOTT"], [-60, -336, "ALBUS DUMBLEDORE"], [0, -418, "GODRIC GRYFFINDOR"], [-55, -405, "HELGA HUFFLEPUFF"], [55, -405, "ROWENA RAVENCLAW"], [30, -445, "SALAZAR SLYTHERIN"], [240, -470, "GWENOG JONES"], [260, -360, "ROD. PLUMPTON"], [-260, -420, "THE HEADLESS HUNT"], [320, 60, "ANDROS"], [-320, 250, "URIC THE ODDBALL"], [110, 180, "CORNELIUS AGRIPPA"], [-30, 180, "DAISY DODDERIDGE"]];
+      const CARDS = [[-6, 330, "MERLIN"], [78, 300, "MORGANA"], [-200, 140, "CIRCE"], [-110, 60, "PARACELSUS"], [40, -60, "AGRIPPA"], [200, -180, "PTOLEMY"], [150, -108, "HENGIST"], [-140, -336, "BERTIE BOTT"], [-60, -336, "ALBUS DUMBLEDORE"], [0, -418, "GODRIC GRYFFINDOR"], [-55, -405, "HELGA HUFFLEPUFF"], [55, -405, "ROWENA RAVENCLAW"], [30, -445, "SALAZAR SLYTHERIN"], [240, -470, "GWENOG JONES"], [260, -360, "ROD. PLUMPTON"], [-260, -420, "THE HEADLESS HUNT"], [320, 60, "ANDROS"], [-320, 250, "URIC THE ODDBALL"], [110, 180, "CORNELIUS AGRIPPA"], [-30, 180, "DAISY DODDERIDGE"]];
       const got = ctx2.cards();
       CARDS.forEach(([x2, z, n], i2) => {
         if (got.includes(i2)) return;
@@ -60820,15 +60829,31 @@ void main() {
   function fade(on) {
     $("fade").classList.toggle("on", on);
   }
+  function lastGame() {
+    try {
+      return JSON.parse(localStorage.getItem("wq_last") || "null");
+    } catch (e) {
+      return null;
+    }
+  }
+  function setLast() {
+    try {
+      localStorage.setItem("wq_last", JSON.stringify({ m: mode, s: solo }));
+    } catch (e) {
+    }
+  }
   function title() {
     $("fa").src = PORT.S;
     $("fb").src = PORT.R;
     show("title");
     $("hud").classList.add("hide");
     playMusic("mystery");
-    const s1 = load(1, 0), s1r = load(1, 1), s2 = load(2);
-    $("c1").textContent = s1.lv > 0 || s1r.lv > 0 ? "Continue the adventure" : "Start the adventure";
-    $("c2").textContent = s2.lv > 0 ? "Continue together" : "Start the adventure together";
+    const L = lastGame();
+    const sv = L && load(L.m, L.s);
+    const ok = sv && (sv.lv > 0 || sv.cur != null);
+    $("bcont").disabled = !ok;
+    $("bcont").style.opacity = ok ? 1 : 0.4;
+    $("ccont").textContent = ok ? modeName(L.m, L.s) + " \xB7 " + QUEST[Math.min(sv.lv, QUEST.length - 1)].n : "no game yet";
     $("padinfo").textContent = padCount() ? "\u{1F3AE} " + padCount() + " controller(s) ready" : "Keyboard ready \xB7 press \u{1F3AE} to connect Joy-Cons";
   }
   function who() {
@@ -60837,8 +60862,8 @@ void main() {
     show("who");
     $("wSi").src = PORT.S;
     $("wRi").src = PORT.R;
-    $("wSc").textContent = load(1, 0).lv > 0 ? "Continue" : "New adventure";
-    $("wRc").textContent = load(1, 1).lv > 0 ? "Continue" : "New adventure";
+    $("w2i").src = PORT.S;
+    $("w2j").src = PORT.R;
   }
   function pick2(m, s = 0) {
     audioInit();
@@ -60847,6 +60872,7 @@ void main() {
     solo = m === 1 ? s : 0;
     W.solo = solo;
     SAVE = load(m);
+    setLast();
     show(null);
     $("hud").classList.remove("hide");
     $("ph0").querySelector("img").src = solo ? PORT.R : PORT.S;
@@ -61023,10 +61049,11 @@ void main() {
     let any = false;
     for (const [md, so] of [[1, 0], [1, 1], [2, 0]]) {
       h += '<h3 style="margin:10px 0 4px">' + modeName(md, so) + '</h3><div class="opts">';
-      for (let n = 1; n <= 3; n++) {
+      for (let n = 0; n <= 3; n++) {
         const j = slotInfo(md, so, n);
+        if (n === 0 && !j) continue;
         if (j) any = true;
-        h += '<button class="pbtn" ' + (j ? 'data-l="' + md + "," + so + "," + n + '"' : 'disabled style="opacity:.4"') + ">Slot " + n + (j ? "<br><small>" + j.q + "<br>" + j.place + " \xB7 " + when(j.t) + "</small>" : "<br><small>empty</small>") + "</button>";
+        h += '<button class="pbtn" ' + (j ? 'data-l="' + md + "," + so + "," + n + '"' : 'disabled style="opacity:.4"') + ">" + (n ? "Slot " + n : "Game before<br>last NEW GAME") + (j ? "<br><small>" + j.q + "<br>" + j.place + " \xB7 " + when(j.t) + "</small>" : "<br><small>empty</small>") + "</button>";
       }
       h += "</div>";
     }
@@ -61040,6 +61067,7 @@ void main() {
         mode = md;
         solo = md === 1 ? so : 0;
         W.solo = solo;
+        setLast();
         SAVE = Object.assign(blank(), j.data);
         try {
           localStorage.setItem(key(mode), JSON.stringify(SAVE));
@@ -61057,32 +61085,30 @@ void main() {
     });
   }
   $("bload").onclick = () => loadMenu();
-  function newGame(btn, md, so) {
-    if (!btn.dataset.ok) {
-      btn.dataset.ok = 1;
-      const t = btn.textContent;
-      btn.textContent = "Start over? Press again";
-      setTimeout(() => {
-        btn.dataset.ok = "";
-        btn.textContent = t;
-      }, 3500);
-      return;
+  function newGame(md, so) {
+    const old = load(md, so);
+    if (old.lv > 0 || old.cur != null) {
+      const pos = old.pos;
+      try {
+        localStorage.setItem(SK(md, so, 0), JSON.stringify({ t: Date.now(), place: pos ? placeName(pos[0], pos[1]) : "", q: QUEST[Math.min(old.lv, QUEST.length - 1)].n, data: old }));
+      } catch (e) {
+      }
     }
-    btn.dataset.ok = "";
     try {
       localStorage.removeItem(key(md, so));
     } catch (e) {
     }
     pick2(md, so);
   }
-  $("wSn").onclick = () => newGame($("wSn"), 1, 0);
-  $("wRn").onclick = () => newGame($("wRn"), 1, 1);
-  $("b2n").onclick = () => newGame($("b2n"), 2, 0);
-  $("b1").onclick = () => who();
-  $("wS").onclick = () => pick2(1, 0);
-  $("wR").onclick = () => pick2(1, 1);
+  $("bnew").onclick = () => who();
+  $("wS").onclick = () => newGame(1, 0);
+  $("wR").onclick = () => newGame(1, 1);
+  $("w2").onclick = () => newGame(2, 0);
+  $("bcont").onclick = () => {
+    const L = lastGame();
+    if (L) pick2(L.m, L.s);
+  };
   $("wback").onclick = () => title();
-  $("b2").onclick = () => pick2(2);
   $("bjc").onclick = async () => {
     audioInit();
     const ok = await connectJoyCons();
