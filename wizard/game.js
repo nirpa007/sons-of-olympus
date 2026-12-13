@@ -21420,16 +21420,16 @@
       const P1 = new Vector3();
       const P2 = new Vector3();
       const B2 = new Vector3();
-      const T2 = new Vector3();
+      const T = new Vector3();
       const N = new Vector3();
       for (let i2 = 0; i2 <= tubularSegments; ++i2) {
         const u = i2 / tubularSegments * p * Math.PI * 2;
         calculatePositionOnCurve(u, p, q, radius, P1);
         calculatePositionOnCurve(u + 0.01, p, q, radius, P2);
-        T2.subVectors(P2, P1);
+        T.subVectors(P2, P1);
         N.addVectors(P2, P1);
-        B2.crossVectors(T2, N);
-        N.crossVectors(B2, T2);
+        B2.crossVectors(T, N);
+        N.crossVectors(B2, T);
         B2.normalize();
         N.normalize();
         for (let j = 0; j <= radialSegments; ++j) {
@@ -50782,9 +50782,11 @@ void main() {
     FT = new CanvasTexture(c);
     return FT;
   }
+  var SPRITES = /* @__PURE__ */ new Set();
   function glow(col, size, op = 1) {
     const s = new Sprite(new SpriteMaterial({ map: glowTex(), color: col, blending: AdditiveBlending, transparent: true, depthWrite: false, opacity: op }));
     s.scale.setScalar(size);
+    SPRITES.add(s);
     return s;
   }
   function textTex(lines, o = {}) {
@@ -50929,9 +50931,9 @@ void main() {
     A.man = { scene: man, clips: mc };
     A.fox = { scene: G2.fox.scene, clips: Object.fromEntries(G2.fox.animations.map((c) => [c.name, c])) };
     for (const k of ["qcat", "qdog"]) A[k] = { scene: G2[k].scene };
-    const tops = (sc3) => {
+    const tops = (sc4) => {
       const m = {};
-      sc3.children.forEach((c) => {
+      sc4.children.forEach((c) => {
         m[c.name] = c;
       });
       return m;
@@ -51049,6 +51051,39 @@ void main() {
           window.__mixErr = (window.__mixErr || "") + n + ":" + e.message + " ";
         }
       }
+    }
+    A.npc = [];
+    await Promise.all(["npc_remy", "npc_ch07"].map(async (n) => {
+      try {
+        const g = await GL.loadAsync(Q + n + ".glb");
+        g.scene.traverse((o) => {
+          if (o.isMesh) {
+            o.castShadow = true;
+            o.frustumCulled = false;
+          }
+        });
+        A.npc.push({ scene: g.scene, name: n });
+      } catch (e) {
+        console.warn("npc", n, e);
+      }
+    }));
+    A.npcClips = {};
+    for (const n of ["idle", "walk", "talk", "wave", "happy", "look"]) {
+      const f = mf[n];
+      const c = f && f.animations && f.animations[0];
+      if (!c) continue;
+      const cc = c.clone();
+      cc.tracks = cc.tracks.filter((t) => !/position$/.test(t.name) || /Hips\.position$/.test(t.name));
+      cc.tracks.forEach((t) => {
+        if (/Hips\.position$/.test(t.name)) {
+          const v = t.values;
+          for (let i2 = 0; i2 < v.length; i2 += 3) {
+            v[i2] = v[0];
+            v[i2 + 2] = v[2];
+          }
+        }
+      });
+      A.npcClips[n] = cc;
     }
     A.cars = {};
     await Promise.all(["NormalCar1", "NormalCar2", "SUV", "SportsCar", "Taxi"].map(async (n) => {
@@ -53634,8 +53669,17 @@ void main() {
   var K = {};
   addEventListener("keydown", (e) => {
     K[e.code] = true;
-    if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Slash", "Quote"].includes(e.code)) e.preventDefault();
-  });
+    if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Slash", "Quote", "Tab"].includes(e.code)) e.preventDefault();
+    const ae = document.activeElement;
+    if (["Enter", "NumpadEnter", "Space", "Period", "Comma", "Slash"].includes(e.code) && ae && ae.tagName === "BUTTON" && ae.closest("#hud,#bag,#bcam")) {
+      e.preventDefault();
+      ae.blur();
+    }
+  }, true);
+  addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("#hud button,#bag button");
+    if (b) setTimeout(() => b.blur(), 0);
+  }, true);
   addEventListener("keyup", (e) => {
     K[e.code] = false;
   });
@@ -54026,7 +54070,7 @@ void main() {
   var VC = {};
   function pick(k) {
     if (VC[k]) return VC[k];
-    const sc3 = (v2) => {
+    const sc4 = (v2) => {
       const n = v2.name;
       let s = 0;
       if (/en[-_]GB/i.test(v2.lang)) s += 45;
@@ -54038,7 +54082,7 @@ void main() {
       if (/Albert|Bad News|Bells|Boing|Bubbles|Cellos|Wobble|Whisper|Zarvox|Trinoids|Jester|Organ|Superstar|Hysterical|Junior|Kathy|Princess|Grandpa|Grandma|Eddy|Flo|Reed|Rocko|Sandy|Shelley|Fred|Ralph|Good News/i.test(n)) s -= 200;
       return s;
     };
-    const v = VO.slice().sort((a, b) => sc3(b) - sc3(a))[0] || null;
+    const v = VO.slice().sort((a, b) => sc4(b) - sc4(a))[0] || null;
     if (v) VC[k] = v;
     return v;
   }
@@ -54206,6 +54250,23 @@ void main() {
       AO.blendIntensity = 0.85;
       AO.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.4, thickness: 1.2, scale: 1.1, samples: 12 });
       composer.addPass(AO);
+      const aoR = AO.render.bind(AO);
+      AO.render = function(...a) {
+        const hid = [];
+        for (const sp of SPRITES) {
+          if (!sp.parent) {
+            SPRITES.delete(sp);
+            continue;
+          }
+          if (sp.visible) {
+            sp.visible = false;
+            hid.push(sp);
+          }
+        }
+        const om = AO.overrideVisibility;
+        aoR(...a);
+        for (const sp of hid) sp.visible = true;
+      };
     }
   } catch (e) {
     console.warn("AO", e);
@@ -54420,7 +54481,7 @@ void main() {
   function learn(id) {
     if (!W.spells.includes(id)) {
       W.spells.push(id);
-      banner("NEW SPELL: " + SPELLS[id].n, SPELLS[id].ico + "  " + SPELLS[id].d, 3.5);
+      banner2("NEW SPELL: " + SPELLS[id].n, SPELLS[id].ico + "  " + SPELLS[id].d, 3.5);
       sfx("win");
       saveProg();
     }
@@ -54754,15 +54815,15 @@ void main() {
     setTimeout(() => d.classList.add("out"), 2600);
     setTimeout(() => d.remove(), 3300);
   }
-  function banner(a, b, t = 2.6) {
+  function banner2(a, b, t = 2.6) {
     const e = $("banner");
     e.innerHTML = "<b>" + a + "</b>" + (b ? "<span>" + b + "</span>" : "");
     e.classList.remove("hide");
     e.style.animation = "none";
     void e.offsetWidth;
     e.style.animation = "";
-    clearTimeout(banner.t);
-    banner.t = setTimeout(() => e.classList.add("hide"), t * 1e3);
+    clearTimeout(banner2.t);
+    banner2.t = setTimeout(() => e.classList.add("hide"), t * 1e3);
   }
   var TALK = [];
   var talking = null;
@@ -55296,12 +55357,12 @@ void main() {
     const held = W.things && W.things.some((t) => t.held === p);
     if (p.castT > 0) p.castT -= dt;
     const hold = held || p.lumos && false;
-    const T2 = Math.max(0, p.castT || 0);
-    if (!(T2 > 0 || hold)) return;
+    const T = Math.max(0, p.castT || 0);
+    if (!(T > 0 || hold)) return;
     const [ua, fa, ha] = p.arm;
     if (!ua || !fa || !ha) return;
-    const s = hold ? 1 : 1 - T2 / 0.6;
-    const w = hold ? 1 : Math.min(1, s / 0.12, T2 / 0.16);
+    const s = hold ? 1 : 1 - T / 0.6;
+    const w = hold ? 1 : Math.min(1, s / 0.12, T / 0.16);
     p.root.updateMatrixWorld(true);
     const fw = new Vector3(Math.sin(p.face), 0, Math.cos(p.face)), rt = new Vector3().crossVectors(fw, UPV);
     const up = hold ? 0.35 : s < 0.35 ? 0.9 - s * 0.6 : 0.7 - Math.min(1, (s - 0.35) / 0.2) * 0.95;
@@ -55354,7 +55415,7 @@ void main() {
         mx = Math.sin(p.face) * I.y;
         mz = Math.cos(p.face) * I.y;
       }
-      let sp = (I.run ? 6.2 : 4.4) * (p.slow || 1);
+      let sp = (I.run ? 4.9 : 2.9) * (p.slow || 1);
       if (!free || p.frozen > 0) sp = 0;
       const mg = Math.hypot(mx, mz);
       const am = Math.min(1, mg), tvx = mg > 0.1 && sp > 0 ? mx / Math.max(mg, 1e-6) * sp * am : 0, tvz = mg > 0.1 && sp > 0 ? mz / Math.max(mg, 1e-6) * sp * am : 0;
@@ -55365,10 +55426,10 @@ void main() {
       p.lastSpd = Math.max(p.spd, (p.lastSpd || 0) - dt * 4);
       if (p.ground && p.spd > 0.6) {
         p.stepAcc = (p.stepAcc || 0) + p.spd * dt;
-        const stride = p.spd > 4.9 ? 1.15 : 0.72;
+        const stride = p.spd > 4 ? 1.1 : 0.66;
         if (p.stepAcc > stride) {
           p.stepAcc = 0;
-          smp("step", p.spd > 4.9 ? 0.55 : 0.35, p.spd > 4.9 ? 1.1 : 1);
+          smp("step", p.spd > 4 ? 0.55 : 0.35, p.spd > 4 ? 1.1 : 1);
         }
       }
       if (p.spd > 0.05) {
@@ -55396,7 +55457,7 @@ void main() {
       }
       const g = groundAt(p.x, p.z, p.y);
       if (p.ground && free && press("jump") && p.frozen <= 0) {
-        p.vy = 8;
+        p.vy = 8 * (p.jumpK || 1);
         p.ground = false;
         const rj = (p.spd || 0) > 3.5 && p.acts.jumprun, sj = !rj && p.acts.jumpup;
         const jn = rj ? "jumprun" : sj ? "jumpup" : "jump";
@@ -55435,14 +55496,14 @@ void main() {
         if (!p.ground) play(p, "air");
         else if (p.spd > 0.35) {
           p.idleT = 0;
-          const run = p.spd > 4.9;
+          const run = p.spd > 4;
           const sneak = W.cloakOn && !run && p.acts.sneak;
           const an = sneak ? "sneak" : run ? "run" : "walk";
           play(p, an, { fade: 0.28 });
           const a = p.acts[an];
-          if (a) a.timeScale = run ? Math.max(0.8, Math.min(1.25, p.spd / 5.8)) : Math.max(0.55, Math.min(1.5, p.spd / 3.6));
+          if (a) a.timeScale = run ? Math.max(0.8, Math.min(1.25, p.spd / 5)) : Math.max(0.55, Math.min(1.5, p.spd / 3));
         } else {
-          if ((p.lastSpd || 0) > 4.6 && p.acts.stop && p.ground) {
+          if ((p.lastSpd || 0) > 4.2 && p.acts.stop && p.ground) {
             play(p, "stop", { once: true, force: true, fade: 0.15, speed: 1.3 });
             p.act = "stop";
             p.actT = 0.55;
@@ -55565,7 +55626,7 @@ void main() {
   } catch (e) {
   }
   var camMode = () => W.mode === "fly" || W.mode === "boat" ? "MOVIE" : CAMS[CAMI][0];
-  var splitNow = () => W.two && W.players.length === 2 && !W.split && (camMode() === "SHOULDER" || camMode() === "EYES");
+  var splitNow = () => W.two && W.players.length === 2 && !INS && W.mode !== "boat";
   function nextCam() {
     CAMI = (CAMI + 1) % CAMS.length;
     try {
@@ -55578,7 +55639,7 @@ void main() {
       p.model.visible = true;
     });
     CVG.yaw = null;
-    toast(CAMS[CAMI][1] + (W.two && (CAMI === 1 || CAMI === 2) ? " (split screen)" : ""));
+    toast(CAMS[CAMI][1]);
     drawCamBtn();
   }
   function drawCamBtn() {
@@ -55722,7 +55783,52 @@ void main() {
     }
   }
   var CC = null;
+  function flyFollow(cam, p, s, dt) {
+    const T = V(p.x, p.y + 1, p.z);
+    const want = T.clone().add(V(-Math.sin(p.face) * 9, 3.5, -Math.cos(p.face) * 9));
+    if (!s.P || camInit) {
+      s.P = want.clone();
+    } else s.P.lerp(want, Math.min(1, dt * 4));
+    cam.position.copy(s.P);
+    cam.lookAt(T);
+    if (cam.fov !== 62) {
+      cam.fov = 62;
+      cam.updateProjectionMatrix();
+    }
+  }
+  function fadeSplit(dt) {
+    for (const m of W.occ) {
+      m.userData.fade = 0;
+    }
+    const rc = new Raycaster();
+    W.players.forEach((p, i2) => {
+      const from = SPC[i2].position, to = V(p.x, p.y + 1, p.z);
+      const dir = to.clone().sub(from);
+      const L = dir.length();
+      rc.set(from, dir.normalize());
+      rc.far = L - 0.5;
+      for (const h of rc.intersectObjects(W.occ, false)) h.object.userData.fade = 1;
+    });
+    for (const m of W.occ) {
+      const o = m.userData.fade ? 0.22 : 1;
+      m.material.opacity += (o - m.material.opacity) * Math.min(1, dt * 8);
+      m.material.depthWrite = m.material.opacity > 0.9;
+    }
+  }
   function camUpd(dt) {
+    if (splitNow()) {
+      W.players.forEach((p, i2) => {
+        p.cs = p.cs || {};
+        if (W.mode === "fly") flyFollow(SPC[i2], p, p.cs, dt);
+        else {
+          if (camMode() !== "EYES") p.model.visible = true;
+          camPose(p.cs, [p], dt, SPC[i2], camInit);
+        }
+      });
+      camInit = false;
+      if (W.mode !== "fly") fadeSplit(dt);
+      return;
+    }
     if (!INS && camMode() !== "MOVIE") {
       W.players.forEach((p) => {
         if (camMode() !== "EYES") p.model.visible = true;
@@ -55866,8 +55972,9 @@ void main() {
         el.classList.add("hide");
         continue;
       }
-      const v = V(t.x, (t.y0 ?? groundAt(t.x, t.z, p.y + 1)) + (t.py || 1.9), t.z).project(camera);
-      el.style.left = (v.x + 1) / 2 * innerWidth + "px";
+      const sp = splitNow();
+      const v = V(t.x, (t.y0 ?? groundAt(t.x, t.z, p.y + 1)) + (t.py || 1.9), t.z).project(sp ? SPC[i2] : camera);
+      el.style.left = (sp ? i2 * innerWidth / 2 + (v.x + 1) / 4 * innerWidth : (v.x + 1) / 2 * innerWidth) + "px";
       el.style.top = (1 - v.y) / 2 * innerHeight + "px";
       el.innerHTML = "<b>" + (i2 === 0 ? "E" : W.two ? "/" : "E") + "</b> " + (t.labelFn ? t.labelFn(p) : t.label);
       el.classList.remove("hide");
@@ -55916,7 +56023,7 @@ void main() {
     W.bag = [];
     drawBag();
     $("lvname").textContent = L.name;
-    banner(L.name, L.sub, 4);
+    banner2(L.name, L.sub, 4);
     if (L.intro) setTimeout(() => talk(L.intro), 900);
   }
   function finish() {
@@ -55954,12 +56061,13 @@ void main() {
   function frame() {
     requestAnimationFrame(frame);
     const now = performance.now();
-    const dt = Math.min(0.05, (now - last) / 1e3);
+    const rdt = Math.min(0.15, (now - last) / 1e3);
     last = now;
     if (!LV) {
       composer.render();
       return;
     }
+    const NS = Math.max(1, Math.ceil(rdt / 0.05)), dt = rdt / NS;
     W.t += dt;
     const ins = W.players.map((p, i2) => readInput(i2, W.two));
     W.players.forEach((p, i2) => p.lastI = ins[i2]);
@@ -55990,12 +56098,15 @@ void main() {
       if (ins.some((I, i2) => I.jump && !W.players[i2].prev.jump)) talkUpd(true);
       talkUpd(false);
     }
-    if (!MODAL) W.players.forEach((p, i2) => upPlayer(p, ins[i2], dt));
-    for (const f of W.upd.slice()) f(W.t, dt);
-    if (LV.update) LV.update(W, dt);
-    projUpd(dt);
-    fxUpd(dt);
-    camUpd(dt);
+    for (let st = 0; st < NS; st++) {
+      if (st) W.t += dt;
+      if (!MODAL) W.players.forEach((p, i2) => upPlayer(p, ins[i2], dt));
+      for (const f of W.upd.slice()) f(W.t, dt);
+      if (LV.update) LV.update(W, dt);
+      projUpd(dt);
+      fxUpd(dt);
+    }
+    camUpd(rdt > 0.05 ? 0.05 : rdt);
     promptUpd();
     hotsUpd();
     if (W.sunL) {
@@ -56018,6 +56129,7 @@ void main() {
         });
       }
     });
+    SLINE.style.display = splitNow() ? "block" : "none";
     if (splitNow()) {
       const w = innerWidth, h = innerHeight;
       renderer.setScissorTest(true);
@@ -56057,6 +56169,9 @@ void main() {
     }
     composer.render();
   }
+  var SLINE = document.createElement("div");
+  SLINE.style.cssText = "position:fixed;left:calc(50% - 2px);top:0;bottom:0;width:4px;background:#0a0a12;z-index:4;pointer-events:none;display:none;box-shadow:0 0 8px #000";
+  document.body.appendChild(SLINE);
   var SPC = [new PerspectiveCamera(62, 1, 0.1, 900), new PerspectiveCamera(62, 1, 0.1, 900)];
 
   // src/interact.js
@@ -56626,83 +56741,6 @@ void main() {
   }
   var A_has = (n) => !!(A.pk && A.pk.village && A.pk.village[n]);
 
-  // src/levelfun.js
-  function diagonFun() {
-    const SH = [
-      ["FLOURISH & BLOTTS", ['So many books! "The Monster Book of Monsters" just snapped at me!', "A whole shelf of spell books for first-years."]],
-      ["ELIXIRS", ["Bottles that glow and bubble. One of them winked at me.", '"Hair-Raising Potion" - maybe not.']],
-      ["QUALITY QUIDDITCH SUPPLIES", ["The newest racing broom! Everyone is staring at it.", "Look - a real Quaffle and a box of Bludgers, rattling!"]],
-      ["MAGICAL MENAGERIE", ["Owls, cats, toads... and a rat that keeps sneezing.", "A snowy owl! She is beautiful."]],
-      ["MADAM MALKIN'S", ["Robes for all occasions. Black, black, and... black.", "A witch is getting her robes pinned. She looks bored."]],
-      ["THE APOTHECARY", ["It smells like rotten eggs and cabbage. Yuck!", "Dragon liver, sixteen Sickles an ounce. Who buys that?"]]
-    ];
-    for (let i2 = 0; i2 < 6; i2++) {
-      const s = i2 % 2 ? 1 : -1, z = -6 - Math.floor(i2 / 2) * 11;
-      look(s * 2.9, z, { label: "LOOK IN THE WINDOW", r: 2.2, lines: SH[i2][1] });
-    }
-    for (const [x2, z] of [[-5, 6.5], [5.4, 6.8]]) look(x2, z, { label: "LIFT THE BIN LID", sfx: "step", lines: ["A cat jumps out! MEOW!", "Just old Daily Prophets and banana peels.", "Pee-yew! Close it!"] });
-    eat(-3.6, -20, { label: "BUY AN ICE CREAM", r: 1.8, lines: ["Florean Fortescue's chocolate and raspberry - with chopped nuts!", "Strawberry and peanut butter. Weird... but good!"] });
-    const ic = put("fprops", "Stall_Empty", -3.9, 0, -20.6, Math.PI / 2, 1, { noFun: true, solid: 0.9 });
-    B.sign(-3.4, 2.7, -20.6, Math.PI / 2, ["FLOREAN FORTESCUE", "Ice Cream"], { w: 1.8, bg: "#f0e0f0", col: "#8a2a6a", fs: 40 });
-  }
-  function stationFun() {
-    for (const [x2, ry] of [[-5.4, Math.PI], [5.4, Math.PI]]) put("fprops", "Bench", x2, 0, 12.6, ry, 1.1);
-    B.sign(3, 3.2, 13.7, Math.PI, ["DEPARTURES", "10:45  Edinburgh", "11:00  ???", "11:15  Cambridge"], { w: 2.4, bg: "#101820", col: "#ffd040", fs: 34 });
-    look(3, 12.6, { label: "READ THE DEPARTURE BOARD", lines: ["The 11:00 train has no platform number... interesting.", "Edinburgh, Cambridge... no Hogwarts. Of course not."] });
-    look(-5.6, 9.6, { label: "BUY A NEWSPAPER", sfx: "pick", lines: ["The Muggle newspaper. The pictures do not even move!", '"Strange owl sightings all over Britain" - ha!'] });
-    box(W.root, 1, 1.2, 0.6, mat(2771498), -5.6, 0.6, 10.5);
-    B.solid(-5.6, 10.5, 1, 0.6, 1.2);
-    look(0, 12.4, { label: "LOOK AT THE BIG CLOCK", lines: ["Ten forty-five. Fifteen minutes until the train leaves!", "Tick... tock... hurry!"] });
-  }
-  function trainFun() {
-    eat(1.8, -83.6, { label: "OPEN A BOX OF BEANS", r: 1.4, lines: ["Bertie Bott's Every Flavour Beans... TOFFEE! Lucky.", "Bertie Bott's... SPROUT. Bleurgh.", "This one is... dirt? Who makes dirt flavour?!", "Cherry! Yes!"] });
-    eat(-1.8, -76.4, { label: "EAT A PUMPKIN PASTY", r: 1.4, lines: ["Warm and sweet. Better than Aunt Petunia's cooking!", "Crumbs everywhere. Oops."] });
-  }
-  function hallFun() {
-    const FEAST = ["Roast chicken, potatoes and gravy... the best food EVER!", "Treacle tart! Harry's favourite.", "Sausages, peas and Yorkshire pudding. Mmm!", "Pumpkin juice - sweet and cold.", "A jelly that wobbles all by itself!", "Chocolate gateau... just one more slice.", "Peppermint humbugs. Are these for pudding?"];
-    const kinds = ["Pot_1_Lid", "Chalice", "Table_Plate", "FarmCrate_Apple", "Chalice", "Table_Plate"];
-    for (let i2 = 0; i2 < 4; i2++) {
-      const x2 = -8.4 + i2 * 5.6;
-      for (let j = 0; j < 6; j++) {
-        const z = -11 + j * 5;
-        put("fprops", kinds[(i2 + j) % kinds.length], x2 + (j % 2 ? 0.2 : -0.2), 0.84, z, 0, 0.7, { noFun: true, cast: false });
-      }
-      for (let j = 0; j < 4; j++) {
-        const z = -9 + j * 7.5;
-        eat(x2 + 1.3, z, { label: "HAVE SOME FEAST", r: 1.4, lines: FEAST });
-        eat(x2 - 1.3, z + 3, { label: "HAVE SOME FEAST", r: 1.4, lines: FEAST });
-      }
-      for (let j = 0; j < 3; j++) {
-        const z = -6 + j * 9;
-        seat(x2 + 1.05, z, -Math.PI / 2, { h: 0.45, r: 1, label: "SIT AT THE TABLE", lines: ["The ceiling looks just like the night sky!", "The ghosts are floating through the tables!", "Everyone is talking at once."] });
-        seat(x2 - 1.05, z + 2, Math.PI / 2, { h: 0.45, r: 1, label: "SIT AT THE TABLE", lines: ["The candles are just floating... no strings!", "I could eat all night."] });
-      }
-    }
-    look(0, -14, { label: "LOOK AT THE TEACHERS", r: 2, lines: ["Professor Dumbledore is smiling at everyone.", "Professor Snape is staring at us... why?", "Hagrid waves - his goblet is the size of a bucket!"] });
-    look(-11, 15, { label: "WAVE AT A GHOST", r: 2.2, anim: "wave", lines: ["Nearly Headless Nick bows... and his head wobbles!", "The Fat Friar waves back. Friendly ghost!"] });
-  }
-  function potionsFun() {
-    look(6.4, -5.6, { label: "SNIFF THE POTION FUMES", lines: ["Achoo! It smells like burnt hair.", "My eyes are watering!"] });
-  }
-  function charmsFun() {
-    look(5, -4.2, { label: "LOOK AT THE BOOK PILE", lines: ["Professor Flitwick stands on these books to see over his desk!", "It wobbles... careful!"] });
-  }
-  function towerFun() {
-    const ch = B.group(-4.6, 0, -3.6);
-    box(ch, 1, 0.7, 1, mat(4861464), 0, 0.35, 0);
-    for (let i2 = 0; i2 < 8; i2++) for (let j = 0; j < 8; j++) box(ch, 0.1, 0.01, 0.1, mat((i2 + j) % 2 ? 1710618 : 15261904), -0.35 + i2 * 0.1, 0.71, -0.35 + j * 0.1);
-    B.solid(-4.6, -3.6, 1, 1, 0.7);
-    look(-4.6, -2.6, { label: "PLAY WIZARD CHESS", r: 1.5, lines: ["Knight to E5! ...The pieces are arguing with me.", "My bishop smashed your rook! Ha!", "Checkmate! ...No wait, that was MY king."] });
-    look(5.8, -2.2, { label: "LOOK AT THE CHRISTMAS TREE", r: 1.5, lines: ["Real fairies are making the lights!", "It smells like pine and snow."] });
-    eat(-5.6, 4.6, { label: "EAT A MINCE PIE", r: 1.4, lines: ["Christmas mince pie - warm and spicy!", "Crumbs on the carpet... Hermione would tell me off."] });
-    put("fprops", "Table_Plate", -5.6, 0.75, 4.6, 0, 0.8, { noFun: true });
-    box(W.root, 0.8, 0.75, 0.8, mat(4861464), -5.6, 0.37, 4.6);
-    B.solid(-5.6, 4.6, 0.8, 0.8, 0.75);
-  }
-  function lakeFun() {
-    look(0, 44, { label: "LOOK AT THE CASTLE", r: 2.5, y0: 0, lines: ["Hogwarts! All the windows are glowing!", "It is even bigger than I imagined!"] });
-  }
-
   // src/props.js
   var G = (par, x2 = 0, y = 0, z = 0, ry = 0) => {
     const g = new Group();
@@ -56965,8 +57003,2189 @@ void main() {
     return g;
   }
 
-  // src/levels2.js
+  // src/world_decor.js
+  function decorWorld(PL, landH2, ROADS2) {
+    const R = W.root;
+    const g = (x2, z) => landH2(x2, z);
+    const H = PL.hogsmeade, L = PL.london, T = PL.town, Cs = PL.castle, Hu = PL.hut, Pi = PL.pitch, Dk = PL.dock;
+    const lampGlow = [];
+    for (const Rd of ROADS2) for (let i2 = 0; i2 < Rd.length - 1; i2++) {
+      const a = Rd[i2], b = Rd[i2 + 1];
+      const L22 = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const n = Math.floor(L22 / 26);
+      const nx = -(b[1] - a[1]) / L22, nz = (b[0] - a[0]) / L22;
+      for (let k = 1; k <= n; k++) {
+        const t = k / (n + 1);
+        const x2 = a[0] + (b[0] - a[0]) * t + nx * 5, z = a[1] + (b[1] - a[1]) * t + nz * 5;
+        if (Math.hypot(x2 - Cs.x, z - Cs.z) < 100) continue;
+        put("hallo", "post_lantern", x2, g(x2, z), z, Math.atan2(nx, nz), 0.6, { cast: false });
+        const gl = glow(16760944, 2.2, 0);
+        gl.position.set(x2, g(x2, z) + 1.8, z);
+        R.add(gl);
+        lampGlow.push(gl);
+      }
+    }
+    W.upd.push(() => {
+      const k = Math.min(1, (W.night || 0) * 1.6);
+      for (const l of lampGlow) l.material.opacity = 0.15 + 0.75 * k;
+    });
+    const stalls = [[H.x - 6, H.z - 4, 0.2], [H.x + 6, H.z - 6, -0.3], [H.x - 2, H.z + 8, 3.1], [H.x + 9, H.z + 6, 2.8]];
+    stalls.forEach(([x2, z, r], i2) => {
+      const y = g(x2, z);
+      put("fprops", i2 % 2 ? "Stall_Cart_Empty" : "Stall_Empty", x2, y, z, r, 1.1, { solid: 0.9 });
+      const sx = Math.sin(r), cz = Math.cos(r);
+      for (let k = -1; k <= 1; k++) {
+        const px2 = x2 + Math.cos(r) * k * 0.55 + sx * 0.15, pz2 = z - Math.sin(r) * k * 0.55 + cz * 0.15;
+        put("fprops", ["FarmCrate_Apple", "FarmCrate_Carrot", "Pot_1_Lid", "Potion_2", "BookGroup_Small_1"][(i2 + k + 5) % 5], px2, y + 1.02, pz2, r, 0.9);
+      }
+      put("fprops", "Barrel", x2 + Math.cos(r) * 1.6, y, z - Math.sin(r) * 1.6, rnd(0, TAU), 1, { solid: 0.9 });
+    });
+    for (let i2 = 0; i2 < 14; i2++) {
+      const a = rnd(0, TAU), r = rnd(12, 28);
+      const x2 = H.x + Math.cos(a) * r, z = H.z + Math.sin(a) * r;
+      put("fprops", ["Barrel", "Crate_Wooden", "Barrel_Apples", "Bucket_Wooden_1", "Bench"][i2 % 5], x2, g(x2, z), z, rnd(0, TAU), 1, { solid: 0.85 });
+    }
+    const shops = [["HONEYDUKES", "sweets since 1641"], ["ZONKO'S", "joke shop"], ["THE THREE", "BROOMSTICKS"], ["SCRIVENSHAFT'S", "quills"], ["DERVISH & BANGES", "magical things"], ["THE HOG'S HEAD", "inn"]];
+    const tb = B.group(L.x + 20, g(L.x + 20, L.z + 12), L.z + 12, 0);
+    box(tb, 1.1, 2.6, 1.1, mat(12589080, { roughness: 0.4 }), 0, 1.3, 0);
+    for (const s of [-1, 1]) box(tb, 0.8, 1.6, 0.02, new MeshStandardMaterial({ color: 10070715, transparent: true, opacity: 0.5, roughness: 0.05 }), 0, 1.4, s * 0.56);
+    B.sign(L.x + 20, g(L.x + 20, L.z + 12) + 2.4, L.z + 12.57, 0, ["TELEPHONE"], { w: 0.9, bg: "#1a1a1a", col: "#ffffff", fs: 60, glow: 0.6 });
+    B.solid(L.x + 20, L.z + 12, 1.1, 1.1, g(L.x + 20, L.z + 12) + 2.6);
+    const pb = B.group(L.x - 30, g(L.x - 30, L.z + 12), L.z + 12);
+    cyl(pb, 0.3, 0.32, 1.4, mat(12589080, { roughness: 0.35 }), 0, 0.7, 0, 16);
+    mesh(pb, new SphereGeometry(0.31, 16, 8, 0, TAU, 0, Math.PI / 2), mat(12589080, { roughness: 0.35 }), 0, 1.4, 0);
+    B.solid(L.x - 30, L.z + 12, 0.6, 0.6, g(L.x - 30, L.z + 12) + 1.6);
+    for (let i2 = 0; i2 < 5; i2++) {
+      const x2 = L.x - 50 + i2 * 24, z = L.z + 14;
+      put("fprops", "Bench", x2, g(x2, z), z, Math.PI, 1, { solid: 0.9 });
+    }
+    for (let i2 = 0; i2 < 8; i2++) for (const s of [-1, 1]) {
+      const x2 = T.x - 56 + i2 * 16 + 4.5, z = T.z + s * 9.5;
+      const y = g(x2, z);
+      const bin = B.group(x2, y, z);
+      cyl(bin, 0.32, 0.28, 1, mat([2771498, 2763338, 3815994][i2 % 3], { roughness: 0.6 }), 0, 0.5, 0, 12);
+      B.solid(x2, z, 0.6, 0.6, y + 1);
+    }
+    const hk = Object.keys(HOUSES);
+    for (let i2 = 0; i2 < 8; i2++) {
+      const x2 = Cs.x - 42 + i2 * 12, z = Cs.z - 26.6;
+      const b = put("fprops", "Banner_1_Cloth", x2, Cs.h + 3, z, 0, 1.6);
+      if (b) b.traverse((m) => {
+        if (m.isMesh) {
+          m.material = m.material.clone();
+          m.material.color.set(HOUSES[hk[i2 % 4]].c);
+        }
+      });
+    }
+    for (let i2 = 0; i2 < 4; i2++) {
+      const x2 = Cs.x - 30 + i2 * 20, z = Cs.z + 22;
+      put("fprops", "Bench", x2, Cs.h, z, 0, 1.2, { solid: 0.9 });
+      put("fprops", "CandleStick_Stand", x2 + 3, Cs.h, z, 0, 1.3);
+    }
+    for (let i2 = 0; i2 < 8; i2++) {
+      const a = rnd(-1, 1), r = rnd(6, 11);
+      const x2 = Hu.x + Math.sin(a) * r, z = Hu.z + 8 + Math.cos(a) * 3;
+      put("hallo", ["pumpkin_orange", "pumpkin_orange_small", "pumpkin_yellow", "pumpkin_orange"][i2 % 4], x2, g(x2, z), z, rnd(0, TAU), rnd(1, 1.8), { solid: 0.6 });
+    }
+    put("hallo", "lantern_standing", Hu.x + 3, Hu.h, Hu.z + 5, 0, 1.2);
+    put("fprops", "Crate_Wooden", Hu.x - 4, Hu.h, Hu.z + 4.5, 0.4, 1, { solid: 0.9 });
+    put("fprops", "Barrel", Hu.x - 5, Hu.h, Hu.z + 3.4, 0, 1, { solid: 0.9 });
+    const pdx = Hu.x + 18, pdz = Hu.z + 6;
+    for (let i2 = 0; i2 < 6; i2++) {
+      put("village", "Prop_WoodenFence_Single", pdx - 6 + i2 * 2.1 + 1, g(pdx - 6 + i2 * 2.1 + 1, pdz - 6), pdz - 6, 0, 1.2);
+      put("village", "Prop_WoodenFence_Single", pdx - 6 + i2 * 2.1 + 1, g(pdx - 6 + i2 * 2.1 + 1, pdz + 6), pdz + 6, 0, 1.2);
+    }
+    for (let i2 = 0; i2 < 6; i2++) {
+      put("village", "Prop_WoodenFence_Single", pdx - 6, g(pdx - 6, pdz - 6 + i2 * 2.1 + 1), pdz - 6 + i2 * 2.1 + 1, Math.PI / 2, 1.2);
+      put("village", "Prop_WoodenFence_Single", pdx + 6.6, g(pdx + 6.6, pdz - 6 + i2 * 2.1 + 1), pdz - 6 + i2 * 2.1 + 1, Math.PI / 2, 1.2);
+    }
+    animals([["Horse", pdx - 2, pdz - 1, 1.1], ["Horse", pdx + 2, pdz + 2, 1.1], ["Sheep", pdx + 3, pdz - 3, 1], ["Sheep", pdx - 3, pdz + 3, 1], ["Pig", pdx, pdz + 1, 1]], { x0: pdx - 5, x1: pdx + 5, z0: pdz - 5, z1: pdz + 5 }, g);
+    animals([["Pug", T.x - 30, T.z + 2, 1]], { x0: T.x - 50, x1: T.x + 40, z0: T.z - 3, z1: T.z + 3 }, g);
+    animals([["Sheep", -60, -120, 1], ["Sheep", -56, -116, 1], ["Sheep", -64, -112, 1], ["Cow", -50, -128, 1], ["Horse", 80, 40, 1.1], ["Cow", 40, 120, 1]], { x0: -80, x1: 100, z0: -140, z1: 140, wide: 1 }, g);
+    for (let k = 0; k < 4; k++) {
+      const x2 = Dk.x + (k - 1.5) * 3.2, z = Dk.z - 10 - k % 2 * 1.5;
+      const b = put("boat", "scene", x2, -0.35, z, 0, 0.7, { cast: false });
+      if (b) W.upd.push((t) => {
+        b.position.y = -0.35 + Math.sin(t * 1.3 + k) * 0.05;
+        b.rotation.z = Math.sin(t * 0.9 + k) * 0.03;
+      });
+    }
+    for (let i2 = 0; i2 < 10; i2++) {
+      const o = put("owl", "scene", 0, 0, 0, 0, 0.5);
+      if (!o) break;
+      const an = A.pkAnim.owl && A.pkAnim.owl[0];
+      let mx = null;
+      if (an) {
+        mx = new AnimationMixer(o);
+        mx.clipAction(an).play();
+        mx.timeScale = rnd(0.8, 1.3);
+      }
+      const c = i2 < 6 ? [Cs.x, Cs.z, 60, 90] : [T.x + rnd(-40, 40), T.z, 30, 40];
+      const q = { a: rnd(0, TAU), r: rnd(c[2] * 0.6, c[2]), h: rnd(c[3] * 0.8, c[3]), sp: rnd(0.08, 0.16) * (i2 % 2 ? 1 : -1) };
+      W.upd.push((t, dt) => {
+        q.a += q.sp * dt;
+        const x2 = c[0] + Math.cos(q.a) * q.r, z = c[1] + Math.sin(q.a) * q.r * 0.7;
+        o.position.set(x2, q.h + Math.sin(t * 0.7 + i2) * 3, z);
+        o.rotation.y = -q.a + (q.sp > 0 ? 0 : Math.PI);
+        if (mx) mx.update(dt);
+      });
+    }
+    look(L.x + 20, L.z + 10.6, { label: "MAKE A PHONE CALL", y0: g(L.x + 20, L.z + 10.6), lines: ["6... 2... 4... 4... 2. Nothing happens. Wrong phone box, I think.", '"Welcome to London." The phone is just beeping.'] });
+    look(L.x - 30, L.z + 10.8, { label: "POST A LETTER", y0: g(L.x - 30, L.z + 10.8), sfx: "pick", lines: ["A letter to Grandma. Muggle post is SO slow - owls are faster.", "Plop! Gone."] });
+    const SHOPS2 = [["HONEYDUKES", "EAT SOME SWEETS", ["Chocolate Frog! It almost jumped out of my hand.", "A Sugar Quill and a bag of Fizzing Whizzbees. Best shop ever!", "Ice Mice - my teeth are chattering!"]], ["ZONKO'S JOKE SHOP", "LOOK AT THE JOKES", ["Dungbombs! Fred and George would buy all of these.", "A nose-biting teacup. Ouch!"]], ["THE THREE BROOMSTICKS", "DRINK A BUTTERBEER", ["Butterbeer! Warm and sweet - and I have a foam moustache.", "Madam Rosmerta says hello!"]], ["SCRIVENSHAFT'S", "LOOK AT THE QUILLS", ["A quill that writes by itself... and spells everything wrong.", "Peacock feather quills. Fancy!"]], ["DERVISH & BANGES", "LOOK AT THE MAGIC THINGS", ["A Sneakoscope! It spins when someone is lying.", "Omnioculars - for watching Quidditch up close!"]], ["THE HOG'S HEAD", "PEEK INSIDE", ["It smells like goats in there...", "A grumpy barman is wiping a very dirty glass."]]];
+    SHOPS2.forEach((S, i2) => {
+      const a = i2 * 2 / 12 * Math.PI * 2, r = 34;
+      const x2 = H.x + Math.cos(a) * (r - 6), z = H.z + Math.sin(a) * (r - 6);
+      const y = g(x2, z);
+      B.sign(H.x + Math.cos(a) * (r - 3.6), y + 3.2, H.z + Math.sin(a) * (r - 3.6), Math.atan2(-Math.cos(a), -Math.sin(a)), [S[0]], { w: 3.4, bg: "#2a1a0a", col: "#f0c860", fs: 44, glow: 0.4 });
+      (i2 === 0 || i2 === 2 ? eat : look)(x2, z, { label: S[1], r: 2.4, y0: y, lines: S[2] });
+    });
+    look(Dk.x, Dk.z - 3, { label: "SKIM A STONE", y0: g(Dk.x, Dk.z - 3), anim: "push", sfx: "whoosh", lines: ["Plip... plip... plip... FOUR skips!", "Plop. Straight down. Again!", "Something big moved under the water... the giant squid?"] });
+    {
+      const a = 4 / 12 * Math.PI * 2;
+      const x2 = H.x + Math.cos(a) * 24, z = H.z + Math.sin(a) * 24;
+      fun({ x: x2, z, y0: g(x2, z), r: 2, label: "PLAY EXPLODING SNAP", use() {
+        snapGame(W.S || {}, () => {
+        });
+      } });
+    }
+    const GH = [["THE GRYFFINDOR GHOST", -70, -395, '"Good evening! Do mind my head - it is only hanging on by a little bit of skin."'], ["THE HUFFLEPUFF GHOST", 60, -372, '"Welcome, welcome! Have you eaten? You must eat! The feast is wonderful."'], ["THE RAVENCLAW GHOST", -104, -440, '"Shhh... I am looking for something my mother lost, a long, long time ago."'], ["THE SLYTHERIN GHOST", 96, -450, '"..." The silent ghost stares at you. His chains rattle. Brrr!']];
+    GH.forEach(([n, x2, z, line], i2) => {
+      const y = g(x2, z);
+      const gg = new Group();
+      gg.position.set(x2, y, z);
+      R.add(gg);
+      const gm = new MeshBasicMaterial({ color: 13625599, transparent: true, opacity: 0.28, depthWrite: false, side: DoubleSide });
+      const body = mesh(gg, new ConeGeometry(0.55, 2, 18, 1, true), gm, 0, 1.4, 0);
+      body.rotation.x = Math.PI;
+      mesh(gg, new SphereGeometry(0.3, 16, 12), gm, 0, 2.55, 0);
+      const gl = glow(13625599, 3, 0.35);
+      gl.position.y = 1.8;
+      gg.add(gl);
+      W.upd.push((t) => {
+        gg.position.y = y + 0.5 + Math.sin(t * 1.3 + i2) * 0.3;
+        gg.rotation.y = Math.sin(t * 0.4 + i2);
+      });
+      fun({ x: x2, z, y0: y, r: 3, label: "TALK TO " + n, use(p) {
+        const S = W.S || {};
+        S.ghosts = S.ghosts || [];
+        toast("\u{1F47B} " + line);
+        sfx("whoosh");
+        if (!S.ghosts.includes(i2)) {
+          S.ghosts.push(i2);
+          banner("\u{1F47B} GHOST FOUND", "Ghosts found: " + S.ghosts.length + " of 4", 2.6);
+          if (S.ghosts.length === 4) {
+            addGold(S, 10, "all four house ghosts");
+          }
+        }
+      } });
+    });
+    people([[H.x, H.z, 28, 8, "wizard"], [Cs.x, Cs.z + 12, 30, 8, "student"], [L.x, L.z + 5, 45, 6, "muggle"], [T.x, T.z, 40, 5, "muggle"]], g);
+    return {};
+  }
+  function animalScale(n, F2) {
+    const H = { Horse: 1.65, Cow: 1.45, Sheep: 0.85, Pig: 0.75, Pug: 0.32, Dog: 0.5, Cat: 0.3, Chicken: 0.35 }[n] || 1;
+    if (!F2.h0) {
+      const b = new Box3().setFromObject(F2.scene);
+      F2.h0 = Math.max(0.01, b.max.y - b.min.y);
+    }
+    return H / F2.h0;
+  }
+  function animals(list, area2, g) {
+    for (const [n, x2, z, s] of list) {
+      const F2 = A.farm && A.farm[n];
+      if (!F2) continue;
+      const o = cloneScene(F2.scene);
+      o.scale.setScalar(animalScale(n, F2) * s);
+      W.root.add(o);
+      const mx = new AnimationMixer(o);
+      const cl = F2.clips || [];
+      const find = (re) => cl.find((c) => re.test(c.name));
+      const walk = find(/walk/i), idle = find(/idle|eat/i) || cl[0];
+      let act = null;
+      const play2 = (c) => {
+        if (!c || act === c) return;
+        const a = mx.clipAction(c);
+        a.reset().fadeIn(0.4).play();
+        if (act) mx.clipAction(act).fadeOut(0.4);
+        act = c;
+      };
+      const st = { x: x2, z, tx: x2, tz: z, wait: rnd(1, 5), face: rnd(0, TAU) };
+      const C = { x: x2, z, r: 0.9 * s };
+      W.circles.push(C);
+      const SND = { Horse: ["Neeeigh! It nuzzles my hand.", "Soft nose. It wants an apple!"], Sheep: ["Baaa! So fluffy.", "It just ate my sleeve!"], Pig: ["Oink oink! Muddy, but cute."], Cow: ["Moooo. Big gentle eyes."], Pug: ["Woof! It is licking my face!", "Good dog! Who is a good dog?"] }[n] || ["It likes me!"];
+      const T = fun({ x: x2, z, r: 1.9 * s, label: "PET THE " + n.toUpperCase(), use(p) {
+        sfx("pick");
+        say2(p, SND[Math.floor(Math.random() * SND.length)]);
+        st.wait = Math.max(st.wait, 3);
+      } });
+      W.upd.push((t, dt) => {
+        mx.update(dt);
+        if (st.wait > 0) {
+          st.wait -= dt;
+          play2(idle);
+          if (st.wait <= 0) {
+            st.tx = Math.max(area2.x0, Math.min(area2.x1, st.x + rnd(-8, 8)));
+            st.tz = Math.max(area2.z0, Math.min(area2.z1, st.z + rnd(-8, 8)));
+          }
+        } else {
+          const dx = st.tx - st.x, dz2 = st.tz - st.z, d = Math.hypot(dx, dz2);
+          if (d < 0.3) {
+            st.wait = rnd(3, 9);
+          } else {
+            play2(walk || idle);
+            const v = Math.min(d, 1.3 * dt * s);
+            st.x += dx / d * v;
+            st.z += dz2 / d * v;
+            const f = Math.atan2(dx, dz2);
+            st.face += Math.atan2(Math.sin(f - st.face), Math.cos(f - st.face)) * Math.min(1, dt * 4);
+          }
+        }
+        o.position.set(st.x, g(st.x, st.z), st.z);
+        o.rotation.y = st.face;
+        C.x = st.x;
+        C.z = st.z;
+        T.x = st.x;
+        T.z = st.z;
+        T.y0 = o.position.y;
+      });
+    }
+  }
+  var MUGGLE_L = ["Lovely weather... for owls, apparently.", "Have you seen all those owls today? Strange!", "Excuse me, I am late for the bus.", "Nice morning for a walk, isn't it?", "My cat keeps staring at nothing. Odd."];
+  var WIZ_L = ["Off to Honeydukes - they have new Ice Mice!", "Mind the snow on the path, dear.", "Hogwarts students! Behave yourselves.", "Have you tried the Butterbeer? Best in the world!", "My owl brought me the wrong letter AGAIN.", "The Hog's Head? Not a nice place for children."];
+  var STU_L = ["Did you finish the Potions homework?", "Quidditch practice is after lunch!", "I heard the third floor is forbidden...", "Have you seen Peeves? He threw chalk at me!", "The library is SO quiet. Spooky.", "Nearly Headless Nick told me a joke. It was terrible."];
+  function people(zones, g) {
+    if (!A.npc || !A.npc.length || !A.npcClips || !A.npcClips.walk) return;
+    const C2 = A.npcClips;
+    let n = 0;
+    const robeCols = [1315864, 1971760, 1450030, 2757652, 1714714];
+    for (const [cx, cz, r, cnt, kind] of zones) for (let i2 = 0; i2 < cnt; i2++) {
+      const K2 = A.npc[n++ % A.npc.length];
+      const o = cloneScene(K2.scene);
+      const b = new Box3().setFromObject(K2.scene);
+      const k = (kind === "student" ? 1.5 : 1.72 + rnd(-0.06, 0.06)) / Math.max(0.01, b.getSize(V()).y);
+      o.scale.setScalar(k);
+      W.root.add(o);
+      o.traverse((m) => {
+        if (m.isMesh) {
+          m.material = m.material.clone();
+          if (Math.random() < 0.5 && /Top|Shirt|Suit|Bottom|Pants/i.test(m.name + m.material.name)) m.material.color.setHSL(Math.random(), 0.25, 0.6);
+        }
+      });
+      const mx = new AnimationMixer(o);
+      let cur = null;
+      const play2 = (c) => {
+        if (!c || cur === c) return;
+        const a = mx.clipAction(c);
+        a.reset().fadeIn(0.35).play();
+        if (cur) mx.clipAction(cur).fadeOut(0.35);
+        cur = c;
+      };
+      const pick3 = () => {
+        for (let t = 0; t < 12; t++) {
+          const a = rnd(0, TAU), d = rnd(3, r);
+          const x2 = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
+          if (!W.boxes.some((B2) => B2.top > g(x2, z) + 0.5 && Math.abs(x2 - B2.x) < B2.hw + 0.6 && Math.abs(z - B2.z) < B2.hd + 0.6)) return [x2, z];
+        }
+        return [cx, cz];
+      };
+      let [px2, pz2] = pick3();
+      const st = { x: px2, z: pz2, t: pick3(), wait: rnd(0, 4), face: rnd(0, TAU), talk: 0 };
+      const C = { x: px2, z: pz2, r: 0.4 };
+      W.circles.push(C);
+      if (kind !== "muggle") {
+        o.updateMatrixWorld(true);
+        const fake = { model: o };
+        try {
+          addRobe(fake);
+          (fake.robeParts || []).forEach((p) => p.traverse((m) => {
+            if (m.isMesh && m.material && /101014|141418/.test(m.material.color.getHexString())) {
+            }
+          }));
+        } catch (e) {
+        }
+        let hb = null;
+        o.traverse((q) => {
+          if (!hb && q.isBone && /Head$/.test(q.name)) hb = q;
+        });
+        if (hb && kind === "wizard" && Math.random() < 0.7) {
+          const hg = new Group();
+          const hm = mat(robeCols[i2 % 5], { roughness: 0.85 });
+          cyl(hg, 0.34, 0.34, 0.03, hm, 0, 0, 0, 20);
+          const cn = mesh(hg, new ConeGeometry(0.19, 0.55, 18), hm, 0, 0.29, 0);
+          cn.rotation.z = rnd(-0.2, 0.2);
+          const ws = V();
+          hb.getWorldScale(ws);
+          hg.scale.setScalar(1 / ws.x * k);
+          hg.position.y = 0.19 / ws.y * k;
+          hb.add(hg);
+        }
+      }
+      const lines = kind === "muggle" ? MUGGLE_L : kind === "student" ? STU_L : WIZ_L;
+      const who3 = kind === "muggle" ? K2.name === "npc_ch07" ? "A MUGGLE LADY" : "A MUGGLE MAN" : kind === "student" ? "A STUDENT" : K2.name === "npc_ch07" ? "A WITCH" : "A WIZARD";
+      const T = fun({ x: st.x, z: st.z, r: 1.8, label: "TALK TO " + who3, use(p) {
+        st.wait = 4;
+        st.talk = 3.5;
+        st.face = Math.atan2(p.x - st.x, p.z - st.z);
+        toast("\u{1F4AC} " + who3.replace(/^A /, "").toLowerCase().replace(/^./, (c) => c.toUpperCase()) + ": " + lines[Math.floor(Math.random() * lines.length)]);
+        sfx("pick");
+      } });
+      let far = 0;
+      W.upd.push((t, dt) => {
+        const p0 = W.players[0];
+        const dd = p0 ? Math.hypot(p0.x - st.x, p0.z - st.z) : 0;
+        o.visible = dd < 140;
+        if (dd > 90) {
+          far += dt;
+          if (far < 0.5) return;
+          dt = far;
+          far = 0;
+        }
+        mx.update(dt);
+        if (st.talk > 0) {
+          st.talk -= dt;
+          play2(Math.random() < 0.5 && C2.talk ? C2.talk : C2.talk || C2.idle);
+        }
+        if (st.wait > 0) {
+          st.wait -= dt;
+          if (st.talk <= 0) {
+            const nearP = W.players.some((q) => Math.hypot(q.x - st.x, q.z - st.z) < 3);
+            play2(nearP && C2.wave ? C2.wave : C2.idle);
+          }
+          if (st.wait <= 0) st.t = pick3();
+        } else {
+          const dx = st.t[0] - st.x, dz2 = st.t[1] - st.z, d = Math.hypot(dx, dz2);
+          for (const p of W.players) {
+            const ex = st.x - p.x, ez = st.z - p.z, ed = Math.hypot(ex, ez);
+            if (ed < 1.2 && ed > 0.01) {
+              st.wait = 2;
+              st.face = Math.atan2(-ex, -ez);
+            }
+          }
+          if (d < 0.4) {
+            st.wait = rnd(2, 7);
+          } else {
+            play2(C2.walk);
+            const v = Math.min(d, 1.25 * dt);
+            const nx = st.x + dx / d * v, nz = st.z + dz2 / d * v;
+            if (W.boxes.some((B2) => B2.top > g(nx, nz) + 0.5 && Math.abs(nx - B2.x) < B2.hw + 0.3 && Math.abs(nz - B2.z) < B2.hd + 0.3)) {
+              st.t = pick3();
+              st.wait = 0.5;
+            } else {
+              st.x = nx;
+              st.z = nz;
+            }
+            const f = Math.atan2(dx, dz2);
+            st.face += Math.atan2(Math.sin(f - st.face), Math.cos(f - st.face)) * Math.min(1, dt * 5);
+          }
+        }
+        o.position.set(st.x, g(st.x, st.z), st.z);
+        o.rotation.y = st.face;
+        C.x = st.x;
+        C.z = st.z;
+        T.x = st.x;
+        T.z = st.z;
+        T.y0 = o.position.y;
+      });
+    }
+  }
+
+  // src/activities.js
   var sc = () => W.scene;
+  var HK = Object.keys(HOUSES);
+  var pickL2 = (a) => a[Math.floor(Math.random() * a.length)];
+  function addGold(S, n, why) {
+    S.gold = (S.gold || 0) + n;
+    toast("\u{1FA99} +" + n + " Galleon" + (n > 1 ? "s" : "") + (why ? " - " + why : ""), "#ffd860");
+    sfx("pick");
+  }
+  var FX = { shrink: { n: "Shrinking Potion", ico: "\u{1F53D}", d: "You are tiny!" }, grow: { n: "Swelling Solution", ico: "\u{1F53C}", d: "You are HUGE!" }, glow: { n: "Glow Potion", ico: "\u2728", d: "You shine like a lantern." }, speed: { n: "Pepperup Potion", ico: "\u26A1", d: "Super fast legs!" }, bounce: { n: "Fizzing Whizzbee", ico: "\u{1F41D}", d: "Jump really high!" }, smoke: { n: "Pepper Imp", ico: "\u{1F4A8}", d: "Smoke comes out of your ears!" }, bubbles: { n: "Drooble's Gum", ico: "\u{1FAE7}", d: "Blue bubbles everywhere!" }, soot: { n: "A Failed Potion", ico: "\u{1F4A5}", d: "BOOM! Covered in soot." } };
+  function giveFx(S, id, secs = 90) {
+    S.fx = { id, until: Date.now() + secs * 1e3 };
+    const f = FX[id];
+    banner2(f.ico + " " + f.n, f.d, 2.6);
+    sfx("spark");
+    applyLooks(S);
+  }
+  function applyLooks(S) {
+    if (!W.players.length) return;
+    const P0 = W.players;
+    if (W.looks) {
+      W.looks.forEach((o) => o.parent && o.parent.remove(o));
+    }
+    W.looks = [];
+    if (!W.looksUpd) {
+      W.looksUpd = true;
+    }
+    const fx = S.fx && S.fx.until > Date.now() ? S.fx.id : null;
+    for (const p of P0) {
+      p.root.scale.setScalar(fx === "shrink" ? 0.55 : fx === "grow" ? 1.45 : 1);
+      p.slow = fx === "speed" ? 1.7 : fx === "grow" ? 0.85 : 1;
+      p.jumpK = fx === "bounce" ? 1.75 : fx === "grow" ? 1.2 : 1;
+      if (fx === "glow") {
+        const l = new PointLight(16771232, 5, 9, 1.6);
+        l.position.y = 1.4;
+        p.root.add(l);
+        W.looks.push(l);
+        const g = glow(16771232, 1.6, 0.5);
+        g.position.y = 1.1;
+        p.root.add(g);
+        W.looks.push(g);
+      }
+      p.model.traverse((o) => {
+        if (o.isMesh && o.material && o.material.color && !o.userData.c0) {
+          o.userData.c0 = o.material.color.clone();
+        }
+        if (o.isMesh && o.userData.c0) {
+          o.material = o.material.clone();
+          o.material.color.copy(o.userData.c0);
+          if (fx === "soot") o.material.color.multiplyScalar(0.35);
+        }
+      });
+      if (S.wandCol && p.tipGlow) {
+        p.tipGlow.material.color.set(S.wandCol);
+      }
+      if (S.hat) addHat(p, S.hat);
+    }
+    let k = 0;
+    W.upd.push(function f(t, dt) {
+      if (!W.players.length) return;
+      if (fx && S.fx.until < Date.now()) {
+        S.fx = null;
+        W.upd.splice(W.upd.indexOf(f), 1);
+        toast("The effect wears off.");
+        applyLooks(S);
+        return;
+      }
+      k += dt;
+      if (fx === "smoke" && k > 0.25) {
+        k = 0;
+        for (const p of W.players) sparks(V(p.x, p.y + 1.8 * p.root.scale.y, p.z), 13421772, 2, 0.6);
+      }
+      if (fx === "bubbles" && k > 0.4) {
+        k = 0;
+        for (const p of W.players) sparks(V(p.x, p.y + 1.6 * p.root.scale.y, p.z), 6332671, 2, 0.8);
+      }
+      if (fx === "soot" && k > 0.5) {
+        k = 0;
+        for (const p of W.players) sparks(V(p.x, p.y + 1.7, p.z), 3355443, 1, 0.3);
+      }
+    });
+    if (S.pet) addPet(S.pet);
+  }
+  function headOf(p) {
+    let h = null;
+    p.model.traverse((o) => {
+      if (!h && /Head$/i.test(o.name) && o.isBone) h = o;
+    });
+    return h;
+  }
+  function addHat(p, col) {
+    const h = headOf(p);
+    if (!h) return;
+    const g = new Group();
+    const m = mat(col === "blue" ? 1714794 : col === "purple" ? 4856426 : 1710626, { roughness: 0.8 });
+    cyl(g, 0.36, 0.36, 0.03, m, 0, 0, 0, 24);
+    const c = mesh(g, new ConeGeometry(0.2, 0.55, 20), m, 0, 0.3, 0);
+    c.rotation.z = 0.15;
+    const band = cyl(g, 0.205, 0.205, 0.06, mat(14200896, { metalness: 0.8 }), 0, 0.06, 0, 20);
+    const ws = new Vector3();
+    h.getWorldScale(ws);
+    g.scale.setScalar(1 / Math.max(1e-4, ws.x) * p.root.scale.x);
+    g.position.set(0, 0.2 / Math.max(1e-4, ws.y) * p.root.scale.x, 0);
+    h.add(g);
+    W.looks.push(g);
+  }
+  function addPet(kind) {
+    const p0 = W.players[0];
+    if (!p0) return;
+    let o;
+    if (kind === "owl" && A.pk && A.pk.owl) {
+      o = put("owl", "scene", p0.x, p0.y + 2.4, p0.z, 0, 0.22, { noFun: true });
+      const an = A.pkAnim.owl && A.pkAnim.owl[0];
+      if (an && o) {
+        const mx = new AnimationMixer(o);
+        mx.clipAction(an).play();
+        W.upd.push((t, dt) => mx.update(dt));
+      }
+    } else if (kind === "puff") {
+      o = new Group();
+      const fur = mesh(o, new IcosahedronGeometry(0.22, 3), mat(16743096, { roughness: 1, flatShading: true }), 0, 0.22, 0);
+      for (const s of [-1, 1]) {
+        mesh(o, new SphereGeometry(0.045, 8, 6), mat(1118481, { roughness: 0.2 }), s * 0.08, 0.27, 0.19);
+      }
+      W.root.add(o);
+    } else if (kind === "dragon") {
+      o = new Group();
+      const dm = mat(3828266, { roughness: 0.5 });
+      const b = mesh(o, new SphereGeometry(0.22, 14, 10), dm, 0, 0.25, 0);
+      b.scale.set(1, 0.9, 1.4);
+      mesh(o, new SphereGeometry(0.15, 12, 10), dm, 0, 0.42, 0.26);
+      for (const s of [-1, 1]) {
+        const w = mesh(o, new ConeGeometry(0.18, 0.35, 3), mat(6961690, { side: DoubleSide }), s * 0.22, 0.4, 0);
+        w.rotation.z = s * 1.2;
+        mesh(o, new SphereGeometry(0.03, 6, 4), mat(16764992, { emissive: 11167232 }), s * 0.06, 0.47, 0.38);
+      }
+      const tl = mesh(o, new ConeGeometry(0.07, 0.4, 8), dm, 0, 0.2, -0.38);
+      tl.rotation.x = -1.4;
+      W.root.add(o);
+    } else if (kind === "toad") {
+      o = new Group();
+      const b = mesh(o, new SphereGeometry(0.2, 14, 10), mat(5925418, { roughness: 0.8 }), 0, 0.14, 0);
+      b.scale.set(1, 0.7, 1.2);
+      for (const s of [-1, 1]) mesh(o, new SphereGeometry(0.06, 8, 6), mat(14204992, { roughness: 0.3 }), s * 0.09, 0.26, 0.12);
+      W.root.add(o);
+    }
+    if (!o) return;
+    W.looks.push(o);
+    const st = { x: p0.x, z: p0.z, y: p0.y, hop: 0 };
+    const air = kind === "owl" || kind === "dragon";
+    W.upd.push((t, dt) => {
+      const p = W.players[0];
+      if (!p) return;
+      const fx = p.x - Math.sin(p.face) * 1.2 + Math.cos(p.face) * 0.9, fz = p.z - Math.cos(p.face) * 1.2 - Math.sin(p.face) * 0.9;
+      const d = Math.hypot(fx - st.x, fz - st.z);
+      const k = Math.min(1, dt * (d > 6 ? 6 : 2.5));
+      st.x += (fx - st.x) * k;
+      st.z += (fz - st.z) * k;
+      if (air) {
+        st.y += (p.y + (kind === "dragon" ? 1.6 : 2.3) + Math.sin(t * 2) * 0.2 - st.y) * Math.min(1, dt * 3);
+        o.position.set(st.x, st.y, st.z);
+        o.rotation.y = p.face;
+      } else {
+        let g = p.y;
+        try {
+          g = W.floor(st.x, st.z);
+          if (!isFinite(g) || g < p.y - 3) g = p.y;
+        } catch (e) {
+        }
+        st.hop += dt * (d > 0.4 ? 9 : 2.5);
+        o.position.set(st.x, g + Math.abs(Math.sin(st.hop)) * (kind === "toad" ? 0.35 : 0.12), st.z);
+        o.rotation.y = Math.atan2(p.x - st.x, p.z - st.z);
+      }
+    });
+    const T = fun({ x: st.x, z: st.z, r: 1.4, label: "PET YOUR " + { owl: "OWL", puff: "PYGMY PUFF", toad: "TOAD", dragon: "BABY DRAGON" }[kind], use(p) {
+      sfx(kind === "owl" ? "owl" : "pick");
+      say2(p, pickL2({ owl: ["Hoot! She nibbles my ear.", "Good owl! Want to carry a letter?"], puff: ["It is humming! Pygmy Puffs hum when they are happy.", "So fluffy... it rolled into my hand!"], toad: ["Ribbit! Slimy... but cute.", "Do not hop away again, Trevor-style!"], dragon: ["Ouch! He sneezed a tiny flame at me.", "Good Norbert! Do not set the castle on fire..."] }[kind]));
+    } });
+    W.upd.push(() => {
+      T.x = st.x;
+      T.z = st.z;
+      T.y0 = o.position.y - 0.3;
+    });
+  }
+  function flyer(col) {
+    const g = new Group();
+    const rb = mat(col, { roughness: 0.8 });
+    const robe = mesh(g, new CylinderGeometry(0.22, 0.38, 1.1, 12), rb, 0, 0.55, 0);
+    robe.rotation.x = -1.1;
+    mesh(g, new SphereGeometry(0.17, 14, 10), mat(14727318, { roughness: 0.7 }), 0, 1, 0.32);
+    mesh(g, new SphereGeometry(0.18, 14, 10, 0, TAU, 0, Math.PI / 2), mat(3810324, { roughness: 0.9 }), 0, 1.04, 0.3);
+    P.broom(g, 0, 0.25, 0).rotation.y = Math.PI / 2;
+    W.root.add(g);
+    return g;
+  }
+  function flyCtl(o) {
+    return (p, I, dt, press) => {
+      if (!p.br) {
+        p.br = P.broom(W.root, 0, 0, 0);
+        p.spd = 8;
+        p.pitch = 0;
+        p.y = Math.max(p.y, 2.5);
+      }
+      if (p.stun > 0) p.stun -= dt;
+      const boost = I.run ? 1.55 : 1;
+      const top = o.sp * (o.S && o.S.broom === 2 ? 1.25 : 1);
+      p.spd += ((I.y >= -0.3 ? top : top * 0.45) * boost - p.spd) * Math.min(1, dt * 1.2);
+      p.face -= I.x * 1.9 * dt;
+      p.pitch += ((I.ry || 0) * 0.8 + (I.jump ? 0.5 : 0) - (I.y < -0.3 ? 0.6 : 0) - p.pitch) * Math.min(1, dt * 3);
+      p.x += Math.sin(p.face) * p.spd * dt * Math.cos(p.pitch);
+      p.z += Math.cos(p.face) * p.spd * dt * Math.cos(p.pitch);
+      p.y = Math.max(1.2, Math.min(o.maxH || 45, p.y + Math.sin(p.pitch) * p.spd * dt + (I.jump ? 5 * dt : 0)));
+      const r = Math.hypot(p.x / o.rx, p.z / o.rz);
+      if (r > 1) {
+        p.x /= r;
+        p.z /= r;
+        p.face += Math.PI * dt * 2;
+      }
+      p.br.position.set(p.x, p.y + 0.75, p.z);
+      p.br.rotation.set(0, p.face + Math.PI / 2, 0);
+      p.br.rotateZ(-p.pitch);
+      p.br.scale.setScalar(1.5);
+      play(p, p.acts.fly ? "fly" : "air");
+      p.model.rotation.x = -p.pitch * 0.6;
+      o.after && o.after(p, I, dt, press);
+    };
+  }
+  function outdoor() {
+    sc().background = new Color(9091304);
+    sc().fog = new Fog(11061480, 90, 320);
+    B.sky(3832016, 12376304, 8953952, false);
+    B.hemi(14675967, 5929530, 0.9);
+    B.sun(V(40, 80, 30), 16774364, 2.2, { size: 70 });
+    W.sunDir = V(40, 80, 30);
+    setBloom(0.4, 0.9);
+  }
+  var medal = (t, g, s) => t <= g ? ["\u{1F947}", "GOLD", 8] : t <= s ? ["\u{1F948}", "SILVER", 5] : ["\u{1F949}", "BRONZE", 3];
+  var FLY = {
+    id: "a_fly",
+    name: "Flying Lessons",
+    ico: "\u{1F9F9}",
+    sub: "Fly through every golden ring as fast as you can",
+    music: "action",
+    robe: true,
+    intro: [["hooch", "Good afternoon, everybody! Today: a race through the rings. Mount your brooms!"]],
+    build(W2, two, ctx2) {
+      outdoor();
+      W2.cam = { dist: 9, h: 4, yaw: 0, pitch: 0.25, fov: 62, follow: true };
+      W2.mode = "fly";
+      W2.broom = true;
+      W2.split = two;
+      W2.floor = () => 0;
+      const gr = mesh(W2.root, new CircleGeometry(240, 48), M("grass", { rep: [60, 60] }), 0, 0, 0, 0, false);
+      gr.rotation.x = -Math.PI / 2;
+      for (let i2 = 0; i2 < 40; i2++) {
+        const a = rnd(0, TAU), r = rnd(110, 200);
+        P.tree(Math.cos(a) * r, Math.sin(a) * r, rnd(2, 3.5), 2775594);
+      }
+      if (A.pk && A.pk.castle) put("castle", "scene", 0, -6, -260, 0, 0.8, { raw: true, cast: false, noFun: true });
+      const N = 14, R = [];
+      for (let i2 = 0; i2 < N; i2++) {
+        const a = i2 / N * TAU;
+        const r = 70 + Math.sin(i2 * 1.7) * 22;
+        const x2 = Math.cos(a) * r, z = Math.sin(a) * r * 0.8, y = 6 + i2 * 7 % 5 * 4;
+        const ta = a + Math.PI / 2;
+        const ring = mesh(W2.root, new TorusGeometry(2.6, 0.22, 10, 36), mat(14200896, { metalness: 0.85, roughness: 0.25, emissive: 4204544 }), x2, y, z);
+        ring.rotation.y = Math.atan2(-Math.sin(ta) * 0.8, Math.cos(ta));
+        const gl = glow(16769152, 4, 0);
+        gl.position.set(x2, y, z);
+        W2.root.add(gl);
+        R.push({ x: x2, y, z, ring, gl });
+      }
+      let next = 0, t02 = null;
+      goal("rings", "Fly through the rings", N);
+      const S = ctx2.S;
+      const fly = flyCtl({ sp: 13, rx: 200, rz: 200, maxH: 50, S, after(p) {
+        const r = R[next];
+        if (!r) return;
+        if (Math.hypot(p.x - r.x, p.y + 1 - r.y, p.z - r.z) < 3.1) {
+          if (t02 === null) t02 = W2.t;
+          sfx("good");
+          sparks(V(r.x, r.y, r.z), 16769152, 20, 3);
+          r.ring.material = mat(4885066, { metalness: 0.6 });
+          r.gl.material.opacity = 0;
+          next++;
+          prog("rings", next);
+          if (next < R.length) R[next].gl.material.opacity = 0.8;
+          else end();
+        }
+      } });
+      R[0].gl.material.opacity = 0.8;
+      W2.players.forEach((p, i2) => {
+        p.fly = fly;
+        p.x = i2 ? 84 : 80;
+        p.z = -12;
+        p.y = 3;
+        p.face = Math.PI;
+      });
+      W2.spawn = W2.players.map((p) => V(p.x, 3, p.z));
+      W2.upd.push(() => {
+        if (t02 !== null && next < R.length) document.getElementById("lvname").textContent = "Flying Lessons  \u23F1 " + (W2.t - t02).toFixed(1) + "s";
+      });
+      function end() {
+        const tm = W2.t - t02;
+        const [mi, mn, g] = medal(tm, 42, 60);
+        const best = S.best && S.best.fly;
+        S.best = S.best || {};
+        const nb = !best || tm < best;
+        if (nb) S.best.fly = tm;
+        banner2(mi + " " + mn + " - " + tm.toFixed(1) + " seconds", nb ? "NEW BEST TIME!" : "Best: " + best.toFixed(1) + "s", 4);
+        addGold(S, g, "flying lesson");
+        ctx2.save();
+        talk([["hooch", mn === "GOLD" ? "Outstanding! You fly like a born Seeker!" : "Well done! Practise, and you will be faster next time."]], () => finish());
+      }
+      W2.hints = ["Fly into the glowing golden ring, then the next one lights up.", "JUMP flies up, pull BACK to dive, RUN is faster."];
+    }
+  };
+  var CUP = {
+    id: "a_cup",
+    name: "The Quidditch Cup",
+    ico: "\u{1F3C6}",
+    sub: "Play a full match against another house",
+    music: "action",
+    robe: true,
+    build(W2, two, ctx2) {
+      outdoor();
+      W2.cam = { dist: 9, h: 4, yaw: 0, pitch: 0.25, fov: 62, follow: true };
+      W2.mode = "fly";
+      W2.broom = true;
+      W2.split = two;
+      W2.floor = () => 0;
+      const S = ctx2.S;
+      S.cup = S.cup || [];
+      const mine = W2.house || "gryffindor";
+      const opp = HK.filter((k) => k !== mine && !S.cup.includes(k))[0] || HK.filter((k) => k !== mine)[Math.floor(Math.random() * 3)];
+      const OH = HOUSES[opp], MH = HOUSES[mine];
+      banner2(MH.ico + " " + MH.n + "  vs  " + OH.n + " " + OH.ico, "Quidditch Cup match " + (S.cup.length + 1) + " of 3", 4);
+      const gr = mesh(W2.root, new CircleGeometry(160, 48), M("grass", { rep: [40, 40] }), 0, 0, 0, 0, false);
+      gr.rotation.x = -Math.PI / 2;
+      for (let i2 = 0; i2 < 16; i2++) {
+        const a = i2 / 16 * TAU;
+        const x2 = Math.cos(a) * 48, z = Math.sin(a) * 92;
+        const H = HOUSES[HK[i2 % 4]];
+        const g = B.group(x2, 0, z, -a + Math.PI / 2);
+        box(g, 14, 10, 6, mat(6969930), 0, 5, 0);
+        box(g, 14, 4, 0.3, mat(H.c), 0, 11, -2.9);
+        mesh(g, new ConeGeometry(4, 5, 4), mat(H.c), 0, 15, 0, Math.PI / 4);
+        P.banner(0, 14, -3.1, 0, H.c, H.ico, 3, 5);
+      }
+      const hoops = [];
+      for (const s of [-1, 1]) for (let k = -1; k <= 1; k++) {
+        const x2 = k * 7, z = s * 70, h = k ? 14 : 18;
+        cyl(W2.root, 0.25, 0.3, h, mat(14200896, { metalness: 0.8, roughness: 0.3 }), x2, h / 2, z, 10);
+        mesh(W2.root, new TorusGeometry(2.2, 0.25, 10, 32), mat(14200896, { metalness: 0.85, roughness: 0.25 }), x2, h + 2.2, z);
+        hoops.push({ x: x2, y: h + 2.2, z, s });
+      }
+      let us = 0, them = 0, holder = null, qv = V(), over = false, tm = 0;
+      const qf = mesh(W2.root, new SphereGeometry(0.45, 18, 14), mat(10496538, { roughness: 0.6 }), 0, 10, 0);
+      qf.add(glow(16736320, 2, 0.4));
+      const sb = () => {
+        document.getElementById("lvname").textContent = MH.n + " " + us + "  -  " + them + " " + OH.n;
+      };
+      const foes = [0, 1].map((i2) => ({ g: flyer(OH.c), x: i2 ? 10 : -10, y: 8, z: -40, face: 0, cd: 0, ball: false }));
+      const keeper = flyer(OH.c);
+      const seeker = { g: flyer(OH.c), x: 0, y: 20, z: -20 };
+      const mk = flyer(MH.c);
+      function throwBall(p) {
+        holder = null;
+        p.ball = 0;
+        qv.set(Math.sin(p.face) * 30 * Math.cos(p.pitch || 0), Math.sin(p.pitch || 0) * 30 + 3, Math.cos(p.face) * 30 * Math.cos(p.pitch || 0));
+        sfx("whoosh");
+      }
+      const fly = flyCtl({ sp: 14, rx: 52, rz: 100, S, after(p, I, dt, press) {
+        if (press("cast") && p.ball) throwBall(p);
+        for (const f of foes) if (f.ball && Math.hypot(p.x - f.x, p.y + 1 - f.y, p.z - f.z) < 2) {
+          f.ball = false;
+          holder = p;
+          p.ball = 1;
+          sfx("pick");
+          toast("You stole the Quaffle!");
+        }
+      } });
+      W2.players.forEach((p, i2) => {
+        p.fly = fly;
+        p.x = i2 ? 4 : -4;
+        p.z = 60;
+        p.y = 3;
+        p.face = Math.PI;
+      });
+      W2.spawn = W2.players.map((p) => V(p.x, 3, p.z));
+      const bl = [0, 1].map((i2) => ({ m: mesh(W2.root, new SphereGeometry(0.35, 14, 10), mat(1710618, { metalness: 0.6, roughness: 0.4 }), i2 ? 20 : -20, 8, 0), v: V(), cd: 3 }));
+      let snitch = null;
+      goal("match", "Win the match");
+      sb();
+      W2.upd.push((t, dt) => {
+        if (over) return;
+        tm += dt;
+        const fh = foes.find((f) => f.ball);
+        if (holder) {
+          qf.position.set(holder.x + Math.sin(holder.face) * 0.8, holder.y + 1, holder.z + Math.cos(holder.face) * 0.8);
+        } else if (fh) {
+          qf.position.set(fh.x, fh.y + 0.6, fh.z);
+        } else {
+          qv.y -= 9 * dt;
+          qf.position.addScaledVector(qv, dt);
+          if (qf.position.y < 0.45) {
+            qf.position.y = 0.45;
+            qv.multiplyScalar(0.6);
+            qv.y = Math.abs(qv.y) * 0.5;
+          }
+          for (const p of W2.players) if (p.stun <= 0 && p.br && qf.position.distanceTo(V(p.x, p.y + 1, p.z)) < 1.8 && qv.length() < 25) {
+            holder = p;
+            p.ball = 1;
+            sfx("pick");
+          }
+          for (const h of hoops) if (Math.hypot(qf.position.x - h.x, qf.position.y - h.y) < 2 && Math.abs(qf.position.z - h.z) < 0.9) {
+            if (h.s < 0 && qv.z < 0) {
+              us += 10;
+              sfx("win");
+              banner2("GOAL!", "+10 for " + MH.n, 1.4);
+            } else if (h.s > 0 && qv.z > 0) {
+              them += 10;
+              sfx("bad");
+              banner2(OH.n + " SCORE", "+10 for them", 1.4);
+            } else continue;
+            qf.position.set(0, 10, 0);
+            qv.set(0, 0, 0);
+            sb();
+          }
+        }
+        const kx = Math.max(-7, Math.min(7, qf.position.x));
+        keeper.position.lerp(V(kx, 15 + Math.sin(t * 2), -71), Math.min(1, dt * 1.4));
+        keeper.rotation.y = 0;
+        if (!holder && !fh && qf.position.distanceTo(keeper.position) < 2.6 && qv.z < 0) {
+          qv.z *= -0.6;
+          qv.x += rnd(-6, 6);
+          sfx("hit");
+          toast("SAVED by their keeper!");
+        }
+        mk.position.lerp(V(Math.max(-7, Math.min(7, qf.position.x)), 15 + Math.sin(t * 2.3), 71), Math.min(1, dt * 0.7));
+        mk.rotation.y = Math.PI;
+        if (!holder && !fh && qf.position.distanceTo(mk.position) < 2.2 && qv.z > 0 && Math.random() < 0.5) {
+          qv.z *= -0.6;
+          sfx("hit");
+          toast("Saved by your keeper!");
+        }
+        for (const f of foes) {
+          f.cd -= dt;
+          let tx, ty, tz;
+          if (f.ball) {
+            tx = hoops[4].x + rnd(-0.5, 0.5);
+            ty = hoops[4].y;
+            tz = 60;
+          } else {
+            tx = qf.position.x;
+            ty = qf.position.y;
+            tz = qf.position.z;
+          }
+          const d = V(tx - f.x, ty - f.y, tz - f.z);
+          const L = d.length();
+          const sp = (f.ball ? 9 : 11) * (1 + S.cup.length * 0.12);
+          if (L > 0.1) {
+            f.x += d.x / L * Math.min(L, sp * dt);
+            f.y += d.y / L * Math.min(L, sp * dt);
+            f.z += d.z / L * Math.min(L, sp * dt);
+            f.face = Math.atan2(d.x, d.z);
+          }
+          if (!f.ball && !holder && !fh && f.cd <= 0 && L < 1.6) {
+            f.ball = true;
+            qv.set(0, 0, 0);
+          }
+          if (!f.ball && holder && f.cd <= 0 && Math.hypot(holder.x - f.x, holder.y + 1 - f.y, holder.z - f.z) < 1.6 && Math.random() < dt * 2.5) {
+            holder.ball = 0;
+            holder = null;
+            f.ball = true;
+            f.cd = 1;
+            sfx("hit");
+            toast(OH.n + " stole the Quaffle!");
+          }
+          if (f.ball && f.z > 48) {
+            f.ball = false;
+            f.cd = 2;
+            qv.set(0, 1, 24);
+            qf.position.set(f.x, f.y + 0.6, f.z + 1);
+          }
+          f.g.position.set(f.x, f.y, f.z);
+          f.g.rotation.y = f.face;
+        }
+        for (const b of bl) {
+          b.cd -= dt;
+          const p = W2.players[Math.floor(t / 7) % W2.players.length];
+          const d = V(p.x, p.y + 1, p.z).sub(b.m.position);
+          b.v.addScaledVector(d.normalize(), dt * (b.cd > 0 ? 4 : 16));
+          b.v.multiplyScalar(0.985);
+          b.m.position.addScaledVector(b.v, dt);
+          for (const q of W2.players) if (b.m.position.distanceTo(V(q.x, q.y + 1, q.z)) < 1.3 && b.cd <= 0) {
+            b.cd = 3.5;
+            b.v.multiplyScalar(-1);
+            q.stun = 1;
+            q.spd = 2;
+            sfx("hit");
+            if (q.ball) {
+              q.ball = 0;
+              holder = null;
+              qv.set(rnd(-4, 4), 4, rnd(-4, 4));
+            }
+            toast("BLUDGER!");
+          }
+        }
+        if (!snitch && tm > 70) {
+          snitch = { s: new Group(), tgt: V(0, 12, 0), v: V(), t: 0 };
+          mesh(snitch.s, new SphereGeometry(0.22, 18, 14), mat(16764992, { metalness: 1, roughness: 0.15, emissive: 6965760 }), 0, 0, 0);
+          snitch.s.add(glow(16769120, 1.6, 0.8));
+          snitch.s.position.set(0, 12, 0);
+          W2.root.add(snitch.s);
+          banner2("THE GOLDEN SNITCH!", "Catch it before their Seeker does!", 3);
+          sfx("spark");
+          goal("snitch", "Catch the Golden Snitch (+150)");
+        }
+        if (snitch) {
+          const Sn = snitch;
+          Sn.t += dt;
+          if (Sn.t > 1.6 || Sn.s.position.distanceTo(Sn.tgt) < 2) {
+            Sn.t = 0;
+            Sn.tgt.set(rnd(-40, 40), rnd(3, 30), rnd(-85, 85));
+          }
+          const near = W2.players.reduce((m, p) => Math.min(m, Sn.s.position.distanceTo(V(p.x, p.y + 1, p.z))), 99);
+          const d = Sn.tgt.clone().sub(Sn.s.position);
+          Sn.v.lerp(d.normalize().multiplyScalar(near < 6 ? 12.5 : 9), Math.min(1, dt * 3));
+          Sn.s.position.addScaledVector(Sn.v, dt);
+          Sn.s.position.y = Math.max(1, Sn.s.position.y);
+          const sv = Sn.s.position.clone().sub(V(seeker.x, seeker.y, seeker.z));
+          const sd = sv.length();
+          const ssp = 7.2 + S.cup.length * 0.9;
+          seeker.x += sv.x / sd * ssp * dt;
+          seeker.y += sv.y / sd * ssp * dt;
+          seeker.z += sv.z / sd * ssp * dt;
+          seeker.g.position.set(seeker.x, seeker.y, seeker.z);
+          seeker.g.rotation.y = Math.atan2(sv.x, sv.z);
+          if (near < 1.4) endMatch(true);
+          else if (sd < 1.2) endMatch(false);
+        }
+      });
+      function endMatch(we) {
+        over = true;
+        if (we) us += 150;
+        else them += 150;
+        sb();
+        if (snitch) W2.root.remove(snitch.s);
+        const win = us > them;
+        if (win) {
+          done("match");
+          if (!S.cup.includes(opp)) S.cup.push(opp);
+          addGold(S, 10, "match won");
+          banner2("\u{1F3C6} " + MH.n + " WINS!", us + " - " + them, 4);
+          if (S.cup.length >= 3 && !S.cupWon) {
+            S.cupWon = true;
+            addGold(S, 30, "THE QUIDDITCH CUP");
+            setTimeout(() => banner2("\u{1F3C6} THE QUIDDITCH CUP IS YOURS!", "You beat all three houses!", 5), 2500);
+          }
+        } else {
+          banner2(we ? "You caught the Snitch... but they still win!" : OH.n + " caught the Snitch!", us + " - " + them + "  -  try again!", 4);
+          addGold(S, 2, "good try");
+        }
+        ctx2.save();
+        setTimeout(() => finish(), 3500);
+      }
+      W2.hints = ["Fly into the red Quaffle to grab it, CAST to throw. Score at the FAR end. Fly into their Chaser to steal it back.", "After a while the Golden Snitch appears. Catch it before their Seeker does: +150 points!"];
+    }
+  };
+  var CHARMS = {
+    id: "a_charms",
+    name: "Charms Class",
+    ico: "\u{1FAB6}",
+    sub: "Float as many things as you can into the golden basket",
+    music: "wonder",
+    robe: true,
+    intro: [["flit", "Welcome, welcome! Today: Wingardium Leviosa! Float everything into my basket. One minute - begin!"]],
+    build(W2, two, ctx2) {
+      const S = ctx2.S;
+      sc().background = new Color(2109512);
+      B.hemi(13623551, 6967344, 0.8);
+      B.sun(V(-20, 26, 8), 16773328, 1.6, { size: 20 });
+      W2.sunDir = V(-20, 26, 8);
+      B.room({ x: 0, z: 0, w: 18, d: 14, h: 7, floorM: M("wood", { rep: [6, 5] }), wallM: M("stone", { rep: [6, 2] }), occ: true });
+      for (let i2 = 0; i2 < 3; i2++) P.window(-8.9, 3.6, -4 + i2 * 4, Math.PI / 2, 1.6, 3.4, { col: 10141951, noFun: true });
+      W2.cam = { dist: 11, h: 8, yaw: 0, pitch: 0.6, fov: 55 };
+      learn("leviosa");
+      const bk = B.group(0, 0, -4.5);
+      cyl(bk, 1.3, 1, 1.2, mat(11569722, { roughness: 0.8 }), 0, 0.6, 0, 24);
+      const bg = glow(16769152, 4, 0.35);
+      bg.position.y = 1.5;
+      bk.add(bg);
+      W2.circles.push({ x: 0, z: -4.5, r: 1.2 });
+      let n = 0, t02 = null, left = 60;
+      goal("float", "Things in the basket");
+      const objs = [];
+      const mk = () => {
+        const k = Math.floor(rnd(0, 4));
+        const g = new Group();
+        if (k === 0) mesh(g, new PlaneGeometry(0.14, 0.55), new MeshStandardMaterial({ color: 16777215, side: DoubleSide }), 0, 0, 0, 0, false);
+        else if (k === 1) box(g, 0.5, 0.12, 0.36, mat([9050650, 1718906, 2775594][Math.floor(rnd(0, 3))]), 0, 0, 0);
+        else if (k === 2) mesh(g, new SphereGeometry(0.28, 14, 10), mat(14711328, { roughness: 0.7 }), 0, 0, 0).scale.y = 0.8;
+        else cyl(g, 0.15, 0.15, 0.3, mat(14200896, { metalness: 0.8 }), 0, 0, 0, 12);
+        const x2 = rnd(-7, 7), z = rnd(-1, 5.5);
+        g.position.set(x2, 0.3, z);
+        W2.root.add(g);
+        const o = { g, held: null };
+        o.t = B.target({ x: x2, z, y: 0.3, r: 0.7, range: 16, spells: ["leviosa"], onSpell(sp, p) {
+          if (W2.lev[p.i] === o) {
+            W2.lev[p.i] = null;
+            o.held = null;
+            return;
+          }
+          if (o.held || o.done) return;
+          if (W2.lev[p.i]) W2.lev[p.i].held = null;
+          W2.lev[p.i] = o;
+          o.held = p;
+          sfx("spark");
+          if (t02 === null) t02 = W2.t;
+        } });
+        objs.push(o);
+      };
+      W2.lev = {};
+      for (let i2 = 0; i2 < 8; i2++) mk();
+      W2.upd.push((t, dt) => {
+        if (t02 !== null && !W2.done) {
+          left = 60 - (W2.t - t02);
+          document.getElementById("lvname").textContent = "Charms Class  \u23F1 " + Math.max(0, left).toFixed(0) + "s   \u{1FAB6} " + n;
+          if (left <= 0) end();
+        }
+        for (const o of objs) {
+          if (o.done) continue;
+          const p = o.held;
+          if (p) {
+            const want = V(p.x + Math.sin(p.face) * 2.2, p.y + 1.8 + (p.lastI && p.lastI.run ? 1.4 : 0), p.z + Math.cos(p.face) * 2.2);
+            o.g.position.lerp(want, Math.min(1, dt * 4));
+            o.g.rotation.y += dt * 2;
+          } else if (o.g.position.y > 0.3) o.g.position.y = Math.max(0.3, o.g.position.y - dt * 3);
+          o.t.x = o.g.position.x;
+          o.t.z = o.g.position.z;
+          o.t.y = o.g.position.y;
+          if (Math.hypot(o.g.position.x, o.g.position.z + 4.5) < 1.2 && o.g.position.y < 2.6) {
+            o.done = true;
+            o.t.off = true;
+            if (o.held) W2.lev[o.held.i] = null;
+            o.held = null;
+            W2.root.remove(o.g);
+            n++;
+            sfx("good");
+            sparks(V(0, 1.4, -4.5), 16769152, 14, 2);
+            prog("float", n);
+            mk();
+          }
+        }
+      });
+      function end() {
+        if (W2.done) return;
+        const best = S.best && S.best.charms || 0;
+        S.best = S.best || {};
+        if (n > best) S.best.charms = n;
+        const g = n >= 8 ? 8 : n >= 5 ? 5 : n >= 2 ? 3 : 1;
+        banner2("\u{1FAB6} " + n + " things floated!", n > best ? "NEW RECORD!" : "Record: " + best, 4);
+        addGold(S, g, "Charms class");
+        ctx2.save();
+        talk([["flit", n >= 8 ? "Marvellous! Ten points to your house!" : "Very good! Swish and flick - and practise!"]], () => finish());
+      }
+      W2.spawn = [V(-1, 0, 5), V(1, 0, 5)];
+      W2.spawnFace = Math.PI;
+      W2.hints = ["Cast Wingardium Leviosa at something on the floor. Walk to carry it. Drop it in the golden basket at the front.", "Hold RUN to lift it higher. The timer starts with your first spell."];
+    }
+  };
+  var DADA = {
+    id: "a_dada",
+    name: "Defence Against the Dark Arts",
+    ico: "\u26A1",
+    sub: "Training duel: stun the practice dummies as they pop up",
+    music: "action",
+    robe: true,
+    intro: [["narr", "The classroom is full of old practice dummies. When one rises, hit it with Stupefy or Expelliarmus - fast!"]],
+    build(W2, two, ctx2) {
+      const S = ctx2.S;
+      sc().background = new Color(658452);
+      sc().fog = new Fog(1052698, 16, 40);
+      B.hemi(6320288, 2101264, 0.5);
+      setBloom(0.8, 0.7);
+      B.room({ x: 0, z: 0, w: 20, d: 18, h: 7, floorM: M("flag", { rep: [5, 5] }), wallM: M("stone", { rep: [6, 2] }), occ: true });
+      for (const [x2, z, r] of [[-9.6, -4, Math.PI / 2], [-9.6, 4, Math.PI / 2], [9.6, -4, -Math.PI / 2], [9.6, 4, -Math.PI / 2]]) B.torch(x2, 2.6, z, r, { int: 10 });
+      B.light(0, 6, 0, 12634367, 12, 24, true);
+      W2.cam = { dist: 11, h: 8, yaw: 0, pitch: 0.6, fov: 55 };
+      learn("stupefy");
+      learn("expelliarmus");
+      const spots = [];
+      for (let i2 = 0; i2 < 7; i2++) spots.push([-7 + i2 * 2.33, -5 + i2 % 2 * 2.2]);
+      let score = 0, t02 = null, miss = 0;
+      const D = [];
+      for (const [x2, z] of spots) {
+        const g = new Group();
+        g.position.set(x2, -2.4, z);
+        W2.root.add(g);
+        const dm = put("fprops", "Dummy", 0, 0, 0, 0, 1.1, { par: g });
+        if (!dm) {
+          cyl(g, 0.25, 0.3, 1.6, mat(9071162), 0, 0.8, 0, 10);
+          mesh(g, new SphereGeometry(0.25, 12, 10), mat(10518608), 0, 1.8, 0);
+        }
+        const d = { g, x: x2, z, up: false, k: 0, live: 0 };
+        d.t = B.target({ x: x2, z, y: 1.2, r: 0.8, range: 20, spells: ["stupefy", "expelliarmus"], onSpell(sp, p) {
+          if (!d.up) return;
+          d.up = false;
+          score++;
+          sfx("hit");
+          sparks(V(x2, 1.4, z), sp === "stupefy" ? 16740560 : 16728128, 20, 3);
+          if (t02 === null) t02 = W2.t;
+        } });
+        d.t.off = true;
+        D.push(d);
+      }
+      goal("dum", "Dummies stunned");
+      let nx = 1.5;
+      W2.upd.push((t, dt) => {
+        if (W2.done) return;
+        nx -= dt;
+        if (t02 === null && W2.t > 3) t02 = W2.t;
+        if (t02 === null) return;
+        const left = 60 - (W2.t - t02);
+        document.getElementById("lvname").textContent = "Defence class  \u23F1 " + Math.max(0, left).toFixed(0) + "s   \u26A1 " + score;
+        prog("dum", score);
+        if (nx <= 0) {
+          nx = rnd(0.8, 1.6) * (left < 30 ? 0.75 : 1);
+          const free = D.filter((d) => !d.up && d.g.position.y < -2);
+          if (free.length) {
+            const d = pickL2(free);
+            d.up = true;
+            d.live = 2.6;
+            sfx("whoosh");
+          }
+        }
+        for (const d of D) {
+          if (d.up) {
+            d.live -= dt;
+            if (d.live <= 0) {
+              d.up = false;
+              miss++;
+            }
+          }
+          d.g.position.y += ((d.up ? 0 : -2.4) - d.g.position.y) * Math.min(1, dt * 7);
+          d.t.off = !d.up;
+        }
+        if (left <= 0) end();
+      });
+      function end() {
+        if (W2.done) return;
+        const best = S.best && S.best.dada || 0;
+        S.best = S.best || {};
+        if (score > best) S.best.dada = score;
+        const g = score >= 20 ? 8 : score >= 12 ? 5 : score >= 5 ? 3 : 1;
+        banner2("\u26A1 " + score + " dummies stunned!", score > best ? "NEW RECORD!" : "Record: " + best, 4);
+        addGold(S, g, "Defence class");
+        ctx2.save();
+        setTimeout(() => finish(), 1500);
+      }
+      W2.spawn = [V(-1, 0, 6), V(1, 0, 6)];
+      W2.spawnFace = Math.PI;
+      W2.hints = ["Choose Stupefy or Expelliarmus (change spell), then cast at a dummy while it is standing up.", "Face the dummy you want to hit - the spell flies to the one in front of you."];
+    }
+  };
+  var ING = [["\u{1F438}", "Frog spawn"], ["\u{1F33F}", "Shrivelfig"], ["\u{1F987}", "Bat wing"], ["\u{1F336}\uFE0F", "Fire salt"], ["\u{1F4A7}", "Moonwater"], ["\u{1F344}", "Puffapod"], ["\u{1F40D}", "Snake fang"], ["\u2B50", "Star dust"]];
+  var RECIPES = { shrink: [0, 1, 4], grow: [2, 5, 3], glow: [4, 7, 1], speed: [3, 7, 6], bounce: [5, 0, 7], bubbles: [4, 5, 0], smoke: [3, 2, 6] };
+  var BREW = {
+    id: "a_brew",
+    name: "Potions Club",
+    ico: "\u{1F9EA}",
+    sub: "Mix any three ingredients - and see what happens!",
+    music: "mystery",
+    robe: true,
+    intro: [["snape", "There will be no foolish wand-waving here. Three ingredients, one cauldron. Try not to blow anything up."]],
+    build(W2, two, ctx2) {
+      const S = ctx2.S;
+      sc().background = new Color(329738);
+      sc().fog = new Fog(660496, 12, 34);
+      B.hemi(4223066, 1050632, 0.45);
+      setBloom(0.9, 0.6);
+      B.room({ x: 0, z: 0, w: 14, d: 12, h: 5, floorM: M("flag", { rep: [4, 4] }), wallM: M("stone", { rep: [6, 2], t: { moss: 1 } }), ceilM: mat(1315860), occ: true });
+      for (const [x2, z, r] of [[-6.6, -2, Math.PI / 2], [6.6, -2, -Math.PI / 2], [-6.6, 3, Math.PI / 2], [6.6, 3, -Math.PI / 2]]) B.torch(x2, 2.6, z, r, { int: 10 });
+      W2.cam = { dist: 9, h: 6, yaw: 0, pitch: 0.6, fov: 55 };
+      P.shelf(-6.4, 0, Math.PI / 2, 3, 2.6, { wood: 2759184 });
+      P.shelf(6.4, 0, -Math.PI / 2, 3, 2.6, { wood: 2759184 });
+      const cd = P.cauldron(0, -1, null, { col: 4880954, noFun: true });
+      W2.circles.push({ x: 0, z: -1, r: 0.75 });
+      const liq = cd.userData && cd.userData.liq;
+      ING.forEach((g, i2) => {
+        const j = new Group();
+        j.position.set(-3.5 + i2, 1.1, -4.6);
+        W2.root.add(j);
+        mesh(j, new CylinderGeometry(0.18, 0.18, 0.4, 14), new MeshStandardMaterial({ color: [6982202, 9071162, 3816010, 13647904, 8433919, 13148352, 12632224, 16769152][i2], roughness: 0.2, transparent: true, opacity: 0.75 }), 0, 0, 0);
+      });
+      P.table(0, -4.6, 8.6, 0.6, 0.9, mat(3810324));
+      let made = 0;
+      const tried = new Set(S.potions || []);
+      B.thing({ x: 0, z: -1, r: 2, label: "BREW A POTION", use(p) {
+        let pick3 = [];
+        const draw = () => panel("<h2>\u{1F9EA} Choose 3 ingredients</h2><p>" + (pick3.length ? pick3.map((i2) => ING[i2][0] + " " + ING[i2][1]).join("  +  ") : "Pick three...") + '</p><div class="opts">' + ING.map((g, i2) => '<button class="pbtn" data-i="' + i2 + '" ' + (pick3.includes(i2) ? 'disabled style="opacity:.4"' : "") + ">" + g[0] + "<br><small>" + g[1] + "</small></button>").join("") + "</div>" + (pick3.length === 3 ? '<p><button class="pbtn" data-go>\u{1F944} STIR AND BREW!</button></p>' : ""), (el) => {
+          el.querySelectorAll("[data-i]").forEach((b) => b.onclick = () => {
+            if (pick3.length < 3) {
+              pick3.push(+b.dataset.i);
+              sfx("bubble");
+              draw();
+            }
+          });
+          const go = el.querySelector("[data-go]");
+          if (go) go.onclick = () => {
+            closePanel();
+            brew(p, pick3);
+          };
+        });
+        draw();
+      } });
+      function brew(p, pick3) {
+        const k = [...pick3].sort().join(",");
+        let id = "soot";
+        for (const r in RECIPES) if ([...RECIPES[r]].sort().join(",") === k) id = r;
+        sfx("bubble");
+        if (liq) liq.material.color.set(id === "soot" ? 2236962 : [16736416, 6356880, 16769120, 6332671, 16748608, 8446207, 13421772][Object.keys(RECIPES).indexOf(id)]);
+        setTimeout(() => {
+          if (id === "soot") {
+            sfx("hit");
+            sparks(V(0, 1.4, -1), 3355443, 40, 4);
+            toast("\u{1F4A5} BOOM! Wrong mix.");
+          } else {
+            sparks(V(0, 1.4, -1), 16769184, 30, 3);
+            sfx("win");
+            const nw = !tried.has(id);
+            tried.add(id);
+            S.potions = [...tried];
+            if (nw) {
+              addGold(S, 4, "new potion discovered");
+            }
+            toast("\u{1F4D6} Potions found: " + tried.size + " of " + Object.keys(RECIPES).length);
+          }
+          giveFx(S, id, id === "soot" ? 30 : 90);
+          ctx2.save();
+          made++;
+        }, 900);
+      }
+      read(0, 4.6, { label: "READ THE POTIONS BOOK", books: [["Advanced Potion-Making (first-year notes)", 'Somebody has scribbled in the margin: "Frog spawn + Shrivelfig + Moonwater = everything gets SMALL." Another note: "Moonwater and Star dust... shines!"'], ["A Very Old Recipe Card", '"For high jumping: Puffapod, Frog spawn and Star dust. Do not drink before dinner."'], ["Snape's Warning", '"Fire salt with a Bat wing and a Snake fang makes smoke come out of your ears. Fire salt, Star dust and a Snake fang makes you run like the wind."'], ["Gum Recipe", '"Moonwater, Puffapod and Frog spawn - bubbles, bubbles, bubbles. Bat wing, Puffapod and Fire salt make you grow."']] });
+      box(W2.root, 0.8, 1, 0.6, mat(3810324), 0, 0.5, 4.9);
+      B.solid(0, 4.9, 0.8, 0.6, 1);
+      W2.spawn = [V(-1, 0, 3), V(1, 0, 3)];
+      W2.spawnFace = Math.PI;
+      B.thing({ x: 5, z: 4.5, r: 1.6, label: "LEAVE THE DUNGEON", use() {
+        finish();
+      } });
+      W2.hints = ["Use the cauldron, pick three ingredients, then stir. Each good mix gives a potion with a magic effect!", "The potions book by the door has secret notes about good mixes."];
+    }
+  };
+  var HERB = {
+    id: "a_herb",
+    name: "Herbology",
+    ico: "\u{1F331}",
+    sub: "Repot the Mandrakes - but wear your earmuffs first!",
+    music: "wonder",
+    robe: true,
+    intro: [["narr", "Greenhouse Three. Six Mandrakes need new pots. Their scream knocks you out - so wear the earmuffs!"]],
+    build(W2, two, ctx2) {
+      const S = ctx2.S;
+      sc().background = new Color(9091240);
+      B.hemi(14745576, 4872746, 1);
+      B.sun(V(10, 30, 10), 16775392, 1.8, { size: 20 });
+      W2.sunDir = V(10, 30, 10);
+      B.room({ x: 0, z: 0, w: 16, d: 12, h: 5, floorM: M("dirt", { rep: [4, 3] }), wallM: new MeshStandardMaterial({ color: 13625568, transparent: true, opacity: 0.25, roughness: 0.05 }), occ: true });
+      W2.cam = { dist: 10, h: 8, yaw: 0, pitch: 0.7, fov: 55 };
+      for (let i2 = 0; i2 < 10; i2++) {
+        put("nature2", i2 % 2 ? "Plant_1" : "Bush_Common", rnd(-7, 7), 0, i2 % 2 ? -5.2 : 5.2, rnd(0, TAU), 0.6, { noFun: true, cast: false });
+      }
+      P.table(-3, -3, 5, 1.2, 0.9);
+      P.table(3, 2, 5, 1.2, 0.9);
+      const muffs = {};
+      let got = 0, t02 = null;
+      goal("mand", "Mandrakes repotted", 6);
+      const em = B.group(-6.6, 0, 0);
+      box(em, 0.1, 1.6, 0.1, mat(5913122), 0, 0.8, 0);
+      B.thing({ x: -6, z: 0, r: 1.6, label: "PUT ON THE EARMUFFS", labelFn: (p) => muffs[p.i] ? "TAKE OFF THE EARMUFFS" : "PUT ON THE EARMUFFS", use(p) {
+        muffs[p.i] = !muffs[p.i];
+        sfx("pick");
+        toast(muffs[p.i] ? "\u{1F3A7} Earmuffs on. Everything sounds quiet..." : "Earmuffs off.");
+        let h = null;
+        p.model.traverse((o) => {
+          if (!h && /Head$/.test(o.name) && o.isBone) h = o;
+        });
+        if (muffs[p.i] && h) {
+          const g = new Group();
+          const ws = new Vector3();
+          h.getWorldScale(ws);
+          g.scale.setScalar(1 / ws.x);
+          for (const s of [-1, 1]) mesh(g, new SphereGeometry(0.09, 12, 10), mat(16740528, { roughness: 1 }), s * 0.11, 0.08, 0);
+          h.add(g);
+          p.muff = g;
+        } else if (p.muff) {
+          p.muff.parent.remove(p.muff);
+          p.muff = null;
+        }
+      } });
+      for (let i2 = 0; i2 < 6; i2++) {
+        const x2 = -5 + i2 * 1, z = -3;
+        const pot = cyl(W2.root, 0.2, 0.15, 0.3, mat(10508848), x2, 1.05, z, 12);
+        const leaf = new Group();
+        leaf.position.set(x2, 1.2, z);
+        W2.root.add(leaf);
+        for (let k = 0; k < 4; k++) {
+          const l = mesh(leaf, new PlaneGeometry(0.12, 0.35), new MeshStandardMaterial({ color: 3836458, side: DoubleSide }), 0, 0.17, 0);
+          l.rotation.y = k * 0.8;
+          l.rotation.z = 0.4;
+        }
+        const it = B.item({ x: x2, z, y0: 1.05, obj: (() => {
+          const g = new Group();
+          const b = mesh(g, new SphereGeometry(0.14, 10, 8), mat(10123866, { roughness: 0.9 }), 0, 0, 0);
+          b.scale.y = 1.4;
+          mesh(g, new SphereGeometry(0.03, 6, 4), mat(1118481), 0.05, 0.08, 0.12);
+          mesh(g, new SphereGeometry(0.03, 6, 4), mat(1118481), -0.05, 0.08, 0.12);
+          g.add(leaf);
+          leaf.position.set(0, 0.15, 0);
+          return g;
+        })(), h: 0.1, label: "PULL UP THE MANDRAKE", onPick(t, p) {
+          if (!muffs[p.i]) {
+            sfx("bad");
+            p.stun = 2.2;
+            toast("AAAAAAH! The Mandrake SCREAMS! You fall over...");
+            sparks(V(p.x, p.y + 1.6, p.z), 16777215, 20, 3);
+            p.carry = null;
+            t.held = null;
+            t.obj.position.set(x2, 1.2, z);
+            return;
+          }
+          sfx("pick");
+          if (t02 === null) t02 = W2.t;
+        } });
+        it.obj.position.set(x2, 1.2, z);
+      }
+      for (let i2 = 0; i2 < 6; i2++) {
+        const x2 = 1 + i2 * 0.8, z = 2;
+        const big = cyl(W2.root, 0.32, 0.24, 0.45, mat(8014378), x2, 1.12, z, 14);
+        let full = false;
+        B.thing({ x: x2, z, r: 1, label: "NEW POT", accept: (c) => !full && /MANDRAKE/.test(c.label), put(c, p) {
+          full = true;
+          c.off = true;
+          c.obj.position.set(x2, 1.4, z);
+          sfx("good");
+          got++;
+          prog("mand", got);
+          if (got === 6) end();
+        } });
+      }
+      function end() {
+        const tm = W2.t - (t02 || W2.t);
+        const [mi, mn, g] = medal(tm, 50, 80);
+        S.best = S.best || {};
+        const best = S.best.herb;
+        if (!best || tm < best) S.best.herb = tm;
+        banner2(mi + " All Mandrakes repotted!", tm.toFixed(0) + " seconds", 4);
+        addGold(S, g, "Herbology");
+        ctx2.save();
+        setTimeout(() => finish(), 2e3);
+      }
+      W2.spawn = [V(-1, 0, 4), V(1, 0, 4)];
+      W2.spawnFace = Math.PI;
+      W2.hints = ["Earmuffs are on the hook by the left wall. Put them on BEFORE you pull a Mandrake.", "Carry each Mandrake to a big empty pot on the other table."];
+    }
+  };
+  var LIBRARY = [
+    ["The Dragon Keeper's Diary", "Day 12: The Norwegian Ridgeback bit my boot again. Day 13: The Norwegian Ridgeback ate my boot. Day 14: I need new boots."],
+    ["A History of Magic, Volume Three", "Long ago, wizards decided to keep magic secret from Muggles. Since then, they hide their streets behind brick walls and their schools behind spells."],
+    ["Gobstones for Beginners", "Gobstones is like marbles - except the stones squirt a smelly liquid at the loser. Bring a towel."],
+    ["The Care of Hippogriffs", "Always bow to a Hippogriff and wait. If it bows back, you may come closer. If it does not... walk away. Slowly."],
+    ["Famous Wizard Cards, Collector's Guide", "There are hundreds of Chocolate Frog cards. The rarest ones are said to wink at you."],
+    ["Moste Potente Magic Words", "A spell is a mix of a word, a wand movement and believing in it. Mumbling makes sparks. Shouting makes trouble."],
+    ["Wandlore", "No two wands are ever the same. The wand chooses the wizard - and it remembers everything it has done."],
+    ["The Secret Life of Ghosts", "Hogwarts has more than twenty ghosts. They float through walls, but they cannot eat - they only smell the feast."],
+    ["Flying with the Cannons", "A Quidditch team that has not won a game in a hundred years. Their fans are still hoping."],
+    ["Owls of the World", "A Great Grey Owl can carry a parcel the size of a cat. A tiny Scops owl can carry one letter... slowly."],
+    ["Hairy Snout, Human Heart", "A sad, kind story about a wizard who learned to be brave and kind, even when he was scared."],
+    ["Magical Stars and Planets", "Centaurs read the future in the stars. Mars is bright tonight - they say that means trouble."],
+    ["Hogwarts Moving Staircases", "There are 142 staircases at Hogwarts. Some change direction on Fridays. One has a trick step - jump over it!"],
+    ["Breakfast Spells", 'A spell to butter toast: wave, tap, "Butyro!" A spell to un-burn toast: none. Sorry.'],
+    ["The Tales of the Three Brothers", "Three brothers met Death on a bridge. Each asked for a gift. Only the youngest was wise enough to ask for a way to hide."],
+    ["Invisible Book of Invisibility", "...The pages are completely empty. Or are they?"],
+    ["Fun with Transfiguration", "Turning a teacup into a tortoise is easy. Turning it back - while it is walking away - is harder."]
+  ];
+  var RESTRICTED = [
+    ["\u{1F512} The Screaming Book", "You open it... and it SCREAMS! A horrible scream that echoes through the dark. Close it, close it!"],
+    ["\u{1F512} Secrets of the Darkest Art", "The pages are cold. The words move when you look away. You shut the book quickly."],
+    ["\u{1F512} Basilisks and Other Monsters", '"The King of Serpents can live for hundreds of years. Its look alone can freeze you." Someone has drawn a mirror in the margin.'],
+    ["\u{1F512} Nicolas Flamel - A Life", "Nicolas Flamel, the only known maker of the Philosopher's Stone, celebrated his six hundred and sixty-fifth birthday last year!"],
+    ["\u{1F512} Hidden Rooms of Hogwarts", "There is a room that only appears when you really, really need it. Walk past it three times..."],
+    ["\u{1F512} Potions of Great Power", "Felix Felicis - liquid luck. One sip and everything goes right... for a while."]
+  ];
+  var LIB = {
+    id: "a_library",
+    name: "The Library",
+    ico: "\u{1F4DA}",
+    sub: "Find the glowing books - and dare to enter the Restricted Section",
+    music: "mystery",
+    robe: true,
+    build(W2, two, ctx2) {
+      const S = ctx2.S;
+      S.books = S.books || [];
+      sc().background = new Color(395280);
+      sc().fog = new Fog(658452, 14, 46);
+      B.hemi(8425664, 2103312, 0.45);
+      setBloom(0.9, 0.6);
+      B.room({ x: 0, z: -10, w: 30, d: 32, h: 9, floorM: M("wood", { rep: [8, 8], t: { base: [90, 60, 36] } }), wallM: M("stone", { rep: [8, 3] }), occ: true });
+      W2.cam = { dist: 10, h: 7, yaw: 0, pitch: 0.6, fov: 55 };
+      for (let i2 = 0; i2 < 5; i2++) B.light(-8 + i2 * 4, 6, -6, 16767136, 7, 14, i2 === 2);
+      const shelves = [];
+      for (let r = 0; r < 4; r++) for (const s of [-1, 1]) {
+        const x2 = s * 6.5, z = -2 - r * 5;
+        P.shelf(x2, z, 0, 7, 4.2, { rows: 6, wood: 3810324, noFun: true });
+        shelves.push([x2, z, 0]);
+      }
+      for (let r = 0; r < 3; r++) {
+        P.shelf(-14.4, -4 - r * 6, Math.PI / 2, 4.5, 4.2, { rows: 6, wood: 3810324, noFun: true });
+        shelves.push([-14.4, -4 - r * 6, Math.PI / 2]);
+      }
+      for (let i2 = 0; i2 < 4; i2++) {
+        P.table(0, -4 - i2 * 5, 1.6, 3, 0.8, mat(4861464));
+        put("fprops", "CandleStick_Triple", 0, 0.8, -4 - i2 * 5, 0, 1, { noFun: true });
+      }
+      const RZ = -21;
+      box(W2.root, 30, 0.05, 0.05, mat(9050650), 0, 1, RZ + 1.2);
+      B.sign(0, 2.6, RZ + 1.3, 0, ["RESTRICTED SECTION", "No students without a note!"], { w: 3.6, bg: "#2a0a0a", col: "#f0c860", fs: 40 });
+      for (const x2 of [-10, -5, 5, 10]) P.shelf(x2, RZ - 3.5, 0, 4, 4.5, { rows: 6, wood: 1707528, noFun: true });
+      const books = [];
+      let k = 0;
+      const place = (list, inR) => list.forEach((b, i2) => {
+        const sh = inR ? [[-10, RZ - 3.5, 0], [-5, RZ - 3.5, 0], [5, RZ - 3.5, 0], [10, RZ - 3.5, 0]][i2 % 4] : shelves[i2 * 5 % shelves.length];
+        const ry = sh[2];
+        const lx = rnd(-1.2, 1.2), ly = 0.4 + Math.floor(rnd(0, 5)) * 0.65;
+        const wx = sh[0] + Math.cos(ry) * lx + Math.sin(ry) * 0.35, wz = sh[1] - Math.sin(ry) * lx + Math.cos(ry) * 0.35;
+        const id = (inR ? "r" : "b") + i2;
+        const have = S.books.includes(id);
+        const bm = box(W2.root, 0.08, 0.32, 0.24, mat(inR ? 5900810 : 9067034, { emissive: have ? 0 : inR ? 6295568 : 8413216, emissiveIntensity: 1 }), wx, ly + 0.16, wz);
+        bm.rotation.y = ry;
+        const gl = glow(inR ? 16728128 : 16765024, have ? 0 : 1.2, have ? 0 : 0.7);
+        gl.position.copy(bm.position);
+        W2.root.add(gl);
+        const fx = sh[0] + Math.sin(ry) * 1.3, fz = sh[1] + Math.cos(ry) * 1.3;
+        fun({ x: wx + Math.sin(ry) * 1, z: wz + Math.cos(ry) * 1, r: 1.5, label: inR ? "TAKE THE FORBIDDEN BOOK" : "TAKE THE GLOWING BOOK", amb: false, use(p) {
+          const nw = !S.books.includes(id);
+          if (nw) {
+            S.books.push(id);
+            gl.material.opacity = 0;
+            bm.material.emissive.set(0);
+            sfx("book");
+          }
+          if (inR && /Screaming/.test(b[0])) {
+            sfx("bad");
+            p.stun = 1;
+          }
+          panel("<h2>\u{1F4D6} " + b[0] + '</h2><p style="font-size:19px;line-height:1.5">' + b[1] + "</p><p><small>\u{1F4DA} Books found: " + S.books.length + " of " + (LIBRARY.length + RESTRICTED.length) + "</small></p>");
+          if (nw) {
+            if (S.books.length % 5 === 0) addGold(S, 5, "book collector");
+            if (S.books.length === LIBRARY.length + RESTRICTED.length) {
+              banner2("\u{1F4DA} YOU READ EVERY BOOK!", "Madam Pince is almost impressed.", 4);
+              addGold(S, 20, "all the books");
+            }
+            ctx2.save();
+          }
+        } });
+      });
+      place(LIBRARY, false);
+      place(RESTRICTED, true);
+      const lamp = new Group();
+      const ll = new PointLight(16756832, 6, 8, 1.6);
+      ll.position.y = 1.6;
+      lamp.add(ll);
+      {
+        const lg = glow(16756832, 1.2, 0.9);
+        lg.position.y = 1.6;
+        lamp.add(lg);
+      }
+      W2.root.add(lamp);
+      let warn2 = 0;
+      W2.upd.push((t, dt) => {
+        const a = t * 0.25;
+        lamp.position.set(Math.sin(a) * 9, 0, RZ - 1.5 + Math.cos(a * 1.3) * 1.2);
+        warn2 -= dt;
+        for (const p of W2.players) {
+          if (p.z < RZ + 1 && !W2.cloakOn && Math.hypot(p.x - lamp.position.x, p.z - lamp.position.z) < 3 && warn2 <= 0) {
+            warn2 = 4;
+            sfx("bad");
+            toast('\u{1F3EE} "Who is there?!" Mr Filch is coming - hide in the dark!');
+            p.x = 0;
+            p.z = RZ + 4;
+          }
+        }
+      });
+      const books2 = LIBRARY.length + RESTRICTED.length;
+      goal("books", "Books found (" + S.books.length + " of " + books2 + ")");
+      fun({ x: 0, z: 4, r: 2, label: "LEAVE THE LIBRARY", use() {
+        finish();
+      } });
+      W2.spawn = [V(-1, 0, 4), V(1, 0, 4)];
+      W2.spawnFace = Math.PI;
+      W2.hints = ["Look for books that glow on the shelves. Press USE near one to read it.", "The red glowing books are in the dark Restricted Section at the back. Use Lumos and keep away from Mr Filch's lamp (or wear the Invisibility Cloak!)."];
+    }
+  };
+  function shopWindow(k, gx, z, s) {
+    const ry = s > 0 ? -Math.PI / 2 : Math.PI / 2;
+    const wx = gx - s * 0.75;
+    const nf = { noFun: true, cast: false };
+    for (const i2 of [-2, -1, 1, 2]) {
+      const zz = z + i2 * 1.6 + (i2 > 0 ? 0.4 : -0.4);
+      if (k === "sweets") {
+        const j = cyl(W.root, 0.16, 0.16, 0.36, new MeshStandardMaterial({ color: [16740528, 7393535, 16769120, 9502608, 16748608][i2 + 2], transparent: true, opacity: 0.8, roughness: 0.1 }), wx, 1.1, zz, 12);
+      } else if (k === "potions") put("fprops", i2 % 2 ? "Potion_2" : "Potion_1", wx, 0.9, zz, 0, 1.2, nf);
+      else if (k === "pets") {
+        put("fprops", "Cage_Small", wx, 0.9, zz, ry, 1, nf);
+      } else if (k === "brooms") {
+        const b = P.broom(W.root, wx, 1.3, zz);
+        b.rotation.y = Math.PI / 2;
+        b.rotation.z = 0.2;
+      } else if (k === "robes") {
+        const c = mesh(W.root, new ConeGeometry(0.22, 0.6, 16), mat([1710626, 1714794, 4856426, 1710626, 2759226][i2 + 2]), wx, 1.3, zz);
+      } else if (k === "wands") {
+        for (let q = 0; q < 3; q++) box(W.root, 0.1, 0.08, 0.5, mat([3811866, 5913122, 2759184][q]), wx, 0.9 + q * 0.1, zz);
+      }
+    }
+  }
+  var SHOP = {
+    sweets: { n: "SUGARPLUM'S SWEETS", items: [["frog", "\u{1F438} Chocolate Frog", 1, "A famous wizard card inside!"], ["bee", "\u{1F41D} Fizzing Whizzbee", 2, "Jump really high (90 s)"], ["imp", "\u{1F4A8} Pepper Imp", 1, "Smoke from your ears (90 s)"], ["gum", "\u{1FAE7} Drooble's Gum", 1, "Blue bubbles (90 s)"], ["beans", "\u{1FAD8} Every Flavour Beans", 1, "Any flavour at all..."]] },
+    potions: { n: "SLUG & JIGGERS APOTHECARY", items: [["p_shrink", "\u{1F53D} Shrinking Potion", 3, "Become tiny (90 s)"], ["p_grow", "\u{1F53C} Swelling Solution", 3, "Become huge (90 s)"], ["p_glow", "\u2728 Glow Potion", 3, "Shine in the dark (90 s)"], ["p_speed", "\u26A1 Pepperup Potion", 3, "Run super fast (90 s)"]] },
+    pets: { n: "MAGICAL MENAGERIE", items: [["pet_owl", "\u{1F989} An owl", 15, "Flies beside you everywhere"], ["pet_puff", "\u{1FA77} A Pygmy Puff", 8, "A fluffy humming friend"], ["pet_toad", "\u{1F438} A toad", 5, "Hops after you"]] },
+    brooms: { n: "QUALITY QUIDDITCH SUPPLIES", items: [["nimbus", "\u{1F9F9} Nimbus Two Thousand", 30, "Fly 25% faster in lessons and matches"]] },
+    robes: { n: "MADAM MALKIN'S", items: [["hat_black", "\u{1F3A9} Black wizard hat", 6, "Very classic"], ["hat_blue", "\u{1F3A9} Starry blue hat", 8, "For stargazing"], ["hat_purple", "\u{1F3A9} Purple hat", 8, "Very magical"], ["hat_off", "\u{1F645} No hat", 0, "Take your hat off"]] },
+    wands: { n: "OLLIVANDERS", items: [["w_gold", "\u2728 Phoenix-feather sparks (gold)", 10, "Your wand glows gold"], ["w_red", "\u{1F525} Dragon-heartstring sparks (red)", 10, "Your wand glows red"], ["w_blue", "\u2744\uFE0F Unicorn-hair sparks (silver-blue)", 10, "Your wand glows silver-blue"]] }
+  };
+  function buy(S, id, p) {
+    if (id === "frog") {
+      const got = S.cards || [];
+      const free = [...Array(20).keys()].filter((i2) => !got.includes(i2));
+      if (free.length) {
+        const c = pickL2(free);
+        got.push(c);
+        S.cards = got;
+        banner2("\u{1F438} A FAMOUS WIZARD CARD!", "Card " + got.length + " of 20", 2.6);
+      } else toast("No new card... but the chocolate is delicious!");
+      return;
+    }
+    if (id === "beans") {
+      say2(p, pickL2(["Toffee! Lucky!", "Sprouts... bleurgh.", "EARWAX!", "Cherry! Yum.", "Grass?! Who makes grass flavour?"]));
+      return;
+    }
+    const fx = { bee: "bounce", imp: "smoke", gum: "bubbles", p_shrink: "shrink", p_grow: "grow", p_glow: "glow", p_speed: "speed" }[id];
+    if (fx) {
+      giveFx(S, fx, 90);
+      return;
+    }
+    if (id.startsWith("pet_")) {
+      S.pet = id.slice(4);
+      toast("Your new pet follows you everywhere!");
+      applyLooks(S);
+      return;
+    }
+    if (id === "nimbus") {
+      S.broom = 2;
+      banner2("\u{1F9F9} NIMBUS TWO THOUSAND", "The fastest broom there is!", 3);
+      return;
+    }
+    if (id.startsWith("hat_")) {
+      S.hat = id === "hat_off" ? null : id.slice(4);
+      applyLooks(S);
+      return;
+    }
+    if (id.startsWith("w_")) {
+      S.wandCol = { gold: 16764992, red: 16728096, blue: 9490687 }[id.slice(2)];
+      applyLooks(S);
+      toast("Your wand feels warm in your hand...");
+      return;
+    }
+  }
+  function shopPanel(S, key2, p, save) {
+    const Sh = SHOP[key2];
+    const draw = () => panel("<h2>" + Sh.n + "</h2><p>\u{1FA99} You have <b>" + (S.gold || 0) + '</b> Galleons</p><div class="opts">' + Sh.items.map(([id, n, pr, d]) => {
+      const own = id === "nimbus" && S.broom === 2 || id.startsWith("pet_") && S.pet === id.slice(4);
+      return '<button class="pbtn" data-b="' + id + '" ' + ((S.gold || 0) < pr || own ? 'disabled style="opacity:.45"' : "") + ">" + n + "<br><small>" + d + "<br>" + (own ? "\u2714 yours" : "\u{1FA99} " + pr) + "</small></button>";
+    }).join("") + "</div>", (el) => {
+      el.querySelectorAll("[data-b]").forEach((b) => b.onclick = () => {
+        const it = Sh.items.find((i2) => i2[0] === b.dataset.b);
+        if ((S.gold || 0) < it[2]) return;
+        S.gold -= it[2];
+        sfx("pick");
+        closePanel();
+        buy(S, it[0], p);
+        save();
+      });
+    });
+    draw();
+  }
+  var SHOPS = {
+    id: "a_shops",
+    name: "Shopping in Diagon Alley",
+    ico: "\u{1F6CD}\uFE0F",
+    sub: "Spend your Galleons: sweets, potions, pets, brooms, hats and wands",
+    music: "wonder",
+    build(W2, two, ctx2) {
+      const S = ctx2.S;
+      sc().background = new Color(1054760);
+      sc().fog = new Fog(1712696, 18, 70);
+      B.hemi(10531071, 4206624, 0.55);
+      B.sun(V(10, 30, 14), 16769200, 1.1, { size: 30 });
+      W2.sunDir = V(10, 30, 14);
+      B.sky(659504, 3820154, 1052704, true);
+      const g = mesh(W2.root, new PlaneGeometry(14, 60), M("cobble", { rep: [6, 20], t: { moss: 1 } }), 0, 0, -18, 0, false);
+      g.rotation.x = -Math.PI / 2;
+      W2.cam = { dist: 11, h: 8, yaw: 0, pitch: 0.72, fov: 55 };
+      const keys = ["sweets", "potions", "pets", "brooms", "robes", "wands"];
+      const cols = [9054810, 2775610, 5917210, 6961690, 3811946, 2763322];
+      keys.forEach((k, i2) => {
+        const s = i2 % 2 ? 1 : -1, z = -4 - Math.floor(i2 / 2) * 12;
+        const gx = s * 7.2;
+        const gg = B.group(gx, 0, z, s > 0 ? -Math.PI / 2 : Math.PI / 2);
+        {
+          gg.updateMatrixWorld(true);
+          const wp = gg.localToWorld(V(0, 0, -1.6));
+          const kh = A.pk && A.pk.village ? kitHouse(wp.x, 0, wp.z, gg.rotation.y, { W: 10, D: 4, floors: 3, lamp: false, wood: i2 % 2 === 0, vine: i2 % 3 === 0 }) : null;
+          if (!kh) box(gg, 10, 8, 4, mat(cols[i2], { roughness: 0.8 }), 0, 4, -1.6);
+        }
+        shopWindow(k, gx, z, s);
+        box(gg, 8.4, 2.6, 0.2, new MeshStandardMaterial({ color: 1709064, emissive: 16752704, emissiveIntensity: 0.35, roughness: 0.08 }), 0, 1.8, 0.45);
+        const sg = B.sign(0, 3.6, 0.6, 0, [SHOP[k].n], { w: 5, bg: "#1a1208", col: "#f0c860", fs: 40, glow: 0.5 });
+        gg.add(sg);
+        sg.position.set(0, 3.6, 0.6);
+        sg.rotation.set(0, 0, 0);
+        B.solid(gx + s * 1.6, z, 4.4, 10, 8);
+        B.light(gx - s * 2, 2.4, z, 16756832, 6, 9);
+        const cx = s * 5.4;
+        box(W2.root, 1, 1, 2.2, mat(5913122), cx + s * 0.3, 0.5, z);
+        B.solid(cx + s * 0.3, z, 1, 2.2, 1);
+        B.thing({ x: cx - s * 0.8, z, r: 2, label: "SHOP: " + SHOP[k].n, use(p) {
+          shopPanel(S, k, p, ctx2.save);
+        } });
+      });
+      B.sign(0, 4.4, -41.6, 0, ["GRINGOTTS", "Wizarding Bank"], { w: 5, bg: "#f0ece0", col: "#3a2a10", fs: 50 });
+      box(W2.root, 14, 9, 2, mat(15262420, { roughness: 0.6 }), 0, 4.5, -43);
+      B.solid(0, -43, 14, 2, 9);
+      B.thing({ x: 0, z: -40, r: 2.5, label: "VISIT GRINGOTTS", use(p) {
+        const day = (/* @__PURE__ */ new Date()).toDateString();
+        if (S.bankDay === day) {
+          toast('\u{1F47A} "You already had your gold today. Come back tomorrow!"');
+          return;
+        }
+        S.bankDay = day;
+        addGold(S, 10, "from your Gringotts vault");
+        ctx2.save();
+      } });
+      eat(-3.2, -38, { label: "BUY AN ICE CREAM (FREE TODAY!)", r: 1.8, lines: ["Florean Fortescue's chocolate and raspberry - with chopped nuts!", "Strawberry and peanut butter. Weird... but good!"] });
+      fun({ x: 0, z: 5, r: 2.4, label: "BACK TO LONDON", use() {
+        finish();
+      } });
+      W2.spawn = [V(-1, 0, 3), V(1, 0, 3)];
+      W2.spawnFace = Math.PI;
+      W2.hints = ["Walk to a shop counter and press USE to buy something.", "No money? Visit Gringotts at the end of the street once a day, win Quidditch matches, or do well in lessons."];
+    }
+  };
+  var CART = {
+    id: "a_cart",
+    name: "Gringotts Cart Ride",
+    ico: "\u{1F6D2}",
+    sub: "Hold on tight! Lean LEFT and RIGHT to grab the gold coins",
+    music: "action",
+    build(W2, two, ctx2) {
+      const S = ctx2.S;
+      sc().background = new Color(328707);
+      sc().fog = new Fog(657414, 10, 60);
+      B.hemi(8413248, 1050630, 0.5);
+      setBloom(1, 0.6);
+      W2.mode = "fly";
+      W2.split = two;
+      W2.floor = () => -200;
+      W2.cam = { dist: 6, h: 3, yaw: 0, pitch: 0.2, fov: 70, follow: true };
+      const pts = [];
+      for (let i2 = 0; i2 < 60; i2++) {
+        const a = i2 / 60 * TAU;
+        pts.push(V(Math.cos(a * 2) * 60 + Math.sin(a * 5) * 14, Math.sin(a * 3) * 14 + Math.cos(a * 7) * 5 - Math.min(0, Math.sin(a) * 25), Math.sin(a) * 70 + Math.cos(a * 4) * 10));
+      }
+      const cur = new CatmullRomCurve3(pts, true, "catmullrom", 0.5);
+      const L = cur.getLength();
+      const tg = new TubeGeometry(cur, 600, 0.08, 5, true);
+      for (const s of [-0.55, 0.55]) {
+        const m = mesh(W2.root, tg, mat(6969930, { metalness: 0.8, roughness: 0.4 }), 0, 0, 0, 0, false);
+        m.position.x = 0;
+        const up = V(0, 1, 0);
+        m.userData.off = s;
+      }
+      const rail = (off) => {
+        const pp = cur.getSpacedPoints(600).map((p, i2, a) => {
+          const t = cur.getTangentAt(i2 / 600);
+          const side = V().crossVectors(t, V(0, 1, 0)).normalize();
+          return p.clone().addScaledVector(side, off);
+        });
+        return new CatmullRomCurve3(pp, true);
+      };
+      W2.root.children.filter((c) => c.userData.off != null).forEach((c) => {
+        W2.root.remove(c);
+      });
+      for (const s of [-0.55, 0.55]) mesh(W2.root, new TubeGeometry(rail(s), 600, 0.06, 5, true), mat(9075306, { metalness: 0.9, roughness: 0.3 }), 0, 0, 0, 0, false);
+      const rockM = M("rock", { rep: [2, 2] });
+      for (let i2 = 0; i2 < 160; i2++) {
+        const t = i2 / 160;
+        const p = cur.getPointAt(t);
+        const tn = cur.getTangentAt(t);
+        const side = V().crossVectors(tn, V(0, 1, 0)).normalize();
+        for (const s of [-1, 1]) {
+          const r = mesh(W2.root, new DodecahedronGeometry(rnd(2, 5), 0), rockM, p.x + side.x * s * rnd(5, 9), p.y + rnd(-4, 6), p.z + side.z * s * rnd(5, 9), rnd(0, 3), false);
+          r.rotation.set(rnd(0, 3), rnd(0, 3), 0);
+        }
+        if (i2 % 8 === 0) {
+          const l = B.light(p.x, p.y + 3, p.z, 16752704, 6, 16);
+          const fl2 = glow(16752704, 1.4, 0.9);
+          fl2.position.set(p.x, p.y + 3, p.z);
+          W2.root.add(fl2);
+        }
+      }
+      const coins = [];
+      for (let i2 = 0; i2 < 40; i2++) {
+        const t = (i2 + 1.5) / 42;
+        const p = cur.getPointAt(t);
+        const tn = cur.getTangentAt(t);
+        const side = V().crossVectors(tn, V(0, 1, 0)).normalize();
+        const lane = Math.floor(rnd(-1, 2));
+        const c = mesh(W2.root, new CylinderGeometry(0.35, 0.35, 0.08, 16), mat(16764992, { metalness: 1, roughness: 0.2, emissive: 5914624 }), p.x + side.x * lane * 1.6, p.y + 1.6, p.z + side.z * lane * 1.6);
+        c.rotation.x = Math.PI / 2;
+        coins.push({ c, t, lane, got: false });
+      }
+      W2.upd.push((t) => {
+        for (const k of coins) k.c.rotation.z = t * 3;
+      });
+      let got = 0, done2 = false;
+      goal("coins", "Gold coins grabbed");
+      const ride = (p, I, dt, press) => {
+        if (!p.cart) {
+          p.cart = new Group();
+          box(p.cart, 1.6, 0.7, 2.2, mat(5914672, { metalness: 0.5, roughness: 0.5 }), 0, 0.35, 0);
+          for (const sx of [-0.7, 0.7]) for (const sz of [-0.8, 0.8]) cyl(p.cart, 0.22, 0.22, 0.1, mat(2763306, { metalness: 0.8 }), sx, 0, sz, 10).rotation.z = Math.PI / 2;
+          W2.root.add(p.cart);
+          p.u = p.i ? 0.012 : 0;
+          p.lean = 0;
+          p.vel = 14;
+        }
+        const tn = cur.getTangentAt(p.u);
+        p.vel = Math.max(10, Math.min(30, p.vel - tn.y * dt * 30 + (I.run ? dt * 4 : 0)));
+        if (!done2) p.u = p.u + p.vel * dt / L;
+        if (p.u >= 1 && !done2) {
+          done2 = true;
+          end();
+        }
+        p.u = Math.min(p.u, 0.9999);
+        p.lean += (Math.max(-1, Math.min(1, -I.x)) - p.lean) * Math.min(1, dt * 6);
+        const pos = cur.getPointAt(p.u);
+        const side = V().crossVectors(tn, V(0, 1, 0)).normalize();
+        p.x = pos.x + side.x * p.lean * 0.4;
+        p.y = pos.y + 0.4;
+        p.z = pos.z + side.z * p.lean * 0.4;
+        p.face = Math.atan2(tn.x, tn.z);
+        p.pitch = Math.asin(Math.max(-1, Math.min(1, tn.y)));
+        p.cart.position.set(pos.x, pos.y, pos.z);
+        p.cart.rotation.set(0, p.face, 0);
+        p.cart.rotateX(-p.pitch);
+        p.cart.rotateZ(-p.lean * 0.25);
+        play(p, "idle");
+        p.model.rotation.z = -p.lean * 0.3;
+        for (const k of coins) {
+          if (k.got) continue;
+          if (Math.abs(k.t - p.u) < 6e-3) {
+            const want = k.lane;
+            const have = p.lean > 0.45 ? -1 : p.lean < -0.45 ? 1 : 0;
+            if (want === -have || want === 0 && have === 0) {
+              k.got = true;
+              W2.root.remove(k.c);
+              got++;
+              prog("coins", got);
+              sfx("pick");
+              sparks(V(p.x, p.y + 1.6, p.z), 16764992, 8, 2);
+            }
+          }
+        }
+        if (Math.random() < dt * 20) sparks(V(pos.x, pos.y, pos.z), 16752704, 1, 0.6);
+      };
+      W2.players.forEach((p) => {
+        p.fly = ride;
+      });
+      W2.spawn = W2.players.map(() => V(0, 0, 0));
+      function end() {
+        const g = Math.max(1, Math.round(got / 4));
+        S.best = S.best || {};
+        const nb = got > (S.best.cart || 0);
+        if (nb) S.best.cart = got;
+        banner2("\u{1F6D2} " + got + " coins grabbed!", nb ? "NEW RECORD!" : "Record: " + S.best.cart, 4);
+        addGold(S, g, "cart ride");
+        ctx2.save();
+        setTimeout(() => finish(), 2500);
+      }
+      W2.hints = ["Lean LEFT and RIGHT (move left/right) to grab the coins on that side. RUN makes the cart go faster."];
+    }
+  };
+  var CONST = [["The Great Bear", [[-2.2, 1.2], [-1.4, 1.4], [-0.7, 1.2], [0, 1], [0.4, 0.3], [1.3, 0.4], [1.5, 1.1]]], ["Orion the Hunter", [[-0.8, 1.9], [0.9, 1.8], [-0.3, 0.8], [0, 0.75], [0.3, 0.7], [-0.9, -0.4], [1, -0.3]]], ["Draco the Dragon", [[-2, -0.2], [-1.4, 0.4], [-0.6, 0.2], [0, 0.9], [0.8, 1.2], [1.4, 0.6], [2, 1.4]]], ["Leo the Lion", [[-1.6, 0.2], [-0.6, 0.5], [0.2, 0.2], [1, 0.6], [1.4, 1.3], [0.9, 1.8], [0.4, 1.4]]]];
+  var ASTRO = {
+    id: "a_astro",
+    name: "Astronomy Tower",
+    ico: "\u{1F52D}",
+    sub: "Look through the telescope and join the stars to find the constellations",
+    music: "mystery",
+    robe: true,
+    build(W2, two, ctx2) {
+      const S = ctx2.S;
+      sc().background = new Color(131850);
+      B.sky(5, 330272, 131850, true);
+      B.hemi(8425664, 2105376, 0.9);
+      setBloom(1.1, 0.5);
+      const st = M("stone", { rep: [4, 4] });
+      const fl2 = mesh(W2.root, new CylinderGeometry(9, 9, 0.4, 32), st, 0, -0.2, 0);
+      for (let i2 = 0; i2 < 24; i2++) {
+        const a = i2 / 24 * TAU;
+        box(W2.root, 1.4, 1.1, 0.4, st, Math.cos(a) * 8.8, 0.55, Math.sin(a) * 8.8).rotation.y = -a + Math.PI / 2;
+      }
+      W2.boxes.push({ x: 0, z: 0, hw: 0, hd: 0, top: -1, bot: -2 });
+      for (let i2 = 0; i2 < 24; i2++) {
+        const a = i2 / 24 * TAU;
+        W2.circles.push({ x: Math.cos(a) * 8.8, z: Math.sin(a) * 8.8, r: 0.8 });
+      }
+      W2.cam = { dist: 9, h: 6, yaw: 0, pitch: 0.5, fov: 55 };
+      B.light(0, 3, 0, 8425727, 10, 20);
+      B.light(0, 2, -3, 16767136, 6, 6);
+      const moon = B.moon ? B.moon(-60, 60, -90, 20) : null;
+      const ts = B.group(0, 0, -3);
+      cyl(ts, 0.08, 0.1, 1.2, mat(3811866), 0, 0.6, 0, 8);
+      const tube = cyl(ts, 0.16, 0.12, 1.6, mat(13146688, { metalness: 0.9, roughness: 0.3 }), 0, 1.4, 0, 16);
+      tube.rotation.x = -1;
+      W2.circles.push({ x: 0, z: -3, r: 0.5 });
+      const C0 = V(0, 30, -40);
+      let ci = 0, picked = [], lines = [];
+      S.stars = S.stars || [];
+      function sky() {
+        lines.forEach((l) => W2.root.remove(l));
+        lines = [];
+        picked = [];
+      }
+      const starPos = (c, k) => {
+        const [x2, y] = CONST[c][1][k];
+        return [C0.x + x2 * 6, C0.y + y * 6, C0.z];
+      };
+      const pts = new Group();
+      W2.root.add(pts);
+      function showStars() {
+        pts.clear();
+        CONST[ci][1].forEach((_, k) => {
+          const g = glow(16777215, 2.2, 1);
+          g.position.set(...starPos(ci, k));
+          pts.add(g);
+        });
+        for (let i2 = 0; i2 < 60; i2++) {
+          const g = glow(11189247, rnd(0.4, 1.1), rnd(0.3, 0.8));
+          g.position.set(C0.x + rnd(-24, 24), C0.y + rnd(-14, 16), C0.z - rnd(0, 8));
+          pts.add(g);
+        }
+      }
+      showStars();
+      goal("stars", "Constellations found (" + S.stars.length + " of " + CONST.length + ")");
+      B.thing({ x: 0, z: -1.6, r: 2, label: "LOOK THROUGH THE TELESCOPE", use() {
+        sky();
+        inspect({ title: "\u{1F52D} " + CONST[ci][0] + " - tap the stars in order", pos: [0, 4, -6], look: [C0.x, C0.y + 4, C0.z], fov: 60, text: "Start at one end and join the stars one by one.", hots: () => CONST[ci][1].map((_, k) => ({ p: starPos(ci, k), t: picked.includes(k) ? "\u2B50" : "\u2726", fn() {
+          if (picked.includes(k)) return;
+          if (picked.length && k !== picked[picked.length - 1] + 1 && k !== picked[picked.length - 1] - 1) {
+            sfx("bad");
+            toast("Not that one - join the stars next to each other!");
+            return;
+          }
+          if (!picked.length && k !== 0 && k !== CONST[ci][1].length - 1) {
+            sfx("bad");
+            toast("Start at the end of the line!");
+            return;
+          }
+          picked.push(k);
+          sfx("spark");
+          if (picked.length > 1) {
+            const a = V(...starPos(ci, picked[picked.length - 2])), b = V(...starPos(ci, k));
+            const ln = new Line(new BufferGeometry().setFromPoints([a, b]), new LineBasicMaterial({ color: 10146047 }));
+            W2.root.add(ln);
+            lines.push(ln);
+          }
+          if (picked.length === CONST[ci][1].length) {
+            const nm = CONST[ci][0];
+            closeInspect();
+            banner2("\u2728 " + nm.toUpperCase() + "!", "You found a constellation!", 3);
+            sfx("win");
+            if (!S.stars.includes(nm)) {
+              S.stars.push(nm);
+              addGold(S, 4, "stargazing");
+            }
+            ctx2.save();
+            ci = (ci + 1) % CONST.length;
+            setTimeout(() => {
+              sky();
+              showStars();
+            }, 2500);
+            if (S.stars.length >= CONST.length && !S.starsAll) {
+              S.starsAll = 1;
+              banner2("\u{1F52D} ALL CONSTELLATIONS FOUND!", "Professor Sinistra is proud of you.", 4);
+            }
+          }
+        } })) });
+      } });
+      look(6, 0, { label: "LOOK DOWN AT THE GROUNDS", r: 2.5, lines: ["Hagrid's hut has a light on. He is probably feeding something dangerous.", "The lake is so still tonight. Is that the giant squid?", "The Forbidden Forest looks very dark from up here."] });
+      fun({ x: -6, z: 0, r: 2.5, label: "GO BACK DOWN", use() {
+        finish();
+      } });
+      W2.spawn = [V(-1, 0, 4), V(1, 0, 4)];
+      W2.spawnFace = Math.PI;
+      W2.hints = ["Use the telescope, then tap the stars in a line, one next to the other, from one end."];
+    }
+  };
+  var HAGRID = {
+    id: "a_hagrid",
+    name: "Care of Magical Creatures",
+    ico: "\u{1F409}",
+    sub: "Help Hagrid feed his animals - and keep his dragon egg warm",
+    music: "wonder",
+    intro: [["hagrid", "Ah, there yeh are! Give us a hand, would yeh? Feed the animals... an' keep that egg in the fire nice an' hot. Use Incendio when it goes out!"]],
+    build(W2, two, ctx2) {
+      const S = ctx2.S;
+      sc().background = new Color(8036552);
+      sc().fog = new Fog(9089224, 40, 120);
+      B.sky(3832016, 12376304, 8953952, false);
+      B.hemi(14675967, 5929530, 0.9);
+      B.sun(V(30, 50, 20), 16774364, 2, { size: 40 });
+      W2.sunDir = V(30, 50, 20);
+      learn("incendio");
+      const gr = mesh(W2.root, new CircleGeometry(80, 40), M("grass", { rep: [20, 20] }), 0, 0, 0, 0, false);
+      gr.rotation.x = -Math.PI / 2;
+      W2.cam = { dist: 11, h: 8, yaw: 0, pitch: 0.55, fov: 55 };
+      const hut = B.group(0, 0, -12);
+      cyl(hut, 5, 5, 5, M("rock", { rep: [3, 1] }), 0, 2.5, 0, 16);
+      mesh(hut, new ConeGeometry(6, 4, 16), mat(5913122, { roughness: 0.9 }), 0, 7, 0);
+      box(hut, 1.6, 2.6, 0.2, mat(3810324), 0, 1.3, 5);
+      W2.circles.push({ x: 0, z: -12, r: 5.2 });
+      for (let i2 = 0; i2 < 10; i2++) {
+        const a = rnd(0, TAU), r = rnd(30, 60);
+        P.tree(Math.cos(a) * r, Math.sin(a) * r, rnd(2, 3), 1980968);
+      }
+      for (let i2 = 0; i2 < 6; i2++) put("hallo", i2 % 2 ? "pumpkin_orange" : "pumpkin_yellow", -10 + i2 * 1.6, 0, -4, rnd(0, 3), rnd(1.4, 2.2), { noFun: true, solid: 0.6 });
+      const fire = B.group(6, 0, -4);
+      for (let i2 = 0; i2 < 5; i2++) {
+        const a = i2 / 5 * TAU;
+        cyl(fire, 0.18, 0.18, 0.9, mat(4861464), Math.cos(a) * 0.4, 0.1, Math.sin(a) * 0.4, 6).rotation.z = Math.PI / 2;
+      }
+      const fl2 = [0, 1, 2].map((i2) => B.flame(fire, -0.2 + i2 * 0.2, 0.3, 0, 2.6));
+      const fL = new PointLight(16747072, 8, 10, 1.7);
+      fL.position.set(0, 0.8, 0);
+      fire.add(fL);
+      const egg = mesh(fire, new SphereGeometry(0.35, 18, 14), mat(2771498, { roughness: 0.4, metalness: 0.3 }), 0, 0.55, 0);
+      egg.scale.y = 1.3;
+      let heat = 1, warm = 0, hatched = !!S.dragon;
+      const T = B.target({ x: 6, z: -4, y: 0.6, r: 0.9, range: 18, spells: ["incendio"], onSpell() {
+        heat = 1;
+        sfx("cast");
+        sparks(V(6, 1, -4), 16744496, 20, 2);
+      } });
+      goal("egg", "Keep the dragon egg hot");
+      W2.upd.push((t, dt) => {
+        if (hatched) {
+          egg.visible = false;
+          return;
+        }
+        heat = Math.max(0, heat - dt / 9);
+        fl2.forEach((f) => {
+          f.visible = heat > 0.05;
+          f.scale.setScalar(0.4 + heat * 0.8);
+        });
+        fL.intensity = heat * 9;
+        if (heat > 0.3) {
+          warm += dt;
+          egg.rotation.z = Math.sin(t * 20) * 0.08 * (warm / 40);
+        }
+        prog("egg", Math.floor(warm / 40 * 100));
+        if (warm >= 40) {
+          hatched = true;
+          S.dragon = 1;
+          S.pet = "dragon";
+          applyLooks(S);
+          done("egg");
+          banner2("\u{1F409} THE EGG HATCHED!", "A baby dragon! It follows you now - shh, do not tell anyone!", 5);
+          sfx("win");
+          sparks(V(6, 1, -4), 16744496, 50, 4);
+          addGold(S, 10, "dragon hatched");
+          ctx2.save();
+          talk([["hagrid", "Oh, look at him! Isn't he beau-iful? I'll call him... Norbert! Look after him for me, will yeh?"]]);
+        }
+      });
+      if (A.farm) {
+        const an = [["Horse", -8, 6], ["Sheep", -4, 8], ["Pig", 2, 9], ["Cow", 8, 7]];
+        for (const [n, x2, z] of an) {
+          const F2 = A.farm[n];
+          if (!F2) continue;
+          const o = cloneScene(F2.scene);
+          o.scale.setScalar(animalScale(n, F2));
+          o.position.set(x2, 0, z);
+          o.rotation.y = Math.PI;
+          W2.root.add(o);
+          const mx = new AnimationMixer(o);
+          const c = (F2.clips || []).find((c2) => /^idle/i.test(c2.name)) || (F2.clips || []).find((c2) => /idle|eat/i.test(c2.name) && !/death|lie|sleep/i.test(c2.name)) || (F2.clips || [])[0];
+          if (c) mx.clipAction(c).play();
+          W2.upd.push((t, dt) => mx.update(dt));
+          W2.circles.push({ x: x2, z, r: 0.9 });
+          let fed = false;
+          fun({ x: x2, z: z - 1.5, r: 2, label: "FEED THE " + n.toUpperCase(), use(p) {
+            sfx("pick");
+            play(p, "pick", { once: true, force: true });
+            p.act = "pick";
+            p.actT = 1;
+            say2(p, { Horse: "Crunch crunch - it loves the apple!", Sheep: "Baaa! It ate the hay out of my hand.", Pig: "OINK! The pig ate the whole bucket.", Cow: "Moooo. Big slobbery tongue!" }[n]);
+            if (!fed) {
+              fed = true;
+              addGold(S, 1, "animal fed");
+              ctx2.save();
+            }
+          } });
+        }
+      }
+      look(0, -6.5, { label: "KNOCK ON HAGRID'S DOOR", lines: ['"Back, Fang! Back!" A huge dog barks inside.', 'Hagrid shouts: "Rock cakes are in the oven!"'] });
+      fun({ x: 0, z: 12, r: 2.5, label: "BACK TO THE CASTLE", use() {
+        finish();
+      } });
+      W2.spawn = [V(-1, 0, 10), V(1, 0, 10)];
+      W2.spawnFace = Math.PI;
+      W2.hints = ["Cast Incendio at the fire whenever it gets small. The egg needs heat for a while to hatch.", "Feed the animals by walking up to them and pressing USE."];
+    }
+  };
+  function snapGame(S, save) {
+    const SY = ["\u{1F989}", "\u{1F438}", "\u{1F9F9}", "\u26A1", "\u{1F3A9}", "\u{1F409}", "\u{1F36B}", "\u{1F52E}"];
+    let score = 0, lives = 3, cur = null, prev = null, timer = null, left = 25, boom = 0;
+    const end = () => {
+      clearInterval(timer);
+      const best = S.best && S.best.snap || 0;
+      S.best = S.best || {};
+      if (score > best) S.best.snap = score;
+      if (score >= 5) addGold(S, Math.min(6, Math.floor(score / 3)), "Exploding Snap");
+      save && save();
+      panel("<h2>\u{1F4A5} Exploding Snap</h2><p>Game over! You scored <b>" + score + "</b>.</p><p><small>Record: " + Math.max(best, score) + "</small></p>");
+    };
+    const draw = () => panel('<h2>\u{1F4A5} Exploding Snap</h2><p>Press SNAP when two cards in a row are the same. Wrong snap = BOOM!</p><div style="font-size:84px;margin:8px 0">' + (prev ? prev : "\u{1F0A0}") + " &nbsp; " + (cur ? cur : "\u{1F0A0}") + "</div><p>\u2B50 " + score + " &nbsp; \u2764\uFE0F " + lives + " &nbsp; \u23F1 " + left + '</p><div class="opts"><button class="pbtn" data-snap style="font-size:28px">SNAP!</button></div>', (el) => {
+      el.querySelector("[data-snap]").onclick = () => {
+        if (prev && cur === prev) {
+          score++;
+          sfx("good");
+          prev = null;
+        } else {
+          lives--;
+          sfx("hit");
+          toast("\u{1F4A5} BOOM! The cards exploded in your face!");
+          if (lives <= 0) {
+            end();
+            return;
+          }
+        }
+        draw();
+      };
+    }, { onClose: () => clearInterval(timer) });
+    timer = setInterval(() => {
+      left--;
+      prev = cur;
+      cur = Math.random() < 0.3 && prev ? prev : SY[Math.floor(Math.random() * SY.length)];
+      if (left <= 0) {
+        end();
+        return;
+      }
+      draw();
+    }, 1e3);
+    draw();
+  }
+  var ACTS = { a_cart: CART, a_astro: ASTRO, a_hagrid: HAGRID, a_fly: FLY, a_cup: CUP, a_charms: CHARMS, a_dada: DADA, a_brew: BREW, a_herb: HERB, a_library: LIB, a_shops: SHOPS };
+  var ACT_SPOTS = [["a_shops", -176, 93, 2, "DIAGON ALLEY SHOPS"], ["a_cart", -164, 93, 2, "GRINGOTTS CART RIDE"], ["a_astro", 0, -402, 5, "ASTRONOMY TOWER"], ["a_hagrid", -126, -318, 5, "CARE OF MAGICAL CREATURES"], ["a_library", -22, -412, 5, "THE LIBRARY"], ["a_dada", 22, -412, 5, "DEFENCE AGAINST THE DARK ARTS"], ["a_charms", 30, -424, 5, "CHARMS CLASS"], ["a_brew", -30, -424, 5, "POTIONS CLUB"], ["a_herb", -62, -396, 5, "HERBOLOGY GREENHOUSE"], ["a_fly", 62, -396, 5, "FLYING LESSONS"], ["a_cup", 212, -386, 8, "THE QUIDDITCH CUP"]];
+  function placeActs(S, lv2, enter) {
+    const fl2 = (x2, z) => {
+      try {
+        return W.floor(x2, z);
+      } catch (e) {
+        return 0;
+      }
+    };
+    for (const [id, x2, z, need, label] of ACT_SPOTS) {
+      const A2 = ACTS[id];
+      const y = fl2(x2, z);
+      const open = lv2 >= need;
+      const gl = glow(8435967, 2.4, open ? 0.8 : 0);
+      gl.position.set(x2, y + 1.4, z);
+      W.root.add(gl);
+      const pil = new Mesh(new CylinderGeometry(1, 1, 40, 16, 1, true), new MeshBasicMaterial({ color: 8435967, transparent: true, opacity: open ? 0.22 : 0, blending: AdditiveBlending, depthWrite: false, side: DoubleSide }));
+      pil.position.set(x2, y + 20, z);
+      W.root.add(pil);
+      B.sign(x2, y + 3.4, z, 0, [A2.ico + " " + label], { w: 4.2, bg: "#0a1830", col: "#cfe4ff", fs: 40, glow: 0.5 }).visible = open;
+      W.upd.push((t) => {
+        pil.material.opacity = open ? 0.16 + 0.08 * Math.sin(t * 2 + x2) : 0;
+      });
+      B.thing({ x: x2, z, y0: y, r: 2.6, label: open ? label : "\u{1F512} " + label + " (later in the story)", use(p) {
+        if (!open) {
+          toast("Not yet... keep going with your quests!");
+          sfx("bad");
+          return;
+        }
+        enter(id, [x2, z]);
+      } });
+    }
+  }
+
+  // src/levelfun.js
+  function diagonFun() {
+    const SH = [
+      ["FLOURISH & BLOTTS", ['So many books! "The Monster Book of Monsters" just snapped at me!', "A whole shelf of spell books for first-years."]],
+      ["ELIXIRS", ["Bottles that glow and bubble. One of them winked at me.", '"Hair-Raising Potion" - maybe not.']],
+      ["QUALITY QUIDDITCH SUPPLIES", ["The newest racing broom! Everyone is staring at it.", "Look - a real Quaffle and a box of Bludgers, rattling!"]],
+      ["MAGICAL MENAGERIE", ["Owls, cats, toads... and a rat that keeps sneezing.", "A snowy owl! She is beautiful."]],
+      ["MADAM MALKIN'S", ["Robes for all occasions. Black, black, and... black.", "A witch is getting her robes pinned. She looks bored."]],
+      ["THE APOTHECARY", ["It smells like rotten eggs and cabbage. Yuck!", "Dragon liver, sixteen Sickles an ounce. Who buys that?"]]
+    ];
+    for (let i2 = 0; i2 < 6; i2++) {
+      const s = i2 % 2 ? 1 : -1, z = -6 - Math.floor(i2 / 2) * 11;
+      look(s * 2.9, z, { label: "LOOK IN THE WINDOW", r: 2.2, lines: SH[i2][1] });
+    }
+    for (const [x2, z] of [[-5, 6.5], [5.4, 6.8]]) look(x2, z, { label: "LIFT THE BIN LID", sfx: "step", lines: ["A cat jumps out! MEOW!", "Just old Daily Prophets and banana peels.", "Pee-yew! Close it!"] });
+    eat(-3.6, -20, { label: "BUY AN ICE CREAM", r: 1.8, lines: ["Florean Fortescue's chocolate and raspberry - with chopped nuts!", "Strawberry and peanut butter. Weird... but good!"] });
+    const ic = put("fprops", "Stall_Empty", -3.9, 0, -20.6, Math.PI / 2, 1, { noFun: true, solid: 0.9 });
+    B.sign(-3.4, 2.7, -20.6, Math.PI / 2, ["FLOREAN FORTESCUE", "Ice Cream"], { w: 1.8, bg: "#f0e0f0", col: "#8a2a6a", fs: 40 });
+  }
+  function stationFun() {
+    for (const [x2, ry] of [[-5.4, Math.PI], [5.4, Math.PI]]) put("fprops", "Bench", x2, 0, 12.6, ry, 1.1);
+    B.sign(3, 3.2, 13.7, Math.PI, ["DEPARTURES", "10:45  Edinburgh", "11:00  ???", "11:15  Cambridge"], { w: 2.4, bg: "#101820", col: "#ffd040", fs: 34 });
+    look(3, 12.6, { label: "READ THE DEPARTURE BOARD", lines: ["The 11:00 train has no platform number... interesting.", "Edinburgh, Cambridge... no Hogwarts. Of course not."] });
+    look(-5.6, 9.6, { label: "BUY A NEWSPAPER", sfx: "pick", lines: ["The Muggle newspaper. The pictures do not even move!", '"Strange owl sightings all over Britain" - ha!'] });
+    box(W.root, 1, 1.2, 0.6, mat(2771498), -5.6, 0.6, 10.5);
+    B.solid(-5.6, 10.5, 1, 0.6, 1.2);
+    look(0, 12.4, { label: "LOOK AT THE BIG CLOCK", lines: ["Ten forty-five. Fifteen minutes until the train leaves!", "Tick... tock... hurry!"] });
+  }
+  function trainFun() {
+    eat(1.8, -83.6, { label: "OPEN A BOX OF BEANS", r: 1.4, lines: ["Bertie Bott's Every Flavour Beans... TOFFEE! Lucky.", "Bertie Bott's... SPROUT. Bleurgh.", "This one is... dirt? Who makes dirt flavour?!", "Cherry! Yes!"] });
+    eat(-1.8, -76.4, { label: "EAT A PUMPKIN PASTY", r: 1.4, lines: ["Warm and sweet. Better than Aunt Petunia's cooking!", "Crumbs everywhere. Oops."] });
+  }
+  function hallFun() {
+    const FEAST = ["Roast chicken, potatoes and gravy... the best food EVER!", "Treacle tart! Harry's favourite.", "Sausages, peas and Yorkshire pudding. Mmm!", "Pumpkin juice - sweet and cold.", "A jelly that wobbles all by itself!", "Chocolate gateau... just one more slice.", "Peppermint humbugs. Are these for pudding?"];
+    const kinds = ["Pot_1_Lid", "Chalice", "Table_Plate", "FarmCrate_Apple", "Chalice", "Table_Plate"];
+    for (let i2 = 0; i2 < 4; i2++) {
+      const x2 = -8.4 + i2 * 5.6;
+      for (let j = 0; j < 6; j++) {
+        const z = -11 + j * 5;
+        put("fprops", kinds[(i2 + j) % kinds.length], x2 + (j % 2 ? 0.2 : -0.2), 0.84, z, 0, 0.7, { noFun: true, cast: false });
+      }
+      for (let j = 0; j < 4; j++) {
+        const z = -9 + j * 7.5;
+        eat(x2 + 1.3, z, { label: "HAVE SOME FEAST", r: 1.4, lines: FEAST });
+        eat(x2 - 1.3, z + 3, { label: "HAVE SOME FEAST", r: 1.4, lines: FEAST });
+      }
+      for (let j = 0; j < 3; j++) {
+        const z = -6 + j * 9;
+        seat(x2 + 1.05, z, -Math.PI / 2, { h: 0.45, r: 1, label: "SIT AT THE TABLE", lines: ["The ceiling looks just like the night sky!", "The ghosts are floating through the tables!", "Everyone is talking at once."] });
+        seat(x2 - 1.05, z + 2, Math.PI / 2, { h: 0.45, r: 1, label: "SIT AT THE TABLE", lines: ["The candles are just floating... no strings!", "I could eat all night."] });
+      }
+    }
+    look(0, -14, { label: "LOOK AT THE TEACHERS", r: 2, lines: ["Professor Dumbledore is smiling at everyone.", "Professor Snape is staring at us... why?", "Hagrid waves - his goblet is the size of a bucket!"] });
+    look(-11, 15, { label: "WAVE AT A GHOST", r: 2.2, anim: "wave", lines: ["Nearly Headless Nick bows... and his head wobbles!", "The Fat Friar waves back. Friendly ghost!"] });
+  }
+  function potionsFun() {
+    look(6.4, -5.6, { label: "SNIFF THE POTION FUMES", lines: ["Achoo! It smells like burnt hair.", "My eyes are watering!"] });
+  }
+  function charmsFun() {
+    look(5, -4.2, { label: "LOOK AT THE BOOK PILE", lines: ["Professor Flitwick stands on these books to see over his desk!", "It wobbles... careful!"] });
+  }
+  function towerFun() {
+    const ch = B.group(-4.6, 0, -3.6);
+    box(ch, 1, 0.7, 1, mat(4861464), 0, 0.35, 0);
+    for (let i2 = 0; i2 < 8; i2++) for (let j = 0; j < 8; j++) box(ch, 0.1, 0.01, 0.1, mat((i2 + j) % 2 ? 1710618 : 15261904), -0.35 + i2 * 0.1, 0.71, -0.35 + j * 0.1);
+    B.solid(-4.6, -3.6, 1, 1, 0.7);
+    look(-4.6, -2.6, { label: "PLAY WIZARD CHESS", r: 1.5, lines: ["Knight to E5! ...The pieces are arguing with me.", "My bishop smashed your rook! Ha!", "Checkmate! ...No wait, that was MY king."] });
+    fun({ x: -2.6, z: 4.6, r: 1.6, label: "PLAY EXPLODING SNAP", use() {
+      snapGame(W.S || {}, () => {
+      });
+    } });
+    look(5.8, -2.2, { label: "LOOK AT THE CHRISTMAS TREE", r: 1.5, lines: ["Real fairies are making the lights!", "It smells like pine and snow."] });
+    eat(-5.6, 4.6, { label: "EAT A MINCE PIE", r: 1.4, lines: ["Christmas mince pie - warm and spicy!", "Crumbs on the carpet... Hermione would tell me off."] });
+    put("fprops", "Table_Plate", -5.6, 0.75, 4.6, 0, 0.8, { noFun: true });
+    box(W.root, 0.8, 0.75, 0.8, mat(4861464), -5.6, 0.37, 4.6);
+    B.solid(-5.6, 4.6, 0.8, 0.8, 0.75);
+  }
+  function lakeFun() {
+    look(0, 44, { label: "LOOK AT THE CASTLE", r: 2.5, y0: 0, lines: ["Hogwarts! All the windows are glowing!", "It is even bigger than I imagined!"] });
+  }
+
+  // src/levels2.js
+  var sc2 = () => W.scene;
   function water(y, size, col = 662058, o = {}) {
     const m = new MeshStandardMaterial({ color: col, roughness: o.rough ?? 0.06, metalness: o.metal ?? 0.55, transparent: true, opacity: o.op ?? 0.94 });
     if (A.tex.wn1) {
@@ -57028,8 +59247,8 @@ void main() {
     intro: [["hagrid", "Firs' years! Four to a boat - well, you lot get your own. No more'n two people!"], ["hagrid", "Off yeh go then. An' mind the... ah, never mind. You'll see."]],
     build(W2, two) {
       lakeFun();
-      sc().background = new Color(395800);
-      sc().fog = new FogExp2(660520, 45e-4);
+      sc2().background = new Color(395800);
+      sc2().fog = new FogExp2(660520, 45e-4);
       B.sky(132108, 1056842, 329744, true);
       B.moon(80, 120, -240, 40);
       B.hemi(5267600, 1052696, 0.5);
@@ -57085,7 +59304,7 @@ void main() {
         if (!two) {
         }
         goal("cross", "Reach the castle");
-        banner("ACROSS THE LAKE", "", 2);
+        banner2("ACROSS THE LAKE", "", 2);
       }
       function boatFly(p, I, dt, press) {
         const b = p.boat;
@@ -57143,7 +59362,7 @@ void main() {
       W2.upd.push(() => {
         const inFog = W2.players.some((p) => p.z < 20 && p.z > -50);
         const lit = W2.players.some((p) => p.lumos);
-        sc().fog.density += ((inFog ? lit ? 0.028 : 0.085 : 45e-4) - sc().fog.density) * 0.04;
+        sc2().fog.density += ((inFog ? lit ? 0.028 : 0.085 : 45e-4) - sc2().fog.density) * 0.04;
       });
       const path = [];
       for (let i2 = 0; i2 < 12; i2++) {
@@ -57192,15 +59411,15 @@ void main() {
       const ring = [];
       W2.upd.push((t, dt) => {
         calm = Math.max(0, calm - dt);
-        for (const T2 of tents) {
-          const up = calm > 0 ? -10 : -1.2 + Math.sin(t * 0.9 + T2.ph) * 1.2;
-          T2.g.position.y += (up - T2.g.position.y) * Math.min(1, dt * 2.5);
-          T2.g.rotation.z = Math.sin(t * 1.4 + T2.ph) * 0.35;
-          T2.g.rotation.x = Math.cos(t * 1.1 + T2.ph) * 0.25;
-          T2.col.r = T2.g.position.y > -4 ? 1.8 : 0;
+        for (const T of tents) {
+          const up = calm > 0 ? -10 : -1.2 + Math.sin(t * 0.9 + T.ph) * 1.2;
+          T.g.position.y += (up - T.g.position.y) * Math.min(1, dt * 2.5);
+          T.g.rotation.z = Math.sin(t * 1.4 + T.ph) * 0.35;
+          T.g.rotation.x = Math.cos(t * 1.1 + T.ph) * 0.25;
+          T.col.r = T.g.position.y > -4 ? 1.8 : 0;
           for (const p of W2.players) {
             if (!p.boat) continue;
-            if (T2.g.position.y > -3 && Math.hypot(p.boat.x - T2.x, p.boat.z - sqZ) < 3.2 && p.boat.bump <= 0) {
+            if (T.g.position.y > -3 && Math.hypot(p.boat.x - T.x, p.boat.z - sqZ) < 3.2 && p.boat.bump <= 0) {
               p.boat.bump = 1.2;
               p.boat.v = -5;
               sfx("hit");
@@ -57271,7 +59490,7 @@ void main() {
             p.y = 0.4;
             p.boat && (p.boat.v = 0);
           });
-          banner("HOGWARTS", "", 3);
+          banner2("HOGWARTS", "", 3);
         }
       });
       W2.camZones = [{ x0: -30, x1: 30, z0: -150, z1: -128, pitch: 0.18, dist: 9, fov: 62, look: [0, 10, -160] }, { x0: -40, x1: 40, z0: -100, z1: -65, pitch: 0.3, dist: 11, fov: 60 }, { x0: -10, x1: 10, z0: 38, z1: 52, pitch: 0.5, dist: 8, fov: 50 }];
@@ -57292,7 +59511,7 @@ void main() {
     intro: [["mcg", "When I call your names, you will step up to the stool, and the Sorting Hat will decide your house."]],
     build(W2, two) {
       hallFun();
-      sc().background = new Color(658456);
+      sc2().background = new Color(658456);
       B.hemi(9081024, 2759184, 0.45);
       W2.cam = { dist: 12, h: 8, yaw: 0, pitch: 0.55, fov: 55 };
       W2.leash = 18;
@@ -57365,7 +59584,7 @@ void main() {
           const H = HOUSES[k];
           done("sort");
           sfx("win");
-          banner(H.ico + " " + H.n + "!", "The whole table cheers!", 4);
+          banner2(H.ico + " " + H.n + "!", "The whole table cheers!", 4);
           sparks(V(0, 2.5, -16.8), H.c, 60, 5);
           setTint(1, 1, 1);
           talk([["hat", "Better be... " + H.n + "!"], ["narr", "Your robes turn " + H.n.toLowerCase() + ' colours. A prefect waves at you: "This way to the common room! Mind the staircases - they like to change."']], () => stairs());
@@ -57380,10 +59599,10 @@ void main() {
       }
       function stairs() {
         goal("stairs", "The common room is at the very top");
-        const T2 = B.group(0, 0, -60);
+        const T = B.group(0, 0, -60);
         const tw = M("stone", { rep: [8, 6] });
-        cyl(T2, 15, 15, 40, new MeshStandardMaterial({ map: tw.map, normalMap: tw.normalMap, side: BackSide, roughness: 0.9 }), 0, 20, 0, 40);
-        const fl22 = mesh(T2, new CircleGeometry(15, 40), fl2, 0, 0, 0, 0, false);
+        cyl(T, 15, 15, 40, new MeshStandardMaterial({ map: tw.map, normalMap: tw.normalMap, side: BackSide, roughness: 0.9 }), 0, 20, 0, 40);
+        const fl22 = mesh(T, new CircleGeometry(15, 40), fl2, 0, 0, 0, 0, false);
         fl22.rotation.x = -Math.PI / 2;
         for (let i2 = 0; i2 < 40; i2++) {
           const a = i2 / 40 * TAU;
@@ -57398,7 +59617,7 @@ void main() {
         const LD = [[0, 0, "start"], [1.2, 4], [2.6, 8], [4.2, 12], [0.4, 16], [2, 20], [3.4, 24], [5, 28, "top"]];
         const lands = LD.map(([a, y, k]) => {
           const x2 = Math.cos(a) * 12.5, z = -60 + Math.sin(a) * 12.5;
-          box(T2, 5, 0.5, 5, M("stone", { rep: [1, 1] }), x2, y - 0.25 + (y ? 0 : 0.3), z + 60);
+          box(T, 5, 0.5, 5, M("stone", { rep: [1, 1] }), x2, y - 0.25 + (y ? 0 : 0.3), z + 60);
           B.solid(x2, z, 5, 5, y + (y ? 0 : 0.05));
           if (y) B.torch(Math.cos(a) * 14.6, y + 2, z + Math.sin(a) * 2.1 - 0, -a - Math.PI / 2, { int: 8 });
           return { x: x2, z, y, a, k };
@@ -57407,7 +59626,7 @@ void main() {
         const sm = mat(9075306, { roughness: 0.8 });
         const sts = SC.map(([a, b, c], i2) => {
           const g = new Group();
-          T2.add(g);
+          T.add(g);
           const step = [];
           const tgt = [[a, b], [a, c]];
           const o = { g, cur: 0, t: rnd(0, 4), frozen: 0, tg: tgt };
@@ -57480,10 +59699,10 @@ void main() {
           const sp = new Sprite(new SpriteMaterial({ map: textTex(words[k], { col: "#ffe9a0", fs: 90, w: 512, h: 128, bold: 1 }), transparent: true, depthWrite: false }));
           sp.scale.set(3, 0.75, 1);
           sp.position.set(L22.x, L22.y + 2.6, L22.z + 60);
-          T2.add(sp);
+          T.add(sp);
           const t = B.thing({ x: L22.x, z: L22.z, y0: L22.y, r: 2, label: "GLOWING WORD", use(p) {
             t.off = true;
-            T2.remove(sp);
+            T.remove(sp);
             got.push(words[k]);
             sfx("spark");
             giveItem("w" + k, words[k], "\u{1F4AC}", "A word that floated in the air");
@@ -57521,7 +59740,7 @@ void main() {
       W2.hints = ["Walk up to the glowing stool in front of the teachers' table."];
     }
   };
-  var ING = [["Snake fangs", 15261896, "\u{1F40D}"], ["Horned slugs", 6982202, "\u{1F40C}"], ["Porcupine quills", 2763306, "\u{1F994}"], ["Dried nettles", 4880954, "\u{1F33F}"], ["Toad eyes", 10530880, "\u{1F438}"], ["Moonstone dust", 13160703, "\u{1F319}"], ["Dragon scale", 10496024, "\u{1F409}"], ["Unicorn hair", 16777215, "\u{1F984}"]];
+  var ING2 = [["Snake fangs", 15261896, "\u{1F40D}"], ["Horned slugs", 6982202, "\u{1F40C}"], ["Porcupine quills", 2763306, "\u{1F994}"], ["Dried nettles", 4880954, "\u{1F33F}"], ["Toad eyes", 10530880, "\u{1F438}"], ["Moonstone dust", 13160703, "\u{1F319}"], ["Dragon scale", 10496024, "\u{1F409}"], ["Unicorn hair", 16777215, "\u{1F984}"]];
   var L6 = {
     id: "potions",
     ch: 1,
@@ -57534,8 +59753,8 @@ void main() {
     intro: [["snape", "There will be no foolish wand-waving in this class. I can teach you how to bottle fame, brew glory... if you are not as foolish as I fear."], ["snape", "Today: the Cure for Boils. The recipe is in the book. If your cauldron explodes, you start again."]],
     build(W2, two) {
       potionsFun();
-      sc().background = new Color(329738);
-      sc().fog = new Fog(660496, 10, 34);
+      sc2().background = new Color(329738);
+      sc2().fog = new Fog(660496, 10, 34);
       B.hemi(4223066, 1050632, 0.35);
       W2.cam = { dist: 9, h: 7, yaw: 0, pitch: 0.8, fov: 52 };
       W2.leash = 12;
@@ -57545,7 +59764,7 @@ void main() {
       B.room({ x: 0, z: 0, w: 16, d: 14, h: 5, floorM: M("flag", { rep: [4, 4] }), wallM: st, ceilM: mat(1315860), occ: true });
       for (const [x2, z, r] of [[-7.6, -3, Math.PI / 2], [-7.6, 3, Math.PI / 2], [7.6, -3, -Math.PI / 2], [7.6, 3, -Math.PI / 2]]) B.torch(x2, 2.6, z, r, { int: 10 });
       const jars = [];
-      ING.forEach((g, i2) => {
+      ING2.forEach((g, i2) => {
         const x2 = -6 + i2 * 1.7, z = -6.4;
         P.table(x2, z, 1.5, 0.6, 1.1, mat(3810324));
         const j = new Group();
@@ -57616,7 +59835,7 @@ void main() {
           sfx("bubble");
           liq.material.color.set([4880954, 6986314, 9071296, 5947568, 13658800][Math.min(4, step)]);
           liq.material.emissive.copy(liq.material.color);
-          toast(ING[c.ing][2] + " plop!");
+          toast(ING2[c.ing][2] + " plop!");
           jarBack(c);
           check();
         } else {
@@ -57737,7 +59956,7 @@ void main() {
     intro: [["flit", "Now, don't forget that nice wrist movement we've been practising. Swish and flick!"], ["flit", "And say the magic words properly: Wing-GAR-dium Levi-O-sa!"]],
     build(W2, two) {
       charmsFun();
-      sc().background = new Color(2109512);
+      sc2().background = new Color(2109512);
       B.hemi(13623551, 6967344, 0.7);
       B.sun(V(-20, 26, 8), 16773328, 1.8, { size: 20 });
       W2.sunDir = V(-20, 26, 8);
@@ -57957,8 +60176,8 @@ void main() {
     robe: true,
     intro: [["hooch", "Now, I want a nice clean game, from all of you! Mount your brooms, please."], ["ron", "Remember: the Snitch is worth a hundred and fifty points. Catch it and the game is over!"]],
     build(W2, two) {
-      sc().background = new Color(9091304);
-      sc().fog = new Fog(11061480, 80, 300);
+      sc2().background = new Color(9091304);
+      sc2().fog = new Fog(11061480, 80, 300);
       B.sky(3832016, 12376304, 8953952, false);
       B.hemi(14675967, 5929530, 0.9);
       B.sun(V(40, 80, 30), 16774364, 2.2, { size: 70 });
@@ -58080,7 +60299,7 @@ void main() {
             score++;
             prog("goals", score);
             sfx("win");
-            banner("GOAL!", "+10 points", 1.6);
+            banner2("GOAL!", "+10 points", 1.6);
             qf.position.set(0, 10, 0);
             qv.set(0, 0, 0);
             if (score >= need && !W2.snitch) releaseSnitch();
@@ -58131,7 +60350,7 @@ void main() {
         s.position.set(0, 12, 0);
         W2.root.add(s);
         W2.snitch = { s, wings, v: V(), tgt: V(0, 12, 0), t: 0, hidden: 0 };
-        banner("THE GOLDEN SNITCH!", "Catch it to win the match!", 3);
+        banner2("THE GOLDEN SNITCH!", "Catch it to win the match!", 3);
         goal("snitch", "The Golden Snitch");
         sfx("spark");
       }
@@ -58161,7 +60380,7 @@ void main() {
           sfx("win");
           W2.root.remove(S.s);
           W2.snitch = null;
-          banner("YOU CAUGHT THE SNITCH!", "Your house wins the match!", 4);
+          banner2("YOU CAUGHT THE SNITCH!", "Your house wins the match!", 4);
           talk([["hooch", "The Snitch is caught! The match is over!"], ["narr", "The whole stadium goes wild. They carry you off the pitch on their shoulders!"]], () => finish());
         }
       }
@@ -58170,7 +60389,7 @@ void main() {
   };
 
   // src/levels3.js
-  var sc2 = () => W.scene;
+  var sc3 = () => W.scene;
   function cat(x2, z, col = 9079434) {
     const g = new Group();
     const m = mat(col, { roughness: 0.9 });
@@ -58253,7 +60472,7 @@ void main() {
     build(W2, two) {
       towerFun();
       const H = HOUSES[W2.house] || HOUSES.gryffindor;
-      sc2().background = new Color(395280);
+      sc3().background = new Color(395280);
       B.hemi(4214944, 2101264, 0.35);
       W2.cam = { dist: 10, h: 8, yaw: 0, pitch: 0.8, fov: 52 };
       W2.leash = 14;
@@ -58411,8 +60630,8 @@ void main() {
     robe: true,
     intro: [["hagrid", "(you remember Hagrid saying...) Fluffy's a big softie really. Jus' play him a bit o' music an' he falls right asleep! Oh... I shouldn'ta told yeh that."]],
     build(W2, two) {
-      sc2().background = new Color(328968);
-      sc2().fog = new Fog(657936, 14, 40);
+      sc3().background = new Color(328968);
+      sc3().fog = new Fog(657936, 14, 40);
       B.hemi(5261408, 1050632, 0.4);
       W2.cam = { dist: 11, h: 8, yaw: 0, pitch: 0.7, fov: 55 };
       W2.leash = 14;
@@ -58552,7 +60771,7 @@ void main() {
         t.off = true;
         sfx("whoosh");
         trap.rotation.x = -1.4;
-        banner("YOU JUMP INTO THE DARKNESS", "", 2);
+        banner2("YOU JUMP INTO THE DARKNESS", "", 2);
         setTimeout(snare, 900);
       } });
       W2.hints = ["The harp in the corner... touch its heart and listen.", "Play the same notes on the strings, in the same order.", "When the dog sleeps, open the trapdoor behind it."];
@@ -58563,7 +60782,7 @@ void main() {
           p.y = 0;
         });
         W2.spawn = W2.players.map((p) => V(p.x, 0, p.z));
-        sc2().fog = new Fog(132098, 6, 22);
+        sc3().fog = new Fog(132098, 6, 22);
         const pit = B.room({ x: 0, z: -40, w: 14, d: 14, h: 8, floorM: M("dirt", { rep: [4, 4] }), wallM: M("stone", { rep: [4, 2], t: { moss: 1 } }), ceilM: mat(328965), occ: true, gaps: { n: [[0, 2.4, 3]] } });
         const vm = new MeshStandardMaterial({ color: 2771482, roughness: 0.7, emissive: 662020 });
         const vines = [];
@@ -58646,7 +60865,7 @@ void main() {
         goal("keys", "A locked door. Hundreds of little wings flutter above...");
         const KZ = -62;
         B.room({ x: 0, z: KZ, w: 16, d: 18, h: 14, floorM: M("flag", { rep: [4, 4] }), wallM: M("stone", { rep: [4, 4] }), occ: true, gaps: { s: [[0, 2.4, 3]] } });
-        sc2().fog = new Fog(657938, 14, 40);
+        sc3().fog = new Fog(657938, 14, 40);
         B.light(0, 10, KZ, 16769200, 20, 24, true);
         const door = B.door(0, KZ - 8.8, 3, 4, 0, mat(3810326));
         const kh = two ? [[-0.6, "blue"], [0.6, "silver"]] : [[0, "blue"]];
@@ -58839,8 +61058,8 @@ void main() {
     robe: true,
     intro: [["R", "The chessmen are as tall as we are. And they are looking at us..."], ["S", "I think we have to win this game to get across."]],
     build(W2, two) {
-      sc2().background = new Color(263176);
-      sc2().fog = new Fog(526348, 16, 46);
+      sc3().background = new Color(263176);
+      sc3().fog = new Fog(526348, 16, 46);
       B.hemi(6316160, 1052688, 0.4);
       W2.cam = { dist: 13, h: 9, yaw: 0, pitch: 0.8, fov: 55 };
       W2.leash = 16;
@@ -59019,7 +61238,7 @@ void main() {
       function duel() {
         window.__duel = null;
         const DZ = -58;
-        sc2().fog = new Fog(1050640, 18, 50);
+        sc3().fog = new Fog(1050640, 18, 50);
         B.room({ x: 0, z: DZ, w: 20, d: 20, h: 10, floorM: M("flag", { rep: [5, 5] }), wallM: M("stone", { rep: [5, 3] }), occ: true, gaps: { s: [[0, 2.4, 3]] } });
         for (const x2 of [-6, 6]) for (const z of [-6, 6]) cyl(W2.root, 0.7, 0.8, 10, M("stone", { rep: [1, 3] }), x2, 5, DZ + z, 12), W2.circles.push({ x: x2, z: DZ + z, r: 0.9 });
         const mir = B.group(0, 0, DZ - 9);
@@ -59613,7 +61832,7 @@ void main() {
         W2.hints = ["Search the furniture. Open things. Look behind and under things.", "The pantry in the kitchen is very dark... what did the card in the present say?", "Something tiny opens the clock. One letter is up high in the kitchen." + (two ? " The sofa by the window is too heavy for one." : "")];
       }
       function storm() {
-        banner("THE LETTERS ARE FLYING!", "Catch them before they fly up the chimney!", 3);
+        banner2("THE LETTERS ARE FLYING!", "Catch them before they fly up the chimney!", 3);
         sfx("whoosh");
         talk([["vernon", "WHAT IS ALL THIS RACKET?! No more letters! NO MORE LETTERS!"], ["R", "The fireplace! Letters are pouring out of the fireplace!"]]);
         const N = two ? 16 : 12;
@@ -59870,7 +62089,7 @@ void main() {
       function openWall() {
         done("wall");
         sfx("win");
-        banner("WELCOME TO DIAGON ALLEY", "The bricks fold away into a great archway!", 3.5);
+        banner2("WELCOME TO DIAGON ALLEY", "The bricks fold away into a great archway!", 3.5);
         bricks.forEach((b, i2) => {
           const d = Math.abs(b.userData.c - 3) + b.userData.r;
           let k = 0;
@@ -60045,7 +62264,7 @@ void main() {
         vlock.visible = false;
         vault.openIt();
         sfx("win");
-        banner("VAULT OPENED!", "Gold for your school things... and a note from Hagrid", 3);
+        banner2("VAULT OPENED!", "Gold for your school things... and a note from Hagrid", 3);
         const L = new PointLight(16765024, 20, 8);
         L.position.set(0, 1.5, -58);
         W2.root.add(L);
@@ -60182,7 +62401,7 @@ void main() {
       const tx = -9, trainZ = -14;
       let steam;
       function train() {
-        banner("PLATFORM NINE AND THREE-QUARTERS", "The Hogwarts Express is waiting!", 3);
+        banner2("PLATFORM NINE AND THREE-QUARTERS", "The Hogwarts Express is waiting!", 3);
         sfx("win");
         scene2().background = new Color(6978192);
         const red = mat(10491928, { roughness: 0.35, metalness: 0.4 }), blk = mat(1315860, { roughness: 0.5, metalness: 0.6 }), gold = mat(14200896, { metalness: 0.9, roughness: 0.3 });
@@ -60251,7 +62470,7 @@ void main() {
           p.y = 0;
         });
         W2.cam = { dist: 7, h: 6, yaw: 0, pitch: 0.95, fov: 58 };
-        banner("ON THE HOGWARTS EXPRESS", "", 2.4);
+        banner2("ON THE HOGWARTS EXPRESS", "", 2.4);
         trainFun();
         talk([["trolley", "Anything from the trolley, dears?"], ["ron", "Watch out! Chocolate Frogs jump - and they really do try to escape!"]], () => {
           goal("frog", "Catch the escaping Chocolate Frog" + (two ? "s" : ""));
@@ -60352,280 +62571,6 @@ void main() {
     const closeMem = () => closePanel();
   }
   var LEVELS = [L1, L2, L3, L4, L5, L6, L7, L8, L9, L10, L11];
-
-  // src/world_decor.js
-  function decorWorld(PL, landH2, ROADS2) {
-    const R = W.root;
-    const g = (x2, z) => landH2(x2, z);
-    const H = PL.hogsmeade, L = PL.london, T2 = PL.town, Cs = PL.castle, Hu = PL.hut, Pi = PL.pitch, Dk = PL.dock;
-    const lampGlow = [];
-    for (const Rd of ROADS2) for (let i2 = 0; i2 < Rd.length - 1; i2++) {
-      const a = Rd[i2], b = Rd[i2 + 1];
-      const L22 = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      const n = Math.floor(L22 / 26);
-      const nx = -(b[1] - a[1]) / L22, nz = (b[0] - a[0]) / L22;
-      for (let k = 1; k <= n; k++) {
-        const t = k / (n + 1);
-        const x2 = a[0] + (b[0] - a[0]) * t + nx * 5, z = a[1] + (b[1] - a[1]) * t + nz * 5;
-        if (Math.hypot(x2 - Cs.x, z - Cs.z) < 100) continue;
-        put("hallo", "post_lantern", x2, g(x2, z), z, Math.atan2(nx, nz), 0.6, { cast: false });
-        const gl = glow(16760944, 2.2, 0);
-        gl.position.set(x2, g(x2, z) + 1.8, z);
-        R.add(gl);
-        lampGlow.push(gl);
-      }
-    }
-    W.upd.push(() => {
-      const k = Math.min(1, (W.night || 0) * 1.6);
-      for (const l of lampGlow) l.material.opacity = 0.15 + 0.75 * k;
-    });
-    const stalls = [[H.x - 6, H.z - 4, 0.2], [H.x + 6, H.z - 6, -0.3], [H.x - 2, H.z + 8, 3.1], [H.x + 9, H.z + 6, 2.8]];
-    stalls.forEach(([x2, z, r], i2) => {
-      const y = g(x2, z);
-      put("fprops", i2 % 2 ? "Stall_Cart_Empty" : "Stall_Empty", x2, y, z, r, 1.1, { solid: 0.9 });
-      const sx = Math.sin(r), cz = Math.cos(r);
-      for (let k = -1; k <= 1; k++) {
-        const px2 = x2 + Math.cos(r) * k * 0.55 + sx * 0.15, pz2 = z - Math.sin(r) * k * 0.55 + cz * 0.15;
-        put("fprops", ["FarmCrate_Apple", "FarmCrate_Carrot", "Pot_1_Lid", "Potion_2", "BookGroup_Small_1"][(i2 + k + 5) % 5], px2, y + 1.02, pz2, r, 0.9);
-      }
-      put("fprops", "Barrel", x2 + Math.cos(r) * 1.6, y, z - Math.sin(r) * 1.6, rnd(0, TAU), 1, { solid: 0.9 });
-    });
-    for (let i2 = 0; i2 < 14; i2++) {
-      const a = rnd(0, TAU), r = rnd(12, 28);
-      const x2 = H.x + Math.cos(a) * r, z = H.z + Math.sin(a) * r;
-      put("fprops", ["Barrel", "Crate_Wooden", "Barrel_Apples", "Bucket_Wooden_1", "Bench"][i2 % 5], x2, g(x2, z), z, rnd(0, TAU), 1, { solid: 0.85 });
-    }
-    const shops = [["HONEYDUKES", "sweets since 1641"], ["ZONKO'S", "joke shop"], ["THE THREE", "BROOMSTICKS"], ["SCRIVENSHAFT'S", "quills"], ["DERVISH & BANGES", "magical things"], ["THE HOG'S HEAD", "inn"]];
-    const tb = B.group(L.x + 20, g(L.x + 20, L.z + 12), L.z + 12, 0);
-    box(tb, 1.1, 2.6, 1.1, mat(12589080, { roughness: 0.4 }), 0, 1.3, 0);
-    for (const s of [-1, 1]) box(tb, 0.8, 1.6, 0.02, new MeshStandardMaterial({ color: 10070715, transparent: true, opacity: 0.5, roughness: 0.05 }), 0, 1.4, s * 0.56);
-    B.sign(L.x + 20, g(L.x + 20, L.z + 12) + 2.4, L.z + 12.57, 0, ["TELEPHONE"], { w: 0.9, bg: "#1a1a1a", col: "#ffffff", fs: 60, glow: 0.6 });
-    B.solid(L.x + 20, L.z + 12, 1.1, 1.1, g(L.x + 20, L.z + 12) + 2.6);
-    const pb = B.group(L.x - 30, g(L.x - 30, L.z + 12), L.z + 12);
-    cyl(pb, 0.3, 0.32, 1.4, mat(12589080, { roughness: 0.35 }), 0, 0.7, 0, 16);
-    mesh(pb, new SphereGeometry(0.31, 16, 8, 0, TAU, 0, Math.PI / 2), mat(12589080, { roughness: 0.35 }), 0, 1.4, 0);
-    B.solid(L.x - 30, L.z + 12, 0.6, 0.6, g(L.x - 30, L.z + 12) + 1.6);
-    for (let i2 = 0; i2 < 5; i2++) {
-      const x2 = L.x - 50 + i2 * 24, z = L.z + 14;
-      put("fprops", "Bench", x2, g(x2, z), z, Math.PI, 1, { solid: 0.9 });
-    }
-    for (let i2 = 0; i2 < 8; i2++) for (const s of [-1, 1]) {
-      const x2 = T2.x - 56 + i2 * 16 + 4.5, z = T2.z + s * 9.5;
-      const y = g(x2, z);
-      const bin = B.group(x2, y, z);
-      cyl(bin, 0.32, 0.28, 1, mat([2771498, 2763338, 3815994][i2 % 3], { roughness: 0.6 }), 0, 0.5, 0, 12);
-      B.solid(x2, z, 0.6, 0.6, y + 1);
-    }
-    const hk = Object.keys(HOUSES);
-    for (let i2 = 0; i2 < 8; i2++) {
-      const x2 = Cs.x - 42 + i2 * 12, z = Cs.z - 26.6;
-      const b = put("fprops", "Banner_1_Cloth", x2, Cs.h + 3, z, 0, 1.6);
-      if (b) b.traverse((m) => {
-        if (m.isMesh) {
-          m.material = m.material.clone();
-          m.material.color.set(HOUSES[hk[i2 % 4]].c);
-        }
-      });
-    }
-    for (let i2 = 0; i2 < 4; i2++) {
-      const x2 = Cs.x - 30 + i2 * 20, z = Cs.z + 22;
-      put("fprops", "Bench", x2, Cs.h, z, 0, 1.2, { solid: 0.9 });
-      put("fprops", "CandleStick_Stand", x2 + 3, Cs.h, z, 0, 1.3);
-    }
-    for (let i2 = 0; i2 < 8; i2++) {
-      const a = rnd(-1, 1), r = rnd(6, 11);
-      const x2 = Hu.x + Math.sin(a) * r, z = Hu.z + 8 + Math.cos(a) * 3;
-      put("hallo", ["pumpkin_orange", "pumpkin_orange_small", "pumpkin_yellow", "pumpkin_orange"][i2 % 4], x2, g(x2, z), z, rnd(0, TAU), rnd(1, 1.8), { solid: 0.6 });
-    }
-    put("hallo", "lantern_standing", Hu.x + 3, Hu.h, Hu.z + 5, 0, 1.2);
-    put("fprops", "Crate_Wooden", Hu.x - 4, Hu.h, Hu.z + 4.5, 0.4, 1, { solid: 0.9 });
-    put("fprops", "Barrel", Hu.x - 5, Hu.h, Hu.z + 3.4, 0, 1, { solid: 0.9 });
-    const pdx = Hu.x + 18, pdz = Hu.z + 6;
-    for (let i2 = 0; i2 < 6; i2++) {
-      put("village", "Prop_WoodenFence_Single", pdx - 6 + i2 * 2.1 + 1, g(pdx - 6 + i2 * 2.1 + 1, pdz - 6), pdz - 6, 0, 1.2);
-      put("village", "Prop_WoodenFence_Single", pdx - 6 + i2 * 2.1 + 1, g(pdx - 6 + i2 * 2.1 + 1, pdz + 6), pdz + 6, 0, 1.2);
-    }
-    for (let i2 = 0; i2 < 6; i2++) {
-      put("village", "Prop_WoodenFence_Single", pdx - 6, g(pdx - 6, pdz - 6 + i2 * 2.1 + 1), pdz - 6 + i2 * 2.1 + 1, Math.PI / 2, 1.2);
-      put("village", "Prop_WoodenFence_Single", pdx + 6.6, g(pdx + 6.6, pdz - 6 + i2 * 2.1 + 1), pdz - 6 + i2 * 2.1 + 1, Math.PI / 2, 1.2);
-    }
-    animals([["Horse", pdx - 2, pdz - 1, 1.1], ["Horse", pdx + 2, pdz + 2, 1.1], ["Sheep", pdx + 3, pdz - 3, 1], ["Sheep", pdx - 3, pdz + 3, 1], ["Pig", pdx, pdz + 1, 1]], { x0: pdx - 5, x1: pdx + 5, z0: pdz - 5, z1: pdz + 5 }, g);
-    animals([["Pug", T2.x - 30, T2.z + 2, 1]], { x0: T2.x - 50, x1: T2.x + 40, z0: T2.z - 3, z1: T2.z + 3 }, g);
-    animals([["Sheep", -60, -120, 1], ["Sheep", -56, -116, 1], ["Sheep", -64, -112, 1], ["Cow", -50, -128, 1], ["Horse", 80, 40, 1.1], ["Cow", 40, 120, 1]], { x0: -80, x1: 100, z0: -140, z1: 140, wide: 1 }, g);
-    for (let k = 0; k < 4; k++) {
-      const x2 = Dk.x + (k - 1.5) * 3.2, z = Dk.z - 10 - k % 2 * 1.5;
-      const b = put("boat", "scene", x2, -0.35, z, 0, 0.7, { cast: false });
-      if (b) W.upd.push((t) => {
-        b.position.y = -0.35 + Math.sin(t * 1.3 + k) * 0.05;
-        b.rotation.z = Math.sin(t * 0.9 + k) * 0.03;
-      });
-    }
-    for (let i2 = 0; i2 < 10; i2++) {
-      const o = put("owl", "scene", 0, 0, 0, 0, 0.5);
-      if (!o) break;
-      const an = A.pkAnim.owl && A.pkAnim.owl[0];
-      let mx = null;
-      if (an) {
-        mx = new AnimationMixer(o);
-        mx.clipAction(an).play();
-        mx.timeScale = rnd(0.8, 1.3);
-      }
-      const c = i2 < 6 ? [Cs.x, Cs.z, 60, 90] : [T2.x + rnd(-40, 40), T2.z, 30, 40];
-      const q = { a: rnd(0, TAU), r: rnd(c[2] * 0.6, c[2]), h: rnd(c[3] * 0.8, c[3]), sp: rnd(0.08, 0.16) * (i2 % 2 ? 1 : -1) };
-      W.upd.push((t, dt) => {
-        q.a += q.sp * dt;
-        const x2 = c[0] + Math.cos(q.a) * q.r, z = c[1] + Math.sin(q.a) * q.r * 0.7;
-        o.position.set(x2, q.h + Math.sin(t * 0.7 + i2) * 3, z);
-        o.rotation.y = -q.a + (q.sp > 0 ? 0 : Math.PI);
-        if (mx) mx.update(dt);
-      });
-    }
-    look(L.x + 20, L.z + 10.6, { label: "MAKE A PHONE CALL", y0: g(L.x + 20, L.z + 10.6), lines: ["6... 2... 4... 4... 2. Nothing happens. Wrong phone box, I think.", '"Welcome to London." The phone is just beeping.'] });
-    look(L.x - 30, L.z + 10.8, { label: "POST A LETTER", y0: g(L.x - 30, L.z + 10.8), sfx: "pick", lines: ["A letter to Grandma. Muggle post is SO slow - owls are faster.", "Plop! Gone."] });
-    const SHOPS = [["HONEYDUKES", "EAT SOME SWEETS", ["Chocolate Frog! It almost jumped out of my hand.", "A Sugar Quill and a bag of Fizzing Whizzbees. Best shop ever!", "Ice Mice - my teeth are chattering!"]], ["ZONKO'S JOKE SHOP", "LOOK AT THE JOKES", ["Dungbombs! Fred and George would buy all of these.", "A nose-biting teacup. Ouch!"]], ["THE THREE BROOMSTICKS", "DRINK A BUTTERBEER", ["Butterbeer! Warm and sweet - and I have a foam moustache.", "Madam Rosmerta says hello!"]], ["SCRIVENSHAFT'S", "LOOK AT THE QUILLS", ["A quill that writes by itself... and spells everything wrong.", "Peacock feather quills. Fancy!"]], ["DERVISH & BANGES", "LOOK AT THE MAGIC THINGS", ["A Sneakoscope! It spins when someone is lying.", "Omnioculars - for watching Quidditch up close!"]], ["THE HOG'S HEAD", "PEEK INSIDE", ["It smells like goats in there...", "A grumpy barman is wiping a very dirty glass."]]];
-    SHOPS.forEach((S, i2) => {
-      const a = i2 * 2 / 12 * Math.PI * 2, r = 34;
-      const x2 = H.x + Math.cos(a) * (r - 6), z = H.z + Math.sin(a) * (r - 6);
-      const y = g(x2, z);
-      B.sign(H.x + Math.cos(a) * (r - 3.6), y + 3.2, H.z + Math.sin(a) * (r - 3.6), Math.atan2(-Math.cos(a), -Math.sin(a)), [S[0]], { w: 3.4, bg: "#2a1a0a", col: "#f0c860", fs: 44, glow: 0.4 });
-      (i2 === 0 || i2 === 2 ? eat : look)(x2, z, { label: S[1], r: 2.4, y0: y, lines: S[2] });
-    });
-    look(Dk.x, Dk.z - 3, { label: "SKIM A STONE", y0: g(Dk.x, Dk.z - 3), anim: "push", sfx: "whoosh", lines: ["Plip... plip... plip... FOUR skips!", "Plop. Straight down. Again!", "Something big moved under the water... the giant squid?"] });
-    if (A.townsfolk) people([[H.x, H.z, 26, 7], [Cs.x, Cs.z + 5, 40, 8], [L.x, L.z + 5, 45, 5]], g);
-    return {};
-  }
-  function animals(list, area2, g) {
-    for (const [n, x2, z, s] of list) {
-      const F2 = A.farm && A.farm[n];
-      if (!F2) continue;
-      const o = cloneScene(F2.scene);
-      o.scale.setScalar(0.01 * s);
-      W.root.add(o);
-      const mx = new AnimationMixer(o);
-      const cl = F2.clips || [];
-      const find = (re) => cl.find((c) => re.test(c.name));
-      const walk = find(/walk/i), idle = find(/idle|eat/i) || cl[0];
-      let act = null;
-      const play2 = (c) => {
-        if (!c || act === c) return;
-        const a = mx.clipAction(c);
-        a.reset().fadeIn(0.4).play();
-        if (act) mx.clipAction(act).fadeOut(0.4);
-        act = c;
-      };
-      const st = { x: x2, z, tx: x2, tz: z, wait: rnd(1, 5), face: rnd(0, TAU) };
-      const C = { x: x2, z, r: 0.9 * s };
-      W.circles.push(C);
-      const SND = { Horse: ["Neeeigh! It nuzzles my hand.", "Soft nose. It wants an apple!"], Sheep: ["Baaa! So fluffy.", "It just ate my sleeve!"], Pig: ["Oink oink! Muddy, but cute."], Cow: ["Moooo. Big gentle eyes."], Pug: ["Woof! It is licking my face!", "Good dog! Who is a good dog?"] }[n] || ["It likes me!"];
-      const T2 = fun({ x: x2, z, r: 1.9 * s, label: "PET THE " + n.toUpperCase(), use(p) {
-        sfx("pick");
-        say2(p, SND[Math.floor(Math.random() * SND.length)]);
-        st.wait = Math.max(st.wait, 3);
-      } });
-      W.upd.push((t, dt) => {
-        mx.update(dt);
-        if (st.wait > 0) {
-          st.wait -= dt;
-          play2(idle);
-          if (st.wait <= 0) {
-            st.tx = Math.max(area2.x0, Math.min(area2.x1, st.x + rnd(-8, 8)));
-            st.tz = Math.max(area2.z0, Math.min(area2.z1, st.z + rnd(-8, 8)));
-          }
-        } else {
-          const dx = st.tx - st.x, dz2 = st.tz - st.z, d = Math.hypot(dx, dz2);
-          if (d < 0.3) {
-            st.wait = rnd(3, 9);
-          } else {
-            play2(walk || idle);
-            const v = Math.min(d, 1.3 * dt * s);
-            st.x += dx / d * v;
-            st.z += dz2 / d * v;
-            const f = Math.atan2(dx, dz2);
-            st.face += Math.atan2(Math.sin(f - st.face), Math.cos(f - st.face)) * Math.min(1, dt * 4);
-          }
-        }
-        o.position.set(st.x, g(st.x, st.z), st.z);
-        o.rotation.y = st.face;
-        C.x = st.x;
-        C.z = st.z;
-        T2.x = st.x;
-        T2.z = st.z;
-        T2.y0 = o.position.y;
-      });
-    }
-  }
-  function people(zones, g) {
-    const kinds = ["A_Mage", "A_Rogue_Hooded", "A_Ranger", "A_Mage", "A_Rogue_Hooded", "A_Knight"];
-    const robeCols = [1710626, 2759226, 1714746, 3807770];
-    let n = 0;
-    for (const [cx, cz, r, cnt] of zones) for (let i2 = 0; i2 < cnt; i2++) {
-      const K2 = A.kk && A.kk[kinds[n++ % kinds.length]];
-      if (!K2) continue;
-      const o = cloneScene(K2.scene);
-      o.scale.setScalar(0.95 + rnd(-0.08, 0.08));
-      W.root.add(o);
-      o.traverse((m) => {
-        if (m.isMesh) {
-          m.castShadow = true;
-          if (/Cape|Cloak|Hood|Body/i.test(m.name) && Math.random() < 0.6) {
-            m.material = m.material.clone();
-            m.material.color.multiply(new Color(robeCols[i2 % 4])).multiplyScalar(2.2);
-          }
-        }
-      });
-      const mx = new AnimationMixer(o);
-      const walk = K2.clips.S_Walk, idle = K2.clips.S_Idle;
-      let cur = null;
-      const play2 = (c) => {
-        if (!c || cur === c) return;
-        const a = mx.clipAction(c);
-        a.reset().fadeIn(0.35).play();
-        if (cur) mx.clipAction(cur).fadeOut(0.35);
-        cur = c;
-      };
-      const pick3 = () => {
-        const a = rnd(0, TAU), d = rnd(4, r);
-        return [cx + Math.cos(a) * d, cz + Math.sin(a) * d];
-      };
-      let [px2, pz2] = pick3();
-      const st = { x: px2, z: pz2, t: pick3(), wait: rnd(0, 4), face: 0 };
-      const C = { x: px2, z: pz2, r: 0.45 };
-      W.circles.push(C);
-      W.upd.push((t, dt) => {
-        mx.update(dt);
-        if (st.wait > 0) {
-          st.wait -= dt;
-          play2(idle);
-          if (st.wait <= 0) st.t = pick3();
-        } else {
-          const dx = st.t[0] - st.x, dz2 = st.t[1] - st.z, d = Math.hypot(dx, dz2);
-          for (const p of W.players) {
-            const ex = st.x - p.x, ez = st.z - p.z, ed = Math.hypot(ex, ez);
-            if (ed < 1.6 && ed > 0.01) {
-              st.x += ex / ed * (1.6 - ed) * 0.3;
-              st.z += ez / ed * (1.6 - ed) * 0.3;
-            }
-          }
-          if (d < 0.4) st.wait = rnd(2, 8);
-          else {
-            play2(walk);
-            const v = Math.min(d, 1.35 * dt);
-            st.x += dx / d * v;
-            st.z += dz2 / d * v;
-            const f = Math.atan2(dx, dz2);
-            st.face += Math.atan2(Math.sin(f - st.face), Math.cos(f - st.face)) * Math.min(1, dt * 5);
-          }
-        }
-        o.position.set(st.x, g(st.x, st.z), st.z);
-        o.rotation.y = st.face;
-        C.x = st.x;
-        C.z = st.z;
-        T.x = st.x;
-        T.z = st.z;
-        T.y0 = o.position.y;
-      });
-    }
-  }
 
   // src/overworld.js
   var hsh = (i2, j) => {
@@ -61010,10 +62955,10 @@ void main() {
       };
       ctx2.portal = portal;
       const SUBH = ["building-type-a", "building-type-c", "building-type-e", "building-type-h", "building-type-i", "building-type-k", "building-type-l", "building-type-o", "building-type-p", "building-type-q", "building-type-r", "building-type-u"];
-      const T2 = PLACES.town;
+      const T = PLACES.town;
       for (let i2 = 0; i2 < 8; i2++) {
         for (const s of [-1, 1]) {
-          const x2 = T2.x - 56 + i2 * 16, z = T2.z + s * 16;
+          const x2 = T.x - 56 + i2 * 16, z = T.z + s * 16;
           const hh = A.pk && A.pk.sub ? put("sub", SUBH[(i2 * 2 + (s > 0 ? 1 : 0)) % SUBH.length], x2, ground(x2, z), z, s > 0 ? Math.PI : 0, 7.2, { solid: 0.85 }) : house(x2, z, s > 0 ? Math.PI : 0, { col: [15260864, 14207152, 13615272, 14733496][i2 % 4], roof: [5910568, 4864560, 6963256][i2 % 3] });
           const n = i2 * 2 + (s > 0 ? 1 : 0) + 1;
           B.sign(x2 + Math.sin(s > 0 ? Math.PI : 0) * 0 + (s > 0 ? -2 : 2), 2.6, z - s * 3.6, s > 0 ? Math.PI : 0, ["" + n], { w: 0.6, fs: 120, bg: "#f4ecd8", bold: 1 });
@@ -61021,16 +62966,16 @@ void main() {
         }
       }
       for (let i2 = 0; i2 < 9; i2++) {
-        const x2 = T2.x - 64 + i2 * 16;
+        const x2 = T.x - 64 + i2 * 16;
         for (const s of [-1, 1]) {
-          const z = T2.z + s * 7;
+          const z = T.z + s * 7;
           cyl(W2.root, 0.07, 0.09, 4, mat(2763306, { metalness: 0.6 }), x2, ground(x2, z) + 2, z, 8);
           const lb = mesh(W2.root, new SphereGeometry(0.22, 10, 8), winM(16767136), x2, ground(x2, z) + 4.1, z);
           W2.circles.push({ x: x2, z, r: 0.15 });
         }
       }
       for (let i2 = 0; i2 < 5; i2++) {
-        const x2 = T2.x - 32 + i2 * 20, z = T2.z + (i2 % 2 ? 4 : -4);
+        const x2 = T.x - 32 + i2 * 20, z = T.z + (i2 % 2 ? 4 : -4);
         const CN = ["NormalCar1", "SUV", "NormalCar2", "SportsCar", "NormalCar1"][i2];
         if (A.cars && A.cars[CN]) {
           const C = A.cars[CN];
@@ -61049,7 +62994,7 @@ void main() {
         for (const sx of [-1, 1]) for (const sz of [-1.3, 1.3]) cyl(car, 0.32, 0.32, 0.25, mat(1118481), sx * 0.9, 0.32, sz, 12).rotation.z = Math.PI / 2;
         B.solid(x2, z, 4.1, 1.9, landH(x2, z) + 1.6);
       }
-      portal(T2.x - 56 + 16 * 1 + 0, T2.z - 16 + 4, "NUMBER 4, PRIVET DRIVE", 0);
+      portal(T.x - 56 + 16 * 1 + 0, T.z - 16 + 4, "NUMBER 4, PRIVET DRIVE", 0);
       const L = PLACES.london;
       const brick = M("brick", { rep: [4, 3] });
       const DB = ["Building_Medium_2_001", "Building_Small_1", "Building_Large_2"];
@@ -61083,11 +63028,11 @@ void main() {
         const pv = mesh(W2.root, new PlaneGeometry(160, 80), M("cobble", { rep: [40, 20] }), L.x, L.h + 0.04, L.z, 0, false);
         pv.rotation.x = -Math.PI / 2;
         pv.receiveShadow = true;
-        const st = mesh(W2.root, new PlaneGeometry(150, 9), mat(3815998, { roughness: 0.8 }), T2.x - 10, T2.h + 0.04, T2.z, 0, false);
+        const st = mesh(W2.root, new PlaneGeometry(150, 9), mat(3815998, { roughness: 0.8 }), T.x - 10, T.h + 0.04, T.z, 0, false);
         st.rotation.x = -Math.PI / 2;
         st.receiveShadow = true;
         for (const sz of [-6, 6]) {
-          const pw = mesh(W2.root, new PlaneGeometry(150, 3), mat(12103844, { roughness: 0.9 }), T2.x - 10, T2.h + 0.07, T2.z + sz, 0, false);
+          const pw = mesh(W2.root, new PlaneGeometry(150, 3), mat(12103844, { roughness: 0.9 }), T.x - 10, T.h + 0.07, T.z + sz, 0, false);
           pw.rotation.x = -Math.PI / 2;
           pw.receiveShadow = true;
         }
@@ -61303,7 +63248,7 @@ void main() {
           ctx2.gotCard(i2);
           sfx("win");
           sparks(V(x2, y, z), 12620031, 24, 3);
-          banner("\u{1F438} FAMOUS WIZARD CARD", n + "  (" + ctx2.cards().length + " of " + CARDS.length + ")", 2.4);
+          banner2("\u{1F438} FAMOUS WIZARD CARD", n + "  (" + ctx2.cards().length + " of " + CARDS.length + ")", 2.4);
         } });
       });
       W2.robeAt = (p) => p.z < -60;
@@ -61321,7 +63266,7 @@ void main() {
   var mode = 2;
   var solo = 0;
   var key = (m, s = solo) => "wq_save_" + m + (m === 1 && s === 1 ? "r" : "");
-  var blank = () => ({ lv: 0, done: {}, spells: ["lumos"], house: null, times: {}, cards: [], pos: null, seen: {} });
+  var blank = () => ({ gold: 20, lv: 0, done: {}, spells: ["lumos"], house: null, times: {}, cards: [], pos: null, seen: {} });
   function load(m, s = solo) {
     try {
       return Object.assign(blank(), JSON.parse(localStorage.getItem(key(m, s)) || "null") || {});
@@ -61447,6 +63392,7 @@ void main() {
     W.house = SAVE.house;
     const x2 = at ? at.x : -40, z = at ? at.z : 292;
     ctx.spawn = [V(x2, 0, z), V(x2 + 1.6, 0, z)];
+    W.S = SAVE;
     startLevel(Object.assign({}, OW, { robe: SAVE.lv >= 3 }), mode === 2, null, ctx);
     W.spawn = ctx.spawn.map((s) => V(s.x, W.floor(s.x, s.z) + 0.2, s.z));
     W.players.forEach((p, i2) => {
@@ -61458,10 +63404,14 @@ void main() {
     $("lvname").textContent = "The Wizarding World";
     $("menu").textContent = "\u{1F4DC} QUESTS";
     W.hints = [QUEST[Math.min(SAVE.lv, QUEST.length - 1)].tip, "Look for the golden pillar of light - that is where your next adventure begins.", "Open \u{1F4DC} QUESTS to see where to go, and to travel to places you have already been."];
+    W.S = SAVE;
+    W.act = null;
+    placeActs(SAVE, SAVE.lv, enterAct);
+    applyLooks(SAVE);
     setTimeout(() => fade(false), 300);
     playMusic("wonder");
-    if (msg) setTimeout(() => banner(msg[0], msg[1], 5), 600);
-    else setTimeout(() => banner(placeName(x2, z), "", 2.6), 600);
+    if (msg) setTimeout(() => banner2(msg[0], msg[1], 5), 600);
+    else setTimeout(() => banner2(placeName(x2, z), "", 2.6), 600);
     store();
   }
   function placeName(x2, z) {
@@ -61483,10 +63433,16 @@ void main() {
     W.spells = (SAVE.spells || ["lumos"]).slice();
     W.house = SAVE.house;
     $("menu").textContent = "\u{1F6AA} LEAVE";
+    W.S = SAVE;
     startLevel(Object.assign({}, L, { robe: q >= 3 }), mode === 2, (secs) => {
       SAVE.done[QUEST[q].n] = 1;
       SAVE.times[L.id] = Math.min(SAVE.times[L.id] || 1e9, secs);
+      const first = !SAVE.done["_g" + q];
       SAVE.lv = Math.max(SAVE.lv, q + 1);
+      if (first) {
+        SAVE.done["_g" + q] = 1;
+        addGold(SAVE, 10, "quest complete");
+      }
       store();
       const Q = QUEST[q];
       if (q === 9) {
@@ -61510,11 +63466,38 @@ void main() {
       const N = QUEST[q + 1];
       toWorld({ x: Q.ex[0], z: Q.ex[1] }, ["\u2714 " + Q.n, N ? "Next: " + N.tip : ""]);
     }, null);
+    W.S = SAVE;
+    W.act = null;
+    applyLooks(SAVE);
     setTimeout(() => fade(false), 300);
     SAVE.cur = q;
     store();
   }
+  var actExit = null;
+  async function enterAct(id, exit) {
+    const A2 = ACTS[id];
+    if (!A2) return;
+    actExit = exit;
+    fade(true);
+    await new Promise((r) => setTimeout(r, 450));
+    W.spells = (SAVE.spells || ["lumos"]).slice();
+    W.house = SAVE.house;
+    $("menu").textContent = "\u{1F6AA} LEAVE";
+    startLevel(Object.assign({}, A2), mode === 2, () => {
+      store();
+      toWorld({ x: exit[0], z: exit[1] + 3 });
+    }, { S: SAVE, save: store });
+    W.S = SAVE;
+    W.act = id;
+    applyLooks(SAVE);
+    setTimeout(() => fade(false), 300);
+    store();
+  }
   function questLog() {
+    if (W.act && actExit) {
+      toWorld({ x: actExit[0], z: actExit[1] + 3 });
+      return;
+    }
     if (!W.isOW) {
       const Q = QUEST[SAVE.cur ?? 0];
       toWorld({ x: Q.ex[0], z: Q.ex[1] });
@@ -61525,7 +63508,7 @@ void main() {
       return '<div style="text-align:left;margin:6px 0;' + (i2 === SAVE.lv ? "font-weight:bold" : "opacity:" + (i2 < SAVE.lv ? 0.8 : 0.45)) + '">' + st + " " + (i2 <= SAVE.lv ? Q.n + ' <i style="font-size:15px">- ' + Q.where + "</i>" : "???") + "</div>";
     }).join("");
     const spots = [["Little Whinging", [-40, 300], 0], ["London", [-170, 100], 1], ["Hogsmeade", [160, -136], 3], ["Hogwarts", [0, -400], 4], ["Quidditch Pitch", [230, -386], 8], ["Hagrid's Hut", [-140, -322], 4]].filter((s) => s[2] <= SAVE.lv);
-    panel("<h2>\u{1F4DC} Quest Log</h2><p><b>" + (QUEST[SAVE.lv] ? QUEST[SAVE.lv].tip : "You have finished every quest of Year One! Explore and find all the cards.") + "</b></p>" + rows + "<p>\u{1F438} Chocolate Frog cards: " + SAVE.cards.length + ' / 20</p><h2 style="font-size:18px">\u{1F4BE} Save your game</h2><div class="opts">' + [1, 2, 3].map((n) => {
+    panel("<h2>\u{1F4DC} Quest Log</h2><p><b>" + (QUEST[SAVE.lv] ? QUEST[SAVE.lv].tip : "You have finished every quest of Year One! Explore and find all the cards.") + "</b></p>" + rows + "<p>\u{1F438} Chocolate Frog cards: " + SAVE.cards.length + " / 20 &nbsp; \u{1FA99} Galleons: " + (SAVE.gold || 0) + " &nbsp; \u{1F4DA} Books: " + (SAVE.books || []).length + " / " + (LIBRARY.length + RESTRICTED.length) + " &nbsp; \u{1F3C6} Cup wins: " + (SAVE.cup || []).length + " / 3 &nbsp; \u{1F47B} Ghosts: " + (SAVE.ghosts || []).length + " / 4 &nbsp; \u{1F52D} Stars: " + (SAVE.stars || []).length + " / 4" + (SAVE.dragon ? " &nbsp; \u{1F409} Norbert" : "") + "</p>" + (SAVE.best ? "<p><small>" + [SAVE.best.fly ? "\u{1F9F9} Flying " + SAVE.best.fly.toFixed(1) + "s" : "", SAVE.best.charms ? "\u{1FAB6} Charms " + SAVE.best.charms : "", SAVE.best.dada ? "\u26A1 Defence " + SAVE.best.dada : "", SAVE.best.herb ? "\u{1F331} Herbology " + SAVE.best.herb.toFixed(0) + "s" : "", SAVE.best.cart ? "\u{1F6D2} Cart " + SAVE.best.cart + " coins" : "", SAVE.best.snap ? "\u{1F4A5} Snap " + SAVE.best.snap : ""].filter(Boolean).join(" &nbsp; ") + "</small></p>" : "") + '<h2 style="font-size:18px">\u{1F393} Activities - go any time:</h2><div class="opts">' + ACT_SPOTS.map((a, i2) => '<button class="pbtn" data-a="' + i2 + '" ' + (SAVE.lv >= a[3] ? "" : 'disabled style="opacity:.4"') + ">" + ACTS[a[0]].ico + " " + ACTS[a[0]].name + (SAVE.lv >= a[3] ? "" : "<br><small>\u{1F512} later</small>") + "</button>").join("") + '</div><h2 style="font-size:18px">\u{1F4BE} Save your game</h2><div class="opts">' + [1, 2, 3].map((n) => {
       const j = slotInfo(mode, solo, n);
       return '<button class="pbtn" data-s="' + n + '">Slot ' + n + "<br><small>" + (j ? "saved " + when(j.t) : "empty") + "</small></button>";
     }).join("") + '</div><h2 style="font-size:18px">\u2728 Floo Powder - travel to:</h2><div class="opts">' + spots.map((s, i2) => '<button class="pbtn" data-t="' + i2 + '">' + s[0] + "</button>").join("") + "</div>", (el) => {
@@ -61539,6 +63522,12 @@ void main() {
         }
         saveSlot(n);
         closePanel();
+      });
+      el.querySelectorAll("[data-a]").forEach((b) => b.onclick = () => {
+        const a = ACT_SPOTS[+b.dataset.a];
+        closePanel();
+        sfx("whoosh");
+        toWorld({ x: a[1], z: a[2] + 4 });
       });
       el.querySelectorAll("[data-t]").forEach((b) => b.onclick = () => {
         const s = spots[+b.dataset.t];
@@ -61721,6 +63710,11 @@ void main() {
       toWorld(x2 != null ? { x: x2, z } : null);
     };
     window.__save = () => SAVE;
+    window.__act = (id) => {
+      show(null);
+      $("hud").classList.remove("hide");
+      enterAct(id, [0, -400]);
+    };
     title();
     frame();
   })();
