@@ -54238,7 +54238,7 @@ void main() {
     }
     W.root = new Group();
     scene.add(W.root);
-    Object.assign(W, { broom: false, ceils: [], boxes: [], circles: [], things: [], targets: [], foes: [], upd: [], occ: [], goals: [], fx: [], projs: [], floor: () => 0, killY: -14, cam: { dist: 11, h: 7, yaw: 0, pitch: 0.55, fixed: false, fov: 55 }, spawn: [V(0, 0, 0), V(1.5, 0, 0)], busy: 0, done: false, lights: 0, lumos: false, mode: "walk", onFinish: null, hintI: 0, hints: [], split: false, noCast: false, camZones: [], cloakOn: false });
+    Object.assign(W, { dd: [], broom: false, ceils: [], boxes: [], circles: [], things: [], targets: [], foes: [], upd: [], occ: [], goals: [], fx: [], projs: [], floor: () => 0, killY: -14, cam: { dist: 11, h: 7, yaw: 0, pitch: 0.55, fixed: false, fov: 55 }, spawn: [V(0, 0, 0), V(1.5, 0, 0)], busy: 0, done: false, lights: 0, lumos: false, mode: "walk", onFinish: null, hintI: 0, hints: [], split: false, noCast: false, camZones: [], cloakOn: false });
     CC = null;
     if (INS) closeInspect();
     scene.fog = null;
@@ -54607,29 +54607,55 @@ void main() {
     // a door that opens (slides up or swings)
     door(x2, z, w, h, ry, m, o = {}) {
       const g = B.group(x2, 0, z, ry);
-      const leaf = box(g, w, h, 0.18, m, 0, h / 2, 0);
+      const hinge = new Group();
+      hinge.position.set(-w / 2, 0, 0);
+      g.add(hinge);
+      const leaf = box(hinge, w, h, 0.18, m, w / 2, h / 2, 0);
       const col = { x: x2, z, hw: Math.abs(Math.cos(ry)) * w / 2 + Math.abs(Math.sin(ry)) * 0.15, hd: Math.abs(Math.sin(ry)) * w / 2 + Math.abs(Math.cos(ry)) * 0.15, top: h, bot: -1 };
       W.boxes.push(col);
       const d = { g, leaf, col, open: false, openIt() {
         if (d.open) return;
         d.open = true;
         sfx("door");
-        const y0 = leaf.position.y;
         let k = 0;
-        W.upd.push(function f(t, dt) {
-          k = Math.min(1, k + dt * 0.7);
-          leaf.position.y = y0 + k * (h + 0.2);
-          if (k >= 1) {
-            const i2 = W.upd.indexOf(f);
-            if (i2 >= 0) W.upd.splice(i2, 1);
-          }
-        });
+        if (o.rise) {
+          const y0 = leaf.position.y;
+          W.upd.push(function f(t, dt) {
+            k = Math.min(1, k + dt * 0.7);
+            leaf.position.y = y0 + k * (h + 0.2);
+            if (k >= 1) {
+              const i2 = W.upd.indexOf(f);
+              if (i2 >= 0) W.upd.splice(i2, 1);
+            }
+          });
+        } else {
+          let lz = 0;
+          W.players.forEach((p) => {
+            lz += g.worldToLocal(V(p.x, 0, p.z)).z;
+          });
+          const ang = (lz >= 0 ? 1 : -1) * (o.pull ? -1 : 1) * 1.75;
+          W.upd.push(function f(t, dt) {
+            k = Math.min(1, k + dt * 1.1);
+            const e = 1 - Math.pow(1 - k, 3);
+            hinge.rotation.y = ang * e;
+            if (k >= 1) {
+              const i2 = W.upd.indexOf(f);
+              if (i2 >= 0) W.upd.splice(i2, 1);
+            }
+          });
+          const c = Math.cos(ry), sn = Math.sin(ry);
+          const hx = -w / 2, lx = hx + Math.cos(ang) * w / 2, lzz = -Math.sin(ang) * w / 2;
+          const wx = x2 + c * lx + sn * lzz, wz = z - sn * lx + c * lzz;
+          const ex = Math.abs(Math.cos(ry + ang)) * w / 2 + Math.abs(Math.sin(ry + ang)) * 0.12, ez = Math.abs(Math.sin(ry + ang)) * w / 2 + Math.abs(Math.cos(ry + ang)) * 0.12;
+          W.boxes.push({ x: wx, z: wz, hw: ex, hd: ez, top: h, bot: -1, nofloor: true });
+        }
         col.top = -1;
         col.hw = col.hd = 0;
       } };
       if (o.lock) {
         d.lock = true;
       }
+      W.dd.push(d);
       return d;
     },
     // a carryable object
@@ -58983,7 +59009,7 @@ void main() {
       const stm = mat(6965806, { roughness: 0.6 });
       P.stairs(8.3, 5.4, 0, 10, 0.3, 0.42, 1.2, stm);
       B.solid(8.3, 1.4, 1.2, 0.42, 3.2);
-      const cup = B.door(7.15, 3.6, 1.2, 1.45, Math.PI / 2, mat(5913122, { roughness: 0.7 }));
+      const cup = B.door(7.15, 3.6, 1.2, 1.45, Math.PI / 2, mat(5913122, { roughness: 0.7 }), { pull: true });
       const lock = box(W2.root, 0.18, 0.24, 0.08, mat(12095530, { metalness: 0.9, roughness: 0.25 }), 7.06, 0.9, 3.6);
       box(W2.root, 0.06, 1.6, 2.6, mat(5913122, { roughness: 0.7 }), 7.1, 0.8, 3.6);
       B.sign(6.9, 1.95, 3.6, -Math.PI / 2, ["under-the-stairs"], { w: 0.9, bg: "#e8d8b0", fs: 40 });
