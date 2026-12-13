@@ -38139,6 +38139,7 @@ void main() {
         d.x = 0;
         d.z = 0;
       }
+      if (o.noRise) d.y = Math.min(d.y, 0);
       const hp = tgt.B[TH].parent;
       const lp = tgt.p[TH].clone().add(d);
       hp.worldToLocal(lp);
@@ -42137,6 +42138,30 @@ void main() {
     }, void 0, () => res())))).then(() => {
       if (!(PBR[n] && PBR[n].d && PBR[n].n && PBR[n].a)) delete PBR[n];
     })));
+    const MIX = ["idle", "walk", "run", "jump", "air", "land", "cast", "cast2", "pick", "look", "win", "cheer", "sneak", "stairs", "sit"];
+    const mf = {};
+    await Promise.all(MIX.map(async (n) => {
+      try {
+        mf[n] = await FL.loadAsync(Q + "mix/" + n + ".fbx");
+      } catch (e) {
+        console.warn("mix", n, e);
+      }
+    }));
+    for (const hk of ["shaked", "rotem"]) {
+      const H = A.heroes[hk];
+      if (!H) continue;
+      for (const n in mf) {
+        const f = mf[n];
+        const clip = f.animations && f.animations[0];
+        if (!clip) continue;
+        try {
+          H.clips[n] = retarget(f, clip, H.scene, MX2MX, { inPlace: true, noRise: n === "jump" || n === "land" || n === "air", srcHead: "mixamorigHead", name: n });
+        } catch (e) {
+          console.warn("mixRT", n, e);
+          window.__mixErr = e.stack;
+        }
+      }
+    }
     const RL = new RGBELoader();
     A.sky = {};
     await Promise.all(["sunset", "night", "overcast"].map((n) => new Promise((res) => RL.load(Q + n + ".hdr", (t) => {
@@ -46170,8 +46195,12 @@ void main() {
     const S = SPELLS[id];
     if (!S) return;
     p.cd = 0.45;
-    p.castT = 0.6;
     sfx("cast");
+    if (p.acts.cast && (p.spd || 0) < 0.6 && p.ground) {
+      play(p, id === "stupefy" || id === "expelliarmus" || id === "incendio" ? "cast2" : "cast", { once: true, force: true, speed: id === "stupefy" || id === "expelliarmus" || id === "incendio" ? 1.7 : 1.5, fade: 0.12 });
+      p.act = "cast";
+      p.actT = 0.75;
+    } else p.castT = 0.6;
     if (id === "cloak") {
       W.cloakOn = !W.cloakOn;
       W.cloakOwner = p;
@@ -46366,13 +46395,22 @@ void main() {
       if (p.ground && free && press("jump") && p.frozen <= 0) {
         p.vy = 8;
         p.ground = false;
-        play(p, "jump", { once: true, force: true, speed: 1.3 });
+        play(p, "jump", { once: true, force: true, speed: p.acts.cast ? 1.35 : 1.3, fade: 0.08 });
+        if (p.acts.cast && p.acts.jump) {
+          p.acts.jump.time = 0.38;
+        }
+        p.act = "jump";
+        p.actT = 0.55;
         sfx("whoosh");
       }
       p.vy -= 24 * dt;
       p.y += p.vy * dt;
       if (p.y <= g) {
-        if (!p.ground && p.vy < -4) play(p, "land", { once: true, force: true, speed: 1.6 });
+        if (!p.ground && p.vy < -9) {
+          play(p, "land", { once: true, force: true, speed: 1.5, fade: 0.1 });
+          p.act = "land";
+          p.actT = 0.35;
+        }
         p.y = g;
         p.vy = 0;
         p.ground = true;
@@ -46391,11 +46429,22 @@ void main() {
         p.act = null;
         if (!p.ground) play(p, "air");
         else if (p.spd > 0.35) {
+          p.idleT = 0;
           const run = p.spd > 4.9;
-          play(p, run ? "run" : "walk", { fade: 0.28 });
-          const a = p.acts[run ? "run" : "walk"];
+          const sneak = W.cloakOn && !run && p.acts.sneak;
+          const an = sneak ? "sneak" : run ? "run" : "walk";
+          play(p, an, { fade: 0.28 });
+          const a = p.acts[an];
           if (a) a.timeScale = run ? Math.max(0.8, Math.min(1.25, p.spd / 5.8)) : Math.max(0.55, Math.min(1.5, p.spd / 3.6));
-        } else play(p, "idle", { fade: 0.35 });
+        } else {
+          p.idleT = (p.idleT || 0) + dt;
+          if (p.idleT > 12 && p.acts.look) {
+            p.idleT = -6;
+            play(p, "look", { once: true, force: true, fade: 0.4 });
+            p.act = "look";
+            p.actT = 4;
+          } else play(p, "idle", { fade: 0.35 });
+        }
       }
       if (free) {
         if (press("cast") && p.cd <= 0 && !W.noCast) castSpell(p);
@@ -46472,6 +46521,11 @@ void main() {
       toast(t.miss || "Hmm... something is missing.");
       sfx("bad");
       return;
+    }
+    if (p.acts.pick && /PICK|TAKE|GRAB|SEARCH|LIFT|OPEN|BREAD|FIRE SCREEN/i.test(t.label || "") && p.ground) {
+      play(p, "pick", { once: true, force: true, speed: 1.8, fade: 0.15 });
+      p.act = "pick";
+      p.actT = 0.9;
     }
     if (t.carry) {
       if (t.held) return;
@@ -46841,6 +46895,13 @@ void main() {
   function finish() {
     if (W.done) return;
     W.done = true;
+    W.players.forEach((p, i2) => {
+      if (p.acts.win) {
+        play(p, i2 ? "cheer" : "win", { once: true, force: true, fade: 0.2 });
+        p.act = "win";
+        p.actT = 3;
+      }
+    });
     sfx("win");
     playMusic("victory");
     const secs = Math.round((performance.now() - t0) / 1e3);
