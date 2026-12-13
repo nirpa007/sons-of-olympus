@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shaked & Rotem and the Hogwarts Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#05060c;overflow:hidden;font-family:'IM Fell English',Georgia,serif;color:#f4e8c8;user-select:none}
+#cv canvas{position:fixed;inset:0;display:block}
+.hide{display:none!important}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20;background:radial-gradient(ellipse at 50% 30%,rgba(40,30,80,.55),rgba(3,3,10,.92) 70%)}
+.scr h1{font-family:'Cinzel Decorative',Georgia,serif;font-size:min(6vw,64px);margin:0 0 4px;text-align:center;color:#f6d77a;text-shadow:0 0 18px rgba(255,200,90,.55),0 3px 0 #5a3a10;letter-spacing:2px}
+.scr h2{font-family:'Cinzel Decorative',Georgia,serif;color:#e8c870;margin:6px 0;font-size:min(3.2vw,28px);text-align:center}
+.sub{font-size:20px;color:#d8c8a0;font-style:italic;margin-bottom:26px;text-align:center}
+.faces{display:flex;gap:26px;margin:10px 0 22px}.faces img{width:96px;height:96px;border-radius:50%;border:3px solid #e8c870;box-shadow:0 0 22px rgba(255,210,120,.45);object-fit:cover}
+.big{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+button{font-family:inherit;cursor:pointer}
+.mb{min-width:280px;padding:16px 22px;border-radius:14px;border:2px solid #c9a24a;background:linear-gradient(#3a2a5a,#1a1030);color:#fff2c8;font-size:22px;box-shadow:0 0 18px rgba(200,160,70,.25),inset 0 0 22px rgba(255,255,255,.05);transition:.15s}
+.mb small{display:block;font-size:15px;color:#cdb98a;font-style:italic;margin-top:4px}
+.mb:hover,.mb.foc,.lvb.foc,.pbtn.foc,.sm.foc{transform:scale(1.04);border-color:#ffe08a;box-shadow:0 0 26px rgba(255,220,120,.6)}
+.sm{padding:8px 14px;border-radius:10px;border:1px solid #8a7040;background:rgba(30,20,40,.8);color:#f0e0b8;font-size:16px;margin:4px}
+.row{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap;justify-content:center}
+#padinfo{font-size:14px;color:#b8a880;margin-top:10px}
+#chap{justify-content:flex-start;padding:24px;overflow:auto}
+#chlist{width:min(1100px,96vw)}#chlist h3{font-family:'Cinzel Decorative',serif;color:#f0d070;margin:18px 0 8px;border-bottom:1px solid rgba(232,200,112,.3);padding-bottom:4px}
+.lvrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.lvb{display:grid;grid-template-columns:44px 1fr;text-align:left;padding:10px;border-radius:12px;border:2px solid rgba(201,162,74,.6);background:linear-gradient(#2a2048,#140e26);color:#fff;gap:2px 8px}
+.lvb i{grid-row:span 3;font-style:normal;font-size:30px;align-self:center}.lvb b{font-size:17px;color:#ffe9a8}.lvb span{font-size:13px;color:#cbbd98;font-style:italic}.lvb em{font-size:12px;color:#9fe0a0}
+.lvb.lock{opacity:.45}.lvb.done{border-color:#7fd08a}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+.ph{position:absolute;top:12px;display:flex;align-items:center;gap:10px;background:rgba(10,8,20,.6);padding:6px 12px 6px 6px;border-radius:40px;border:1px solid rgba(232,200,112,.4)}
+.ph img{width:46px;height:46px;border-radius:50%;border:2px solid #e8c870;object-fit:cover}.ph b{display:block;font-size:16px;color:#ffe9a8}.ph .sp{font-size:15px}.ph .sp i{font-size:11px;color:#bba;font-style:normal}
+#ph0{left:12px}#ph1{right:12px}
+#goals{position:absolute;left:14px;top:78px;max-width:380px;background:rgba(10,8,20,.55);border-radius:10px;padding:8px 12px;font-size:16px;border-left:3px solid #c9a24a}
+#goals .g{margin:3px 0}#goals .ok{color:#8ae0a0;text-decoration:line-through;opacity:.75}#goals i{color:#ffd870;font-style:normal}
+#lvname{position:absolute;top:16px;left:50%;transform:translateX(-50%);font-family:'Cinzel Decorative',serif;color:#f0d78a;font-size:18px;text-shadow:0 0 8px #000}
+.tb{position:absolute;pointer-events:auto;top:46px;padding:4px 10px;font-size:13px;border-radius:8px;border:1px solid #8a7040;background:rgba(20,14,30,.75);color:#f0e0b8}
+#menu{left:50%;transform:translateX(-110%)}#bhelp{left:50%;transform:translateX(5%)}
+#banner{position:fixed;top:18%;left:50%;transform:translateX(-50%);text-align:center;z-index:15;pointer-events:none;animation:bin .6s}
+#banner b{display:block;font-family:'Cinzel Decorative',serif;font-size:min(5vw,46px);color:#ffe08a;text-shadow:0 0 20px rgba(255,190,80,.7),0 3px 0 #4a2a08}#banner span{display:block;font-size:22px;margin-top:6px;color:#fff0d0;text-shadow:0 2px 6px #000;max-width:80vw}
+@keyframes bin{from{opacity:0;transform:translate(-50%,-20px) scale(.9)}to{opacity:1}}
+#talk{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);width:min(860px,92vw);display:flex;gap:14px;align-items:center;background:linear-gradient(rgba(30,20,10,.92),rgba(20,12,6,.95));border:2px solid #c9a24a;border-radius:16px;padding:12px 18px;z-index:16;box-shadow:0 0 30px rgba(0,0,0,.6)}
+#tico{font-size:44px}#tname{font-family:'Cinzel Decorative',serif;color:#f6d77a;font-size:15px}#ttext{font-size:21px;line-height:1.3}
+.pr{position:fixed;transform:translate(-50%,-100%);background:rgba(20,14,30,.85);border:1px solid #e8c870;border-radius:10px;padding:4px 10px;font-size:15px;z-index:12;white-space:nowrap;pointer-events:none}.pr b{background:#e8c870;color:#2a1a08;border-radius:5px;padding:0 6px;margin-right:4px}
+#toasts{position:fixed;right:16px;bottom:120px;z-index:14;display:flex;flex-direction:column;gap:6px;align-items:flex-end}.toast{background:rgba(20,14,30,.88);border:1px solid #c9a24a;border-radius:10px;padding:8px 14px;font-size:17px;transition:opacity .6s}.toast.out{opacity:0}
+#panel{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(4,3,10,.55)}
+.pbox{background:linear-gradient(#f2e4c0,#dcc898);color:#2a1a08;border-radius:16px;padding:18px 24px;width:min(760px,94vw);max-height:90vh;overflow:auto;box-shadow:0 0 50px rgba(0,0,0,.8),inset 0 0 40px rgba(120,80,20,.25);border:3px solid #8a6020;text-align:center}
+.pbox h2{font-family:'Cinzel Decorative',serif;margin:4px 0 8px;color:#5a2a08}.pbox p{font-size:19px;line-height:1.35;margin:6px 0 12px}
+.pbtn{padding:10px 16px;margin:5px;border-radius:10px;border:2px solid #8a6020;background:linear-gradient(#fff6dc,#e8d4a0);color:#3a1a08;font-size:18px}
+.pbtn.foc{background:linear-gradient(#ffe9a0,#f0c860)}
+.pclose{display:block;margin:12px auto 0;font-size:14px;opacity:.8}
+.opts{display:flex;flex-wrap:wrap;justify-content:center}
+.code{font-size:40px;letter-spacing:6px;font-family:monospace;margin:8px;color:#5a2a08}.code.shake{animation:sh .4s;color:#b02010}@keyframes sh{0%,100%{transform:none}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.kp{display:grid;grid-template-columns:repeat(5,64px);justify-content:center}.key{font-size:24px}
+.cards{display:grid;grid-template-columns:repeat(6,96px);gap:8px;justify-content:center}.card{height:118px;font-size:15px;padding:4px}
+#load{position:fixed;inset:0;z-index:50;background:#05060c;display:flex;flex-direction:column;align-items:center;justify-content:center}#load h1{font-family:'Cinzel Decorative',serif;color:#f6d77a;text-align:center}#lbw{width:320px;height:10px;border:1px solid #c9a24a;border-radius:6px;overflow:hidden}#lbar{height:100%;width:0;background:linear-gradient(90deg,#c9a24a,#ffe9a0)}
+#endc .mb{margin:8px}
+.hot{position:fixed;transform:translate(-50%,-50%);z-index:31;min-width:38px;height:38px;border-radius:20px;border:2px solid #ffe08a;background:rgba(30,20,10,.55);color:#fff4d0;font-size:17px;padding:4px 10px;box-shadow:0 0 14px rgba(255,220,120,.6);animation:pulse 1.6s infinite}.hot.back{left:50%!important;top:auto!important;bottom:26px;transform:translateX(-50%);animation:none}.hot.foc,.hot:hover{background:rgba(255,210,110,.85);color:#2a1a08}@keyframes pulse{50%{box-shadow:0 0 26px rgba(255,220,120,.95)}}#hots{position:fixed;inset:0;z-index:30;pointer-events:none}#hots button{pointer-events:auto}.instext{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:rgba(20,12,6,.85);border:1px solid #c9a24a;border-radius:12px;padding:10px 16px;font-size:19px;max-width:80vw;text-align:center}#instl{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:31;font-family:"Cinzel Decorative",serif;color:#ffe08a;font-size:22px;text-shadow:0 2px 6px #000}#bag{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:6px;z-index:11;pointer-events:auto}#bag .it{width:58px;height:58px;border-radius:12px;background:rgba(20,14,30,.78);border:1px solid #c9a24a;display:flex;flex-direction:column;align-items:center;justify-content:center}#bag .it span{font-size:26px}#bag .it i{font-size:9px;font-style:normal;color:#e8d8b0;text-align:center;line-height:1}
+#help{position:fixed;inset:0;z-index:40;background:rgba(4,3,10,.85);display:flex;align-items:center;justify-content:center}#help .pbox{text-align:left}#help li{font-size:18px;margin:6px 0}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .45s;z-index:90}#fade.on{opacity:1}
+</style></head><body>
+<div id="cv"></div>
+<div id="load"><h1>Shaked &amp; Rotem<br>and the Hogwarts Quest</h1><div id="lbw"><div id="lbar"></div></div><p class="sub">Polishing the wands...</p></div>
+<div id="title" class="scr hide"><h1>Shaked &amp; Rotem</h1><h2>and the Hogwarts Quest</h2><div class="sub">A magical quest through the wizarding world</div>
+ <div class="faces"><img id="fa"><img id="fb"></div>
+ <div class="big"><button id="b1" class="mb">🧙 1 PLAYER<small id="c1"></small></button><button id="b2" class="mb">🧙🧙 2 PLAYERS<small id="c2"></small></button></div>
+ <div class="row"><button id="bjc" class="sm">🎮 Connect Joy-Cons</button><button id="bmute" class="sm">🔊</button></div><div id="padinfo"></div></div>
+<div id="chap" class="scr hide"><h1 style="font-size:40px">The Quest</h1><div class="sub" id="chmode"></div><div id="chlist"></div><div class="row"><button id="chback" class="sm">◀ BACK</button></div></div>
+<div id="endc" class="scr hide"><h1 id="ectitle"></h1><h2 id="ecname"></h2><div class="sub" id="ectime"></div><div class="big"><button id="ecnext" class="mb"></button><button id="ecmenu" class="mb">📜 THE QUEST MAP</button></div></div>
+<div id="cards" class="hide"></div>
+<div id="hud" class="hide"><div class="ph" id="ph0"><img><div><b>SHAKED</b><div class="sp"></div></div></div><div class="ph" id="ph1"><img><div><b>ROTEM</b><div class="sp"></div></div></div>
+ <div id="lvname"></div><button class="tb" id="menu">📜 QUESTS</button><button class="tb" id="bhelp">❔ HELP</button><div id="goals"></div></div>
+<div id="banner" class="hide"></div>
+<div id="talk" class="hide"><div id="tico"></div><div><div id="tname"></div><div id="ttext"></div></div></div>
+<div class="pr hide" id="pr0"></div><div class="pr hide" id="pr1"></div><div id="toasts"></div><div id="hots" class="hide"></div><div id="instl" class="hide"></div><div id="bag"></div><div id="panel" class="hide"></div>
+<div id="help" class="hide"><div class="pbox"><h2>How to play</h2><ul>
+<li><b>Player 1 (Shaked):</b> W A S D move · SPACE jump · E use / pick up · F cast spell · Q change spell · Left SHIFT run</li>
+<li><b>Player 2 (Rotem):</b> ARROWS move · ENTER jump · / use · . cast · , change spell · Right SHIFT run</li>
+<li><b>Controller:</b> stick move · A jump · B use · X cast · Y change spell</li>
+<li><b>H</b> - ask Hermione for a hint (press again for a bigger hint)</li>
+<li>Talk boxes: press jump to skip.</li></ul><p>Click anywhere to close</p></div></div>
+<script src="game.js"></script>
+<div id="fade"></div>
+</body></html>
