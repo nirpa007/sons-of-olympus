@@ -31,7 +31,7 @@ button{font-family:inherit;cursor:pointer}
 #goals .g{margin:3px 0}#goals .ok{color:#8ae0a0;text-decoration:line-through;opacity:.75}#goals i{color:#ffd870;font-style:normal}
 #lvname{position:absolute;top:16px;left:50%;transform:translateX(-50%);font-family:'Cinzel Decorative',serif;color:#f0d78a;font-size:18px;text-shadow:0 0 8px #000}
 .tb{position:absolute;pointer-events:auto;top:46px;padding:4px 10px;font-size:13px;border-radius:8px;border:1px solid #8a7040;background:rgba(20,14,30,.75);color:#f0e0b8}
-#menu{left:50%;transform:translateX(-110%)}#bhelp{left:50%;transform:translateX(5%)}
+#menu{left:50%;transform:translateX(-110%)}#bhelp{left:50%;transform:translateX(5%)}#bcam{left:calc(50% + 86px)}
 #banner{position:fixed;top:18%;left:50%;transform:translateX(-50%);text-align:center;z-index:15;pointer-events:none;animation:bin .6s}
 #banner b{display:block;font-family:'Cinzel Decorative',serif;font-size:min(5vw,46px);color:#ffe08a;text-shadow:0 0 20px rgba(255,190,80,.7),0 3px 0 #4a2a08}#banner span{display:block;font-size:22px;margin-top:6px;color:#fff0d0;text-shadow:0 2px 6px #000;max-width:80vw}
 @keyframes bin{from{opacity:0;transform:translate(-50%,-20px) scale(.9)}to{opacity:1}}
@@ -54,6 +54,12 @@ button{font-family:inherit;cursor:pointer}
 .hot{position:fixed;transform:translate(-50%,-50%);z-index:31;min-width:38px;height:38px;border-radius:20px;border:2px solid #ffe08a;background:rgba(30,20,10,.55);color:#fff4d0;font-size:17px;padding:4px 10px;box-shadow:0 0 14px rgba(255,220,120,.6);animation:pulse 1.6s infinite}.hot.back{left:50%!important;top:auto!important;bottom:26px;transform:translateX(-50%);animation:none}.hot.foc,.hot:hover{background:rgba(255,210,110,.85);color:#2a1a08}@keyframes pulse{50%{box-shadow:0 0 26px rgba(255,220,120,.95)}}#hots{position:fixed;inset:0;z-index:30;pointer-events:none}#hots button{pointer-events:auto}.instext{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:rgba(20,12,6,.85);border:1px solid #c9a24a;border-radius:12px;padding:10px 16px;font-size:19px;max-width:80vw;text-align:center}#instl{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:31;font-family:"Cinzel Decorative",serif;color:#ffe08a;font-size:22px;text-shadow:0 2px 6px #000}#bag{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:6px;z-index:11;pointer-events:auto}#bag .it{width:58px;height:58px;border-radius:12px;background:rgba(20,14,30,.78);border:1px solid #c9a24a;display:flex;flex-direction:column;align-items:center;justify-content:center}#bag .it span{font-size:26px}#bag .it i{font-size:9px;font-style:normal;color:#e8d8b0;text-align:center;line-height:1}
 #help{position:fixed;inset:0;z-index:40;background:rgba(4,3,10,.85);display:flex;align-items:center;justify-content:center}#help .pbox{text-align:left}#help li{font-size:18px;margin:6px 0}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .45s;z-index:90}#fade.on{opacity:1}
+.whob{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 34px}.whob img{width:150px;height:150px;border-radius:50%;border:4px solid #d8b060;object-fit:cover;box-shadow:0 0 30px rgba(255,210,120,.5)}.whob span{font-size:30px}
+#talk.narr #ttext{font-family:'IM Fell English',serif;font-style:italic;color:#f6e2a8;text-shadow:0 0 14px rgba(255,200,110,.55);font-size:1.12em}
+.bagb{position:relative;width:64px;height:64px;border-radius:50%;border:2px solid #d8b060;background:radial-gradient(circle,#4a2e18,#1e120a);font-size:32px;cursor:pointer;box-shadow:0 0 16px rgba(255,200,100,.35)}.bagb b{position:absolute;right:-4px;top:-4px;background:#c9a24a;color:#1e120a;border-radius:12px;font:bold 14px sans-serif;padding:2px 7px}.bagb.has{box-shadow:0 0 22px rgba(255,210,110,.8)}.bagb.pop{animation:bpop .5s}@keyframes bpop{40%{transform:scale(1.35)}}
+#hud.hide~#bag,#title:not(.hide)~#bag{display:none}#bag{left:18px!important;transform:none!important;bottom:18px!important;align-items:center}
+.bagfly{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%) scale(2.2);font-size:48px;z-index:60;transition:all .85s cubic-bezier(.5,-.2,.6,1);pointer-events:none;filter:drop-shadow(0 0 12px gold)}
+.bagg{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.bagi{display:flex;flex-direction:column;align-items:center;width:110px;padding:10px 4px}.bagi span{font-size:38px}.bagi b{font-size:13px}.bagd{min-height:90px;text-align:center}.bagt{font-size:14px;opacity:.75}
 </style></head><body>
 <div id="cv"></div>
 <div id="load"><h1>Shaked &amp; Rotem<br>and the Hogwarts Quest</h1><div id="lbw"><div id="lbar"></div></div><p class="sub">Polishing the wands...</p></div>
@@ -61,16 +67,17 @@ button{font-family:inherit;cursor:pointer}
  <div class="faces"><img id="fa"><img id="fb"></div>
  <div class="big"><button id="b1" class="mb">🧙 1 PLAYER<small id="c1"></small></button><button id="b2" class="mb">🧙🧙 2 PLAYERS<small id="c2"></small></button></div>
  <div class="row"><button id="bjc" class="sm">🎮 Connect Joy-Cons</button><button id="bmute" class="sm">🔊</button></div><div id="padinfo"></div></div>
+<div id="who" class="scr hide"><h1 style="font-size:44px">Who is playing?</h1><div class="big"><button id="wS" class="mb whob"><img id="wSi"><span>SHAKED</span><small id="wSc"></small></button><button id="wR" class="mb whob"><img id="wRi"><span>ROTEM</span><small id="wRc"></small></button></div><div class="row"><button id="wback" class="sm">◀ BACK</button></div></div>
 <div id="chap" class="scr hide"><h1 style="font-size:40px">The Quest</h1><div class="sub" id="chmode"></div><div id="chlist"></div><div class="row"><button id="chback" class="sm">◀ BACK</button></div></div>
 <div id="endc" class="scr hide"><h1 id="ectitle"></h1><h2 id="ecname"></h2><div class="sub" id="ectime"></div><div class="big"><button id="ecnext" class="mb"></button><button id="ecmenu" class="mb">📜 THE QUEST MAP</button></div></div>
 <div id="cards" class="hide"></div>
 <div id="hud" class="hide"><div class="ph" id="ph0"><img><div><b>SHAKED</b><div class="sp"></div></div></div><div class="ph" id="ph1"><img><div><b>ROTEM</b><div class="sp"></div></div></div>
- <div id="lvname"></div><button class="tb" id="menu">📜 QUESTS</button><button class="tb" id="bhelp">❔ HELP</button><div id="goals"></div></div>
+ <div id="lvname"></div><button class="tb" id="menu">📜 QUESTS</button><button class="tb" id="bhelp">❔ HELP</button><button class="tb" id="bcam">🎥 Behind</button><div id="goals"></div></div>
 <div id="banner" class="hide"></div>
 <div id="talk" class="hide"><div id="tico"></div><div><div id="tname"></div><div id="ttext"></div></div></div>
 <div class="pr hide" id="pr0"></div><div class="pr hide" id="pr1"></div><div id="toasts"></div><div id="hots" class="hide"></div><div id="instl" class="hide"></div><div id="bag"></div><div id="panel" class="hide"></div>
 <div id="help" class="hide"><div class="pbox"><h2>How to play</h2><ul>
-<li><b>Player 1 (Shaked):</b> W A S D move · SPACE jump · E use / pick up · F cast spell · Q change spell · Left SHIFT run</li>
+<li><b>Player 1 (Shaked):</b> W A S D move · SPACE jump · E use / pick up · F cast spell · Q change spell · Left SHIFT run · B open your bag 🎒 · C change the camera 🎥</li>
 <li><b>Player 2 (Rotem):</b> ARROWS move · ENTER jump · / use · . cast · , change spell · Right SHIFT run</li>
 <li><b>Controller:</b> stick move · A jump · B use · X cast · Y change spell</li>
 <li><b>H</b> - ask Hermione for a hint (press again for a bigger hint)</li>
