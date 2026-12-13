@@ -50962,7 +50962,7 @@ void main() {
         if (mx) mx.update(dt);
       });
     }
-    people([[H.x, H.z, 26, 7], [Cs.x, Cs.z + 5, 40, 8], [L.x, L.z + 5, 45, 5]], g);
+    if (A.townsfolk) people([[H.x, H.z, 26, 7], [Cs.x, Cs.z + 5, 40, 8], [L.x, L.z + 5, 45, 5]], g);
     return {};
   }
   function animals(list, area2, g) {
