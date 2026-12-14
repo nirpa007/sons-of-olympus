@@ -58023,11 +58023,12 @@ void main() {
         for (let i2 = 0; i2 < 3; i2++) {
           fire.push(B.flame(g, -0.25 + i2 * 0.25, 0.3, 0.25, 1.5 + i2 % 2 * 0.4));
         }
-        const l = new PointLight(16747072, o.int || 10, 8, 1.7);
+        const FI = Math.min(o.int || 10, 10) * 0.45;
+        const l = new PointLight(16747072, FI, 9, 1.6);
         l.position.set(0, 0.6, 0.8);
         g.add(l);
         W.upd.push((t) => {
-          l.intensity = (o.int || 10) * (0.8 + 0.2 * Math.sin(t * 9) + 0.1 * Math.sin(t * 23));
+          l.intensity = FI * (0.8 + 0.2 * Math.sin(t * 9) + 0.1 * Math.sin(t * 23));
         });
       }
       B.solid(x2, z, Math.abs(Math.cos(ry)) * 2 + Math.abs(Math.sin(ry)) * 0.6, Math.abs(Math.sin(ry)) * 2 + Math.abs(Math.cos(ry)) * 0.6, 1.7);
