@@ -54751,7 +54751,7 @@ void main() {
       f.scale.set(0.18 * s, 0.34 * s, 1);
       f.position.set(x2, y, z);
       par.add(f);
-      const gl = glow(col, 1.1 * s, 0.5);
+      const gl = glow(col, 1.1 * s, 0.28);
       gl.position.set(x2, y, z);
       par.add(gl);
       const ph = Math.random() * 9;
@@ -54771,7 +54771,7 @@ void main() {
       const g = B.group(x2, y, z, ry);
       box(g, 0.12, 0.12, 0.4, mat(3811866), 0, 0, 0.15);
       cyl(g, 0.09, 0.05, 0.28, mat(2761248, { metalness: 0.6 }), 0, 0.12, 0.32, 8);
-      B.flame(g, 0, 0.4, 0.32, 2.4);
+      B.flame(g, 0, 0.4, 0.32, 1.3);
       if (o.light !== false) {
         const l = new PointLight(16751184, o.int || 14, o.dist || 9, 1.8);
         l.position.set(0, 0.5, 0.5);
