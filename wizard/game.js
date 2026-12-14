@@ -58677,6 +58677,7 @@ void main() {
     }
     if (id === "rictus") {
       J.tick = 1;
+      J.dance = 0;
       sfx("spark");
       toast("\u{1F923} " + who3 + ' is being tickled! "Ha ha ha - STOP IT!"');
       act(p2, [{ anim: p2.acts.laugh ? "laugh" : "happy", loop: true, dur: 4.5 }], { force: true, end: () => {
@@ -58686,6 +58687,7 @@ void main() {
     }
     if (id === "taran") {
       J.dance = 1;
+      J.tick = 0;
       sfx("note3");
       toast("\u{1F483} " + who3 + "'s legs are dancing by themselves!");
       const an = p2.acts.dance2 && Math.random() < 0.5 ? "dance2" : "dance";
@@ -65105,7 +65107,9 @@ void main() {
     }
   }
   var SAVE = load(2);
+  var ADMIN = false;
   function store() {
+    if (ADMIN) return;
     SAVE.spells = W.spells.slice();
     SAVE.house = W.house || SAVE.house;
     if (W.isOW && W.players[0]) SAVE.pos = [W.players[0].x, W.players[0].z];
@@ -65172,6 +65176,8 @@ void main() {
     $("w2j").src = PORT.R;
   }
   function pick2(m, s = 0) {
+    ADMIN = false;
+    $("badmin2").classList.add("hide");
     audioInit();
     sfx("spark");
     mode = m;
@@ -65553,6 +65559,55 @@ void main() {
     title();
     frame();
   })();
+  function adminLogin() {
+    panel('<h2>\u{1F527} Admin</h2><p>Password:</p><p><input id="admpw" type="password" style="font-size:22px;padding:8px;border-radius:8px;width:220px" autocomplete="off"></p><p id="admerr" style="color:#b02020"></p><button class="pbtn" id="admok">ENTER</button>', (el) => {
+      const i2 = el.querySelector("#admpw");
+      setTimeout(() => i2.focus(), 50);
+      const go = () => {
+        if (i2.value === "nir123") {
+          ADMIN = true;
+          adminMenu();
+        } else {
+          el.querySelector("#admerr").textContent = "Wrong password";
+          i2.value = "";
+        }
+      };
+      el.querySelector("#admok").onclick = go;
+      i2.onkeydown = (e) => {
+        e.stopPropagation();
+        if (e.key === "Enter") go();
+      };
+      i2.onkeyup = (e) => e.stopPropagation();
+    });
+  }
+  var ADW = "2";
+  function adminMenu() {
+    const B2 = (a, t) => '<button class="pbtn" style="margin:3px;min-width:150px" data-a="' + a + '">' + t + "</button>";
+    panel("<h2>\u{1F527} Admin - go anywhere</h2><p><small>Testing only: nothing you do here is saved, and the boys' games are not touched.</small></p><p>Players: " + [["1s", "Shaked alone"], ["1r", "Rotem alone"], ["2", "Together (2 players)"]].map(([k, n]) => '<button class="pbtn" data-w="' + k + '" style="margin:3px;' + (ADW === k ? "outline:3px solid #c8a040" : "opacity:.7") + '">' + n + "</button>").join("") + "</p><h3>\u{1F4DC} Quests</h3><div>" + QUEST.map((q, i2) => B2("q" + i2, i2 + 1 + ". " + q.n)).join("") + "</div><h3>\u{1F3AF} Activities</h3><div>" + Object.keys(ACTS).map((k) => B2("a" + k, (ACTS[k].ico || "") + " " + ACTS[k].name)).join("") + "</div><h3>\u{1F5FA}\uFE0F The world</h3><div>" + Object.keys(PLACES).map((k) => B2("w" + k, PLACES[k].n)).join("") + "</div>", (el) => {
+      el.querySelectorAll("[data-w]").forEach((b) => b.onclick = () => {
+        ADW = b.dataset.w;
+        adminMenu();
+      });
+      el.querySelectorAll("[data-a]").forEach((b) => b.onclick = () => {
+        const a = b.dataset.a;
+        const m = ADW === "2" ? 2 : 1, so = ADW === "1r" ? 1 : 0;
+        window.__mode(m, so);
+        SAVE = Object.assign(blank(), { lv: 11, gold: 500, house: "gryffindor", twin: 1, spells: ["lumos", "alohomora", "leviosa", "incendio", "aguamenti", "reparo", "accio", "expelliarmus", "stupefy", "protego", "cloak", ...Object.keys(JINX)] });
+        W.S = SAVE;
+        closePanel();
+        if (a[0] === "q") window.__run(+a.slice(1));
+        else if (a[0] === "a") window.__act(a.slice(1));
+        else {
+          const P2 = PLACES[a.slice(1)];
+          window.__world(P2.x, P2.z + Math.min(20, P2.r * 0.3));
+        }
+        $("badmin2").classList.remove("hide");
+        setTimeout(() => toast("\u{1F527} ADMIN test mode - progress is not saved"), 1500);
+      });
+    }, { cls: "wide" });
+  }
+  $("badm").onclick = () => ADMIN ? adminMenu() : adminLogin();
+  $("badmin2").onclick = () => adminMenu();
 })();
 /*! Bundled license information:
 
