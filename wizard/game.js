@@ -59088,6 +59088,458 @@ void main() {
   }
   window.__magic = { hit, clearAll };
 
+  // src/quidditch.js
+  var RI = 0;
+  function rider(house, role) {
+    const g = new Group();
+    W.root.add(g);
+    const pool = (A.kids && A.kids.length ? A.kids : []).concat(A.npc ? A.npc.filter((k) => k.name !== "npc_ch39") : []);
+    const K2 = pool.length ? pool[RI++ % pool.length] : null;
+    const br = P.broom(g, 0, 0.55, 0);
+    br.rotation.y = Math.PI / 2;
+    br.scale.setScalar(1.5);
+    if (K2) {
+      const ob = cloneScene(K2.scene);
+      const b = new Box3().setFromObject(K2.scene);
+      const k = (K2.kid ? 1.5 : 1.55) / Math.max(0.01, b.getSize(V()).y);
+      ob.scale.setScalar(k);
+      ob.position.y = 0.05;
+      g.add(ob);
+      ob.updateMatrixWorld(true);
+      try {
+        addRobe({ model: ob, house, robeK: K2.kid ? 0.85 : 0, robeY: K2.kid ? -0.04 : void 0, robeRot: !!K2.kid });
+      } catch (e) {
+      }
+      const C = K2.clips || A.npcClips || {};
+      const mx = new AnimationMixer(ob);
+      const c = C.sit || C.idle;
+      if (c) mx.clipAction(c).play();
+      g.userData.mx = mx;
+      g.userData.ob = ob;
+    } else {
+      const rb = mat(2105376);
+      mesh(g, new CylinderGeometry(0.22, 0.38, 1.1, 12), rb, 0, 0.9, 0);
+    }
+    if (role === "beater") {
+      const bat = new Group();
+      cyl(bat, 0.03, 0.05, 0.7, mat(6965802), 0, 0.35, 0, 8);
+      bat.position.set(0.35, 1.2, 0.1);
+      bat.rotation.z = -0.6;
+      g.add(bat);
+      g.userData.bat = bat;
+    }
+    return g;
+  }
+  function makeTeams(o) {
+    const { MH, OH, mine, opp, players, diff } = o;
+    const mk = (house, col, side, role, x2, y, z) => ({ g: rider(house, role), side, role, x: x2, y, z, face: side > 0 ? Math.PI : 0, cd: 0, ball: false, stun: 0, home: V(x2, y, z) });
+    const allies = [], foes = [];
+    const nAI = Math.max(0, 3 - players.length);
+    for (let i2 = 0; i2 < nAI; i2++) allies.push(mk(mine, MH.c, 1, "chaser", (i2 ? -1 : 1) * 9, 7, 40));
+    allies.push(mk(mine, MH.c, 1, "beater", -14, 10, 30), mk(mine, MH.c, 1, "beater", 14, 10, 30), mk(mine, MH.c, 1, "keeper", 0, 15, 71), mk(mine, MH.c, 1, "seeker", -20, 22, 20));
+    for (let i2 = 0; i2 < 3; i2++) foes.push(mk(opp, OH.c, -1, "chaser", (i2 - 1) * 10, 7, -40));
+    foes.push(mk(opp, OH.c, -1, "beater", -14, 10, -30), mk(opp, OH.c, -1, "beater", 14, 10, -30), mk(opp, OH.c, -1, "keeper", 0, 15, -71), mk(opp, OH.c, -1, "seeker", 20, 22, -20));
+    return { allies, foes, all: allies.concat(foes) };
+  }
+  function moveTo(a, tx, ty, tz, sp, dt) {
+    const d = V(tx - a.x, ty - a.y, tz - a.z);
+    const L = d.length();
+    if (L > 0.05) {
+      const s = Math.min(L, sp * dt);
+      a.x += d.x / L * s;
+      a.y += d.y / L * s;
+      a.z += d.z / L * s;
+      const f = Math.atan2(d.x, d.z);
+      a.face += Math.atan2(Math.sin(f - a.face), Math.cos(f - a.face)) * Math.min(1, dt * 4);
+    }
+    return L;
+  }
+  function teamsUpd(T, M2, t, dt, ev) {
+    const qf = M2.qf.position;
+    const players = W.players;
+    for (const a of T.all) {
+      a.cd -= dt;
+      if (a.stun > 0) {
+        a.stun -= dt;
+        a.y = Math.max(2, a.y - dt * 3);
+      }
+    }
+    const goalZ = (s) => s > 0 ? -70 : 70;
+    const ownZ = (s) => s > 0 ? 71 : -71;
+    const ballFree = !M2.holder && !M2.aiHolder;
+    for (const side of [1, -1]) {
+      const team = T.all.filter((a) => a.side === side);
+      const chasers = team.filter((a) => a.role === "chaser" && a.stun <= 0);
+      let go = null;
+      if (ballFree) {
+        let bd = 1e9;
+        for (const c of chasers) {
+          const d = Math.hypot(c.x - qf.x, c.y - qf.y, c.z - qf.z);
+          if (d < bd) {
+            bd = d;
+            go = c;
+          }
+        }
+      }
+      for (const a of team) {
+        if (a.stun > 0) continue;
+        const sp = a.side > 0 ? 10.5 : 10.5 * (M2.diff || 1);
+        if (a.role === "chaser") {
+          if (M2.aiHolder === a) {
+            const tz = goalZ(side);
+            const tx = rnd(-1, 1) * 0;
+            moveTo(a, tx + Math.sin(t * 0.7 + a.home.x) * 6, 13, tz * 0.75, sp * 0.85, dt);
+            if (side > 0 && a.cd <= 0) {
+              const fr = players.find((p2) => p2.br && p2.stun <= 0 && p2.z < a.z - 4 && Math.hypot(p2.x - a.x, p2.z - a.z) < 22);
+              if (fr && Math.random() < dt * 0.9) {
+                M2.aiHolder = null;
+                a.ball = false;
+                a.cd = 2;
+                const d = V(fr.x - a.x, fr.y + 1 - a.y, fr.z - a.z);
+                M2.qv.copy(d.normalize().multiplyScalar(24));
+                qf.set(a.x, a.y + 0.6, a.z);
+                ev("pass", a, fr);
+                continue;
+              }
+            }
+            if (Math.abs(a.z - tz) < 26 && a.cd <= 0) {
+              const h = M2.hoops.filter((h2) => h2.s === (side > 0 ? -1 : 1))[Math.floor(Math.random() * 3)];
+              M2.aiHolder = null;
+              a.ball = false;
+              a.cd = 2.5;
+              const aim = V(h.x + rnd(-1.6, 1.6), h.y + rnd(-1.4, 1.4), h.z).sub(V(a.x, a.y, a.z));
+              qf.set(a.x, a.y + 0.6, a.z);
+              M2.qv.copy(aim.normalize().multiplyScalar(26));
+              sfx("whoosh");
+              ev("shot", a);
+            }
+          } else if (go === a && a.cd <= 0) {
+            moveTo(a, qf.x, qf.y, qf.z, sp, dt);
+            if (Math.hypot(a.x - qf.x, a.y - qf.y, a.z - qf.z) < 1.7 && M2.qv.length() < 26) {
+              M2.aiHolder = a;
+              a.ball = true;
+              M2.qv.set(0, 0, 0);
+            }
+          } else {
+            const h = M2.aiHolder && M2.aiHolder.side !== side ? M2.aiHolder : M2.holder && side < 0 ? M2.holder : null;
+            if (h && a.cd <= 0) {
+              moveTo(a, h.x, h.y + (h.br ? 1 : 0), h.z, sp * 0.92, dt);
+              if (Math.hypot(a.x - h.x, a.y - (h.y + (h.br ? 1 : 0)), a.z - h.z) < 1.8 && Math.random() < dt * 1.6) {
+                a.cd = 1.2;
+                if (h.br) {
+                  h.ball = 0;
+                  M2.holder = null;
+                } else {
+                  h.ball = false;
+                  h.cd = 1.5;
+                }
+                M2.aiHolder = a;
+                a.ball = true;
+                sfx("hit");
+                ev("steal", a, h);
+              }
+            } else {
+              const ref = M2.aiHolder || M2.holder || { x: qf.x, y: qf.y, z: qf.z };
+              moveTo(a, ref.x + a.home.x * 0.8, 9 + Math.sin(t + a.home.x) * 2, ref.z + side * -8, sp * 0.7, dt);
+            }
+          }
+        } else if (a.role === "keeper") {
+          const kz = ownZ(side);
+          moveTo(a, Math.max(-7, Math.min(7, qf.x)), 15 + Math.sin(t * 2 + side) * 1.2, kz, sp * 0.9, dt);
+          if (ballFree && qf.distanceTo(V(a.x, a.y + 1, a.z)) < 2.6 && Math.sign(M2.qv.z) === Math.sign(kz) && Math.random() < (side > 0 ? 0.55 : 0.7)) {
+            M2.qv.z *= -0.6;
+            M2.qv.x += rnd(-6, 6);
+            sfx("hit");
+            ev("save", a);
+          }
+        } else if (a.role === "beater") {
+          const mates = T.all.filter((b) => b.side === side && b.role !== "keeper").concat(side > 0 ? players : []);
+          const c = mates.reduce((m, b) => m.add(V(b.x, b.y, b.z)), V()).multiplyScalar(1 / Math.max(1, mates.length));
+          let near = null, nd = 1e9;
+          for (const b of M2.bl) {
+            const d = b.m.position.distanceTo(V(a.x, a.y, a.z));
+            if (d < nd) {
+              nd = d;
+              near = b;
+            }
+          }
+          if (near && nd < 14) moveTo(a, near.m.position.x, near.m.position.y, near.m.position.z, sp * 1.05, dt);
+          else moveTo(a, c.x + a.home.x * 0.5, c.y + 2, c.z, sp * 0.8, dt);
+          if (near && nd < 2 && a.cd <= 0) {
+            a.cd = 1.2;
+            const targets = T.all.filter((b) => b.side !== side && b.role !== "keeper").concat(side < 0 ? players.filter((p2) => p2.br) : []);
+            const tg = targets[Math.floor(Math.random() * targets.length)];
+            if (tg) {
+              near.v.copy(V(tg.x, tg.y + 1, tg.z).sub(near.m.position).normalize().multiplyScalar(20));
+              near.cd = 0;
+              near.tgt = tg;
+            }
+            sfx("hit");
+            if (a.g.userData.bat) a.g.userData.bat.rotation.z = 0.9;
+            ev("beat", a);
+          }
+          if (a.g.userData.bat) a.g.userData.bat.rotation.z += (-0.6 - a.g.userData.bat.rotation.z) * Math.min(1, dt * 6);
+        } else if (a.role === "seeker") {
+          if (M2.snitch) {
+            const s = M2.snitch.s.position;
+            const ssp = side > 0 ? 6.4 : 7.2 * (M2.diff || 1);
+            moveTo(a, s.x, s.y, s.z, ssp, dt);
+            if (s.distanceTo(V(a.x, a.y, a.z)) < 1.2) ev("snitch", a);
+          } else moveTo(a, a.home.x + Math.sin(t * 0.4 + side) * 18, 24 + Math.sin(t * 0.7) * 4, a.home.z + Math.cos(t * 0.3) * 20, 5, dt);
+        }
+      }
+    }
+    if (M2.aiHolder) {
+      const h = M2.aiHolder;
+      qf.set(h.x + Math.sin(h.face) * 0.7, h.y + 0.9, h.z + Math.cos(h.face) * 0.7);
+    }
+    for (const p2 of players) if (p2.br && p2.stun <= 0 && M2.aiHolder && M2.aiHolder.side < 0 && Math.hypot(p2.x - M2.aiHolder.x, p2.y + 1 - M2.aiHolder.y, p2.z - M2.aiHolder.z) < 2) {
+      const h = M2.aiHolder;
+      h.ball = false;
+      h.cd = 1.6;
+      M2.aiHolder = null;
+      M2.holder = p2;
+      p2.ball = 1;
+      sfx("pick");
+      toast("You stole the Quaffle!");
+    }
+    for (const b of M2.bl) {
+      b.cd -= dt;
+      if (!b.tgt || Math.random() < dt * 0.15) {
+        const c = T.all.filter((a) => a.role !== "keeper").concat(players.filter((p2) => p2.br));
+        b.tgt = c[Math.floor(Math.random() * c.length)];
+      }
+      const tg = b.tgt;
+      const d = V(tg.x, tg.y + 1, tg.z).sub(b.m.position);
+      b.v.addScaledVector(d.normalize(), dt * (b.cd > 0 ? 4 : 13));
+      b.v.multiplyScalar(0.985);
+      b.m.position.addScaledVector(b.v, dt);
+      for (const a of T.all) if (a.stun <= 0 && b.cd <= 0 && b.m.position.distanceTo(V(a.x, a.y + 1, a.z)) < 1.3) {
+        b.cd = 3;
+        b.v.multiplyScalar(-1);
+        a.stun = 1.5;
+        if (M2.aiHolder === a) {
+          M2.aiHolder = null;
+          a.ball = false;
+          M2.qv.set(rnd(-4, 4), 3, rnd(-4, 4));
+        }
+        sfx("hit");
+      }
+      for (const q of players) if (b.m.position.distanceTo(V(q.x, q.y + 1, q.z)) < 1.3 && b.cd <= 0) {
+        b.cd = 3.5;
+        b.v.multiplyScalar(-1);
+        q.stun = 1;
+        q.spd = 2;
+        sfx("hit");
+        if (q.ball) {
+          q.ball = 0;
+          M2.holder = null;
+          M2.qv.set(rnd(-4, 4), 4, rnd(-4, 4));
+        }
+        toast("BLUDGER!");
+      }
+    }
+    for (const a of T.all) {
+      a.g.position.set(a.x, a.y, a.z);
+      a.g.rotation.set(0, a.face, 0);
+      if (a.stun > 0) a.g.rotation.z = Math.sin(t * 20) * 0.3;
+      const mx = a.g.userData.mx;
+      if (mx) mx.update(dt);
+    }
+  }
+  function stadium(o = {}) {
+    const R = W.root;
+    const HK3 = ["gryffindor", "hufflepuff", "ravenclaw", "slytherin"];
+    const rx = 58, rz = 106, N = 28;
+    W.flyCols = W.flyCols || [];
+    const pitch = new Mesh(new CircleGeometry(1, 64), new MeshStandardMaterial({ color: 5212725, roughness: 0.95 }));
+    pitch.scale.set(rx - 2, rz - 2, 1);
+    pitch.rotation.x = -Math.PI / 2;
+    pitch.position.y = 0.02;
+    R.add(pitch);
+    for (let i2 = -6; i2 <= 6; i2++) {
+      if (i2 % 2) continue;
+      const st = new Mesh(new PlaneGeometry(2 * Math.sqrt(Math.max(0, 1 - Math.pow(i2 * 15 / rz, 2))) * (rx - 3), 15), new MeshStandardMaterial({ color: 6068800, roughness: 0.95 }));
+      st.rotation.x = -Math.PI / 2;
+      st.position.set(0, 0.03, i2 * 15);
+      R.add(st);
+    }
+    const line = (r1, r2, sx, sz, y = 0.05) => {
+      const m = new Mesh(new RingGeometry(r1, r2, 96), new MeshBasicMaterial({ color: 16053486 }));
+      m.scale.set(sx, sz, 1);
+      m.rotation.x = -Math.PI / 2;
+      m.position.y = y;
+      R.add(m);
+    };
+    line(0.985, 1, rx - 3, rz - 3);
+    line(7.6, 8, 1, 1);
+    for (const s of [-1, 1]) {
+      const m = new Mesh(new RingGeometry(10.6, 11, 48, 1, 0, Math.PI), new MeshBasicMaterial({ color: 16053486 }));
+      m.rotation.x = -Math.PI / 2;
+      m.rotation.z = s > 0 ? 0 : Math.PI;
+      m.position.set(0, 0.05, s * (rz - 12));
+      R.add(m);
+    }
+    const wood = mat(6965806, { roughness: 0.85 }), dark = mat(3811352, { roughness: 0.9 });
+    const towers = [];
+    for (let i2 = 0; i2 < N; i2++) {
+      const a = i2 / N * Math.PI * 2;
+      const cx = Math.cos(a) * (rx + 6), cz = Math.sin(a) * (rz + 6);
+      const ry = Math.atan2(-cx, -cz);
+      const staff = i2 === Math.round(N * 0.75);
+      const H = staff ? 22 : i2 % 4 === 0 ? 19 : 15;
+      const hk = staff ? null : HK3[i2 % 4];
+      const H2 = hk ? HOUSES[hk] : { c: 5909114, c2: 13676624 };
+      const g = new Group();
+      g.position.set(cx, 0, cz);
+      g.rotation.y = ry;
+      R.add(g);
+      for (const x2 of [-4.6, 4.6]) for (const z of [-3.4, 3.4]) {
+        const l = new Mesh(new CylinderGeometry(0.25, 0.3, H - 6, 8), dark);
+        l.position.set(x2, (H - 6) / 2, z);
+        g.add(l);
+      }
+      const fl2 = new Mesh(new BoxGeometry(10, 0.4, 8), wood);
+      fl2.position.set(0, H - 6, 0);
+      g.add(fl2);
+      const bw = new Mesh(new BoxGeometry(10, 7, 0.4), wood);
+      bw.position.set(0, H - 2.5, -3.8);
+      g.add(bw);
+      for (let t = 0; t < 4; t++) {
+        const b = new Mesh(new BoxGeometry(10, 0.6 + t * 0.7, 1.7), wood);
+        b.position.set(0, H - 6 + (0.6 + t * 0.7) / 2, 2.8 - t * 1.8);
+        g.add(b);
+      }
+      const cl = mat(H2.c, { roughness: 0.9, side: DoubleSide }), cl2 = mat(H2.c2, { roughness: 0.9, side: DoubleSide });
+      for (const s of [-1, 1]) {
+        const c = new Mesh(new PlaneGeometry(8, H - 6), cl);
+        c.rotation.y = Math.PI / 2;
+        c.position.set(s * 5.02, (H - 6) / 2, 0);
+        g.add(c);
+        const c2 = new Mesh(new PlaneGeometry(8, 1), cl2);
+        c2.rotation.y = Math.PI / 2;
+        c2.position.set(s * 5.03, H - 7, 0);
+        g.add(c2);
+      }
+      const fr = new Mesh(new PlaneGeometry(10, H - 6), cl);
+      fr.position.set(0, (H - 6) / 2, 4.02);
+      g.add(fr);
+      const fr2 = new Mesh(new PlaneGeometry(10, 0.9), cl2);
+      fr2.position.set(0, H - 6.8, 4.03);
+      g.add(fr2);
+      const rail = new Mesh(new BoxGeometry(10, 0.9, 0.15), cl2);
+      rail.position.set(0, H - 5.3, 4);
+      g.add(rail);
+      const rf = new Mesh(new ConeGeometry(7.2, 5, 4), cl);
+      rf.position.y = H + 3;
+      rf.rotation.y = Math.PI / 4;
+      g.add(rf);
+      const pole = new Mesh(new CylinderGeometry(0.06, 0.06, 3, 6), dark);
+      pole.position.y = H + 7;
+      g.add(pole);
+      const flag = new Mesh(new PlaneGeometry(2, 1.1, 6, 1), cl2);
+      flag.position.set(1, H + 8, 0);
+      g.add(flag);
+      const fp = flag.geometry.attributes.position;
+      const f0 = fp.array.slice();
+      const n = 40, dm = new Object3D();
+      const body = new InstancedMesh(new CylinderGeometry(0.2, 0.28, 0.7, 7), mat(1579036, { roughness: 0.9 }), n), head = new InstancedMesh(new SphereGeometry(0.16, 8, 6), mat(16777215, { roughness: 0.8 }), n), scarf = new InstancedMesh(new TorusGeometry(0.15, 0.06, 5, 10), mat(16777215, { roughness: 0.9 }), n), arm = new InstancedMesh(new BoxGeometry(0.08, 0.5, 0.08), mat(1579036), n * 2);
+      const skin = [15782064, 14198912, 10119752, 6965810, 16178372];
+      const cg = new Group();
+      g.add(cg);
+      for (let k = 0; k < n; k++) {
+        const row = k % 4, col = Math.floor(k / 4);
+        const x2 = -4.4 + col * 0.98 + row % 2 * 0.3, y = H - 6 + (0.6 + row * 0.7) + 0.35, z = 2.8 - row * 1.8;
+        dm.position.set(x2, y, z);
+        dm.rotation.set(0, 0, 0);
+        dm.scale.set(1, 1, 1);
+        dm.updateMatrix();
+        body.setMatrixAt(k, dm.matrix);
+        dm.position.set(x2, y + 0.5, z);
+        dm.updateMatrix();
+        head.setMatrixAt(k, dm.matrix);
+        head.setColorAt(k, new Color(skin[(k * 7 + i2) % 5]));
+        dm.position.set(x2, y + 0.33, z);
+        dm.rotation.x = Math.PI / 2;
+        dm.updateMatrix();
+        scarf.setMatrixAt(k, dm.matrix);
+        scarf.setColorAt(k, new Color(k % 2 ? H2.c : H2.c2));
+        for (const sd of [-1, 1]) {
+          const up = (k + i2) % 3 !== 0;
+          dm.position.set(x2 + sd * 0.27, y + (up ? 0.55 : 0.1), z);
+          dm.rotation.set(0, 0, up ? sd * -0.3 : sd * 0.15);
+          dm.updateMatrix();
+          arm.setMatrixAt(k * 2 + (sd > 0 ? 1 : 0), dm.matrix);
+        }
+      }
+      cg.add(body, head, scarf, arm);
+      towers.push({ cg, flag, fp, f0, ph: i2 * 0.6 });
+      W.flyCols.push({ x: cx, z: cz, w: 10.4, d: 8.4, ry, y0: 0, y1: H + 5 });
+    }
+    W.upd.push((t) => {
+      for (const T of towers) {
+        T.cg.position.y = Math.max(0, Math.sin(t * 4 + T.ph)) * 0.16;
+        const a = T.fp.array;
+        for (let k = 0; k < a.length; k += 3) {
+          const x2 = T.f0[k];
+          a[k + 2] = Math.sin(t * 6 + x2 * 3 + T.ph) * 0.12 * (x2 + 1);
+        }
+        T.fp.needsUpdate = true;
+      }
+    });
+    return towers;
+  }
+  function ballMarker(qf) {
+    const g = new Group();
+    W.root.add(g);
+    const am = new MeshBasicMaterial({ color: 16728096, transparent: true, opacity: 0.85, depthTest: false });
+    const ar = new Mesh(new ConeGeometry(0.5, 1.1, 4), am);
+    ar.rotation.x = Math.PI;
+    ar.renderOrder = 999;
+    g.add(ar);
+    const beam = new Mesh(new CylinderGeometry(0.06, 0.06, 60, 6, 1, true), new MeshBasicMaterial({ color: 16736320, transparent: true, opacity: 0.25, depthWrite: false }));
+    beam.position.y = -30;
+    g.add(beam);
+    let el = document.getElementById("qarrow");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "qarrow";
+      el.style.cssText = "position:fixed;z-index:40;width:46px;height:46px;margin:-23px 0 0 -23px;pointer-events:none;font-size:34px;color:#ff5030;text-shadow:0 0 8px #000;display:none;text-align:center;line-height:46px";
+      el.textContent = "\u27A4";
+      document.body.appendChild(el);
+      setInterval(() => {
+        if (performance.now() - (el._t || 0) > 600) el.style.display = "none";
+      }, 400);
+    }
+    W.upd.push((t) => {
+      g.position.set(qf.position.x, qf.position.y + 1.6 + Math.sin(t * 5) * 0.2, qf.position.z);
+      ar.rotation.y = t * 2;
+    });
+    return { g, el, hide() {
+      el.style.display = "none";
+    }, show(cam, w, h) {
+      el._t = performance.now();
+      const v = qf.position.clone().project(cam);
+      let x2 = v.x, y = v.y;
+      const behind = v.z > 1;
+      if (behind) {
+        x2 = -x2;
+        y = -y;
+      }
+      if (!behind && Math.abs(x2) < 0.92 && Math.abs(y) < 0.88) {
+        el.style.display = "none";
+        return;
+      }
+      const m = Math.max(Math.abs(x2), Math.abs(y));
+      x2 /= m;
+      y /= m;
+      el.style.display = "block";
+      el.style.left = (x2 * 0.92 + 1) / 2 * w + "px";
+      el.style.top = (1 - y * 0.88) / 2 * h + "px";
+      el.style.transform = "rotate(" + -Math.atan2(y, x2) + "rad)";
+    } };
+  }
+
   // src/activities.js
   var sc = () => W.scene;
   var HK2 = Object.keys(HOUSES);
@@ -59275,17 +59727,6 @@ void main() {
       T.y0 = o.position.y - 0.3;
     });
   }
-  function flyer(col) {
-    const g = new Group();
-    const rb = mat(col, { roughness: 0.8 });
-    const robe = mesh(g, new CylinderGeometry(0.22, 0.38, 1.1, 12), rb, 0, 0.55, 0);
-    robe.rotation.x = -1.1;
-    mesh(g, new SphereGeometry(0.17, 14, 10), mat(14727318, { roughness: 0.7 }), 0, 1, 0.32);
-    mesh(g, new SphereGeometry(0.18, 14, 10, 0, TAU, 0, Math.PI / 2), mat(3810324, { roughness: 0.9 }), 0, 1.04, 0.3);
-    P.broom(g, 0, 0.25, 0).rotation.y = Math.PI / 2;
-    W.root.add(g);
-    return g;
-  }
   function flyCtl(o) {
     return (p2, I, dt, press) => {
       if (!p2.br) {
@@ -59429,25 +59870,9 @@ void main() {
       const opp = HK2.filter((k) => k !== mine && !S.cup.includes(k))[0] || HK2.filter((k) => k !== mine)[Math.floor(Math.random() * 3)];
       const OH = HOUSES[opp], MH = HOUSES[mine];
       banner2(MH.ico + " " + MH.n + "  vs  " + OH.n + " " + OH.ico, "Quidditch Cup match " + (S.cup.length + 1) + " of 3", 4);
-      const gr = mesh(W2.root, new CircleGeometry(160, 48), M("grass", { rep: [40, 40] }), 0, 0, 0, 0, false);
+      const gr = mesh(W2.root, new CircleGeometry(220, 48), M("grass", { rep: [50, 50] }), 0, 0, 0, 0, false);
       gr.rotation.x = -Math.PI / 2;
-      for (let i2 = 0; i2 < 16; i2++) {
-        const a = i2 / 16 * TAU;
-        const x2 = Math.cos(a) * 48, z = Math.sin(a) * 92;
-        const H = HOUSES[HK2[i2 % 4]];
-        const g = B.group(x2, 0, z, -a + Math.PI / 2);
-        box(g, 14, 10, 6, mat(6969930), 0, 5, 0);
-        box(g, 14, 4, 0.3, mat(H.c), 0, 11, -2.9);
-        mesh(g, new ConeGeometry(4, 5, 4), mat(H.c), 0, 15, 0, Math.PI / 4);
-        P.banner(0, 14, -3.1, 0, H.c, H.ico, 3, 5);
-        (W2.flyCols || (W2.flyCols = [])).push({ x: x2, z, w: 14, d: 6, ry: -a + Math.PI / 2, y0: 0, y1: 17 });
-      }
-      for (let i2 = 0; i2 < 16; i2++) {
-        const a2 = i2 / 16 * TAU;
-        if (Math.sin(a2) < 0.2) continue;
-        const x2 = Math.cos(a2) * 47.5, z = Math.sin(a2) * 91;
-        for (const d of [-2.5, 2.5]) person({ x: x2 + Math.cos(-a2 + Math.PI / 2) * d * 0 + Math.sin(a2) * d * 0.3, z: z - Math.cos(a2) * d * 0.3, kind: "student", house: HK2[i2 % 4], mode: "cheer", y0: 10, face: Math.atan2(-x2, -z), talk: false, view: 220 });
-      }
+      stadium();
       W2.flyCols = W2.flyCols || [];
       const hoops = [];
       for (const s of [-1, 1]) for (let k = -1; k <= 1; k++) {
@@ -59457,31 +59882,23 @@ void main() {
         mesh(W2.root, new TorusGeometry(2.2, 0.25, 10, 32), mat(14200896, { metalness: 0.85, roughness: 0.25 }), x2, h + 2.2, z);
         hoops.push({ x: x2, y: h + 2.2, z, s });
       }
-      let us = 0, them = 0, holder = null, qv = V(), over = false, tm = 0;
+      let us = 0, them = 0, over = false, tm = 0;
       const qf = mesh(W2.root, new SphereGeometry(0.45, 18, 14), mat(10496538, { roughness: 0.6 }), 0, 10, 0);
       qf.add(glow(16736320, 2, 0.4));
       const sb = () => {
         document.getElementById("lvname").textContent = MH.n + " " + us + "  -  " + them + " " + OH.n;
       };
-      const foes = [0, 1].map((i2) => ({ g: flyer(OH.c), x: i2 ? 10 : -10, y: 8, z: -40, face: 0, cd: 0, ball: false }));
-      const keeper = flyer(OH.c);
-      const seeker = { g: flyer(OH.c), x: 0, y: 20, z: -20 };
-      const mk = flyer(MH.c);
+      const bl = [0, 1].map((i2) => ({ m: mesh(W2.root, new SphereGeometry(0.35, 14, 10), mat(1710618, { metalness: 0.6, roughness: 0.4 }), i2 ? 20 : -20, 8, 0), v: V(), cd: 3 }));
+      const QM = { qf, qv: V(), holder: null, aiHolder: null, hoops, bl, snitch: null, diff: 1 + S.cup.length * 0.12 };
+      const T = makeTeams({ MH, OH, mine, opp, players: W2.players, diff: QM.diff });
       function throwBall(p2) {
-        holder = null;
+        QM.holder = null;
         p2.ball = 0;
-        qv.set(Math.sin(p2.face) * 30 * Math.cos(p2.pitch || 0), Math.sin(p2.pitch || 0) * 30 + 3, Math.cos(p2.face) * 30 * Math.cos(p2.pitch || 0));
+        QM.qv.set(Math.sin(p2.face) * 30 * Math.cos(p2.pitch || 0), Math.sin(p2.pitch || 0) * 30 + 3, Math.cos(p2.face) * 30 * Math.cos(p2.pitch || 0));
         sfx("whoosh");
       }
       const fly = flyCtl({ sp: 14, rx: 52, rz: 100, S, after(p2, I, dt, press) {
         if (press("cast") && p2.ball) throwBall(p2);
-        for (const f of foes) if (f.ball && Math.hypot(p2.x - f.x, p2.y + 1 - f.y, p2.z - f.z) < 2) {
-          f.ball = false;
-          holder = p2;
-          p2.ball = 1;
-          sfx("pick");
-          toast("You stole the Quaffle!");
-        }
       } });
       W2.players.forEach((p2, i2) => {
         p2.fly = fly;
@@ -59491,127 +59908,79 @@ void main() {
         p2.face = Math.PI;
       });
       W2.spawn = W2.players.map((p2) => V(p2.x, 3, p2.z));
-      const bl = [0, 1].map((i2) => ({ m: mesh(W2.root, new SphereGeometry(0.35, 14, 10), mat(1710618, { metalness: 0.6, roughness: 0.4 }), i2 ? 20 : -20, 8, 0), v: V(), cd: 3 }));
+      const nm2 = (a) => a.side > 0 ? "Your " + a.role : "Their " + a.role;
+      let lastMsg = 0;
+      const say3 = (t) => {
+        if (tm - lastMsg > 2.5) {
+          lastMsg = tm;
+          toast(t);
+        }
+      };
+      const ev = (k, a, b) => {
+        if (k === "pass") say3("\u{1F9F9} Your Chaser passes to you - catch it!");
+        else if (k === "steal") say3(a.side > 0 ? "\u{1F9F9} Your Chaser won the Quaffle back!" : b && b.br ? OH.n + " stole the Quaffle from you!" : OH.n + " stole the Quaffle!");
+        else if (k === "save") say3(a.side > 0 ? "\u{1F9E4} Saved by your Keeper!" : "\u{1F9E4} Saved by their Keeper!");
+        else if (k === "beat" && a.side > 0) say3("\u{1F3CF} Your Beater smashed a Bludger away!");
+        else if (k === "snitch") endMatch(a.side > 0, a.side > 0 ? "Your Seeker" : "Their Seeker");
+      };
       let snitch = null;
       goal("match", "Win the match");
       sb();
+      const BM = ballMarker(qf);
+      let grounded = 0;
       W2.upd.push((t, dt) => {
-        if (over) return;
+        if (over) {
+          BM.hide();
+          return;
+        }
         tm += dt;
-        const fh = foes.find((f) => f.ball);
-        if (holder) {
-          qf.position.set(holder.x + Math.sin(holder.face) * 0.8, holder.y + 1, holder.z + Math.cos(holder.face) * 0.8);
-        } else if (fh) {
-          qf.position.set(fh.x, fh.y + 0.6, fh.z);
-        } else {
-          qv.y -= 9 * dt;
-          qf.position.addScaledVector(qv, dt);
+        if (!two) BM.show(camera, innerWidth, innerHeight);
+        else BM.hide();
+        if (!QM.holder && !QM.aiHolder && (qf.position.y < 0.7 || Math.abs(qf.position.x) > 60 || Math.abs(qf.position.z) > 108)) {
+          grounded += dt;
+          if (grounded > 2.2) {
+            grounded = 0;
+            qf.position.set(0, 6, 0);
+            QM.qv.set(rnd(-2, 2), 9, rnd(-2, 2));
+            toast("\u{1F7E5} Madam Hooch throws the Quaffle back into play!");
+            sfx("whoosh");
+          }
+        } else grounded = 0;
+        if (QM.holder) {
+          const h = QM.holder;
+          qf.position.set(h.x + Math.sin(h.face) * 0.8, h.y + 1, h.z + Math.cos(h.face) * 0.8);
+        } else if (!QM.aiHolder) {
+          QM.qv.y -= 9 * dt;
+          qf.position.addScaledVector(QM.qv, dt);
           if (qf.position.y < 0.45) {
             qf.position.y = 0.45;
-            qv.multiplyScalar(0.6);
-            qv.y = Math.abs(qv.y) * 0.5;
+            QM.qv.multiplyScalar(0.6);
+            QM.qv.y = Math.abs(QM.qv.y) * 0.5;
           }
-          for (const p2 of W2.players) if (p2.stun <= 0 && p2.br && qf.position.distanceTo(V(p2.x, p2.y + 1, p2.z)) < 1.8 && qv.length() < 25) {
-            holder = p2;
+          for (const p2 of W2.players) if (p2.stun <= 0 && p2.br && qf.position.distanceTo(V(p2.x, p2.y + 1, p2.z)) < 1.8 && QM.qv.length() < 28) {
+            QM.holder = p2;
             p2.ball = 1;
             sfx("pick");
           }
           for (const h of hoops) if (Math.hypot(qf.position.x - h.x, qf.position.y - h.y) < 2 && Math.abs(qf.position.z - h.z) < 0.9) {
-            if (h.s < 0 && qv.z < 0) {
+            if (h.s < 0 && QM.qv.z < 0) {
               us += 10;
               sfx("win");
               banner2("GOAL!", "+10 for " + MH.n, 1.4);
-            } else if (h.s > 0 && qv.z > 0) {
+            } else if (h.s > 0 && QM.qv.z > 0) {
               them += 10;
               sfx("bad");
               banner2(OH.n + " SCORE", "+10 for them", 1.4);
             } else continue;
             qf.position.set(0, 10, 0);
-            qv.set(0, 0, 0);
+            QM.qv.set(0, 0, 0);
             sb();
           }
         }
-        const kx = Math.max(-7, Math.min(7, qf.position.x));
-        keeper.position.lerp(V(kx, 15 + Math.sin(t * 2), -71), Math.min(1, dt * 1.4));
-        keeper.rotation.y = 0;
-        if (!holder && !fh && qf.position.distanceTo(keeper.position) < 2.6 && qv.z < 0) {
-          qv.z *= -0.6;
-          qv.x += rnd(-6, 6);
-          sfx("hit");
-          toast("SAVED by their keeper!");
-        }
-        mk.position.lerp(V(Math.max(-7, Math.min(7, qf.position.x)), 15 + Math.sin(t * 2.3), 71), Math.min(1, dt * 0.7));
-        mk.rotation.y = Math.PI;
-        if (!holder && !fh && qf.position.distanceTo(mk.position) < 2.2 && qv.z > 0 && Math.random() < 0.5) {
-          qv.z *= -0.6;
-          sfx("hit");
-          toast("Saved by your keeper!");
-        }
-        for (const f of foes) {
-          f.cd -= dt;
-          let tx, ty, tz;
-          if (f.ball) {
-            tx = hoops[4].x + rnd(-0.5, 0.5);
-            ty = hoops[4].y;
-            tz = 60;
-          } else {
-            tx = qf.position.x;
-            ty = qf.position.y;
-            tz = qf.position.z;
-          }
-          const d = V(tx - f.x, ty - f.y, tz - f.z);
-          const L = d.length();
-          const sp = (f.ball ? 9 : 11) * (1 + S.cup.length * 0.12);
-          if (L > 0.1) {
-            f.x += d.x / L * Math.min(L, sp * dt);
-            f.y += d.y / L * Math.min(L, sp * dt);
-            f.z += d.z / L * Math.min(L, sp * dt);
-            f.face = Math.atan2(d.x, d.z);
-          }
-          if (!f.ball && !holder && !fh && f.cd <= 0 && L < 1.6) {
-            f.ball = true;
-            qv.set(0, 0, 0);
-          }
-          if (!f.ball && holder && f.cd <= 0 && Math.hypot(holder.x - f.x, holder.y + 1 - f.y, holder.z - f.z) < 1.6 && Math.random() < dt * 2.5) {
-            holder.ball = 0;
-            holder = null;
-            f.ball = true;
-            f.cd = 1;
-            sfx("hit");
-            toast(OH.n + " stole the Quaffle!");
-          }
-          if (f.ball && f.z > 48) {
-            f.ball = false;
-            f.cd = 2;
-            qv.set(0, 1, 24);
-            qf.position.set(f.x, f.y + 0.6, f.z + 1);
-          }
-          f.g.position.set(f.x, f.y, f.z);
-          f.g.rotation.y = f.face;
-        }
-        for (const b of bl) {
-          b.cd -= dt;
-          const p2 = W2.players[Math.floor(t / 7) % W2.players.length];
-          const d = V(p2.x, p2.y + 1, p2.z).sub(b.m.position);
-          b.v.addScaledVector(d.normalize(), dt * (b.cd > 0 ? 4 : 16));
-          b.v.multiplyScalar(0.985);
-          b.m.position.addScaledVector(b.v, dt);
-          for (const q of W2.players) if (b.m.position.distanceTo(V(q.x, q.y + 1, q.z)) < 1.3 && b.cd <= 0) {
-            b.cd = 3.5;
-            b.v.multiplyScalar(-1);
-            q.stun = 1;
-            q.spd = 2;
-            sfx("hit");
-            if (q.ball) {
-              q.ball = 0;
-              holder = null;
-              qv.set(rnd(-4, 4), 4, rnd(-4, 4));
-            }
-            toast("BLUDGER!");
-          }
-        }
+        teamsUpd(T, QM, t, dt, ev);
         if (!snitch && tm > 70) {
           snitch = { s: new Group(), tgt: V(0, 12, 0), v: V(), t: 0 };
+          QM.snitch = snitch;
           mesh(snitch.s, new SphereGeometry(0.22, 18, 14), mat(16764992, { metalness: 1, roughness: 0.15, emissive: 6965760 }), 0, 0, 0);
           snitch.s.add(glow(16769120, 1.6, 0.8));
           snitch.s.position.set(0, 12, 0);
@@ -59632,25 +60001,18 @@ void main() {
           Sn.v.lerp(d.normalize().multiplyScalar(near < 6 ? 12.5 : 9), Math.min(1, dt * 3));
           Sn.s.position.addScaledVector(Sn.v, dt);
           Sn.s.position.y = Math.max(1, Sn.s.position.y);
-          const sv = Sn.s.position.clone().sub(V(seeker.x, seeker.y, seeker.z));
-          const sd = sv.length();
-          const ssp = 7.2 + S.cup.length * 0.9;
-          seeker.x += sv.x / sd * ssp * dt;
-          seeker.y += sv.y / sd * ssp * dt;
-          seeker.z += sv.z / sd * ssp * dt;
-          seeker.g.position.set(seeker.x, seeker.y, seeker.z);
-          seeker.g.rotation.y = Math.atan2(sv.x, sv.z);
           if (near < 1.4) endMatch(true);
-          else if (sd < 1.2) endMatch(false);
         }
       });
-      function endMatch(we) {
+      function endMatch(we, who3) {
+        if (over) return;
         over = true;
         if (we) us += 150;
         else them += 150;
         sb();
         if (snitch) W2.root.remove(snitch.s);
         const win = us > them;
+        if (who3) toast("\u2728 " + who3 + " caught the Snitch!");
         if (win) {
           done("match");
           if (!S.cup.includes(opp)) S.cup.push(opp);
@@ -62135,54 +62497,7 @@ void main() {
       gr.rotation.x = -Math.PI / 2;
       const fd2 = mesh(W2.root, new PlaneGeometry(70, 150), new MeshStandardMaterial({ color: 5933626, roughness: 0.95, transparent: true, opacity: 0.35 }), 0, 0.02, 0, 0, false);
       fd2.rotation.x = -Math.PI / 2;
-      HKEY.forEach((k, i2) => {
-      });
-      for (let i2 = 0; i2 < 16; i2++) {
-        const a = i2 / 16 * TAU;
-        const x2 = Math.cos(a) * 48, z = Math.sin(a) * 92;
-        const H = HOUSES[HKEY[i2 % 4]];
-        const g = B.group(x2, 0, z, -a + Math.PI / 2);
-        box(g, 14, 10, 6, mat(6969930), 0, 5, 0);
-        (W2.flyCols || (W2.flyCols = [])).push({ x: x2, z, w: 14, d: 6, ry: -a + Math.PI / 2, y0: 0, y1: 17 });
-        box(g, 14, 4, 0.3, mat(H.c), 0, 11, -2.9);
-        mesh(g, new ConeGeometry(4, 5, 4), mat(H.c), 0, 15, 0, Math.PI / 4);
-        {
-          const cg = new Group();
-          g.add(cg);
-          const n = 30, dm = new Object3D();
-          const bod = new InstancedMesh(new CylinderGeometry(0.2, 0.3, 0.75, 8), mat(1315864, { roughness: 0.9 }), n), sc22 = new InstancedMesh(new TorusGeometry(0.17, 0.06, 6, 10), mat(H.c, { roughness: 0.9 }), n), hd = new InstancedMesh(new SphereGeometry(0.17, 8, 6), mat(16777215, { roughness: 0.8 }), n), arm = new InstancedMesh(new BoxGeometry(0.08, 0.55, 0.08), mat(1315864), n * 2);
-          const skin = [15255712, 9067066, 15784120, 13146736, 5913122];
-          for (let k = 0; k < n; k++) {
-            const x3 = -6 + k % 10 * 1.3 + (k * 7 % 3 - 1) * 0.12, y = 10.4 + Math.floor(k / 10) * 0.7, z2 = -1 + Math.floor(k / 10) * 0.6;
-            dm.position.set(x3, y - 0.15, z2);
-            dm.rotation.set(0, 0, 0);
-            dm.updateMatrix();
-            bod.setMatrixAt(k, dm.matrix);
-            dm.position.set(x3, y + 0.2, z2);
-            dm.rotation.x = Math.PI / 2;
-            dm.updateMatrix();
-            sc22.setMatrixAt(k, dm.matrix);
-            dm.rotation.set(0, 0, 0);
-            dm.position.set(x3, y + 0.38, z2);
-            dm.updateMatrix();
-            hd.setMatrixAt(k, dm.matrix);
-            hd.setColorAt(k, new Color(skin[(k * 3 + i2) % 5]));
-            for (const sd of [-1, 1]) {
-              const up = (k + i2) % 3 !== 0;
-              dm.position.set(x3 + sd * 0.27, y + (up ? 0.45 : 0), z2);
-              dm.rotation.set(0, 0, up ? sd * -0.35 : sd * 0.15);
-              dm.updateMatrix();
-              arm.setMatrixAt(k * 2 + (sd > 0 ? 1 : 0), dm.matrix);
-            }
-          }
-          cg.add(bod, sc22, hd, arm);
-          const ph = i2 * 0.7;
-          W2.upd.push((t) => {
-            cg.position.y = Math.abs(Math.sin(t * 5 + ph)) * 0.18;
-          });
-        }
-        P.banner(0, 14, -3.1, 0, H.c, H.ico, 3, 5);
-      }
+      stadium();
       W2.flyCols = W2.flyCols || [];
       const hoops = [];
       for (const s of [-1, 1]) for (let k = -1; k <= 1; k++) {
@@ -62234,84 +62549,91 @@ void main() {
       });
       W2.spawn = W2.players.map((p2) => V(p2.x, 2, p2.z));
       const qf = mesh(W2.root, new SphereGeometry(0.45, 18, 14), mat(10496538, { roughness: 0.6 }), 0, 10, 0);
-      let holder = null, qv = V(), score = 0, keeperX = 0;
+      let score = 0;
       const qg = glow(16736320, 2, 0.4);
       qf.add(qg);
-      const keeper = new Group();
-      const km = A.kk && A.kk.A_Barbarian;
-      if (km) {
-      }
-      mesh(keeper, new SphereGeometry(0.5, 12, 10), mat(1727018), 0, 0, 0);
-      const kb = P.broom(keeper, 0, -0.6, 0);
-      keeper.position.set(0, 16, -72);
-      W2.root.add(keeper);
+      const bl = [0, 1].map((i2) => ({ m: mesh(W2.root, new SphereGeometry(0.35, 14, 10), mat(1710618, { metalness: 0.6, roughness: 0.4 }), i2 ? 20 : -20, 8, 0), v: V(), cd: 2 }));
+      const QM = { qf, qv: V(), holder: null, aiHolder: null, hoops, bl, snitch: null, diff: 0.85 };
+      const mine = W2.house || "gryffindor", opp = mine === "slytherin" ? "hufflepuff" : "slytherin";
+      const T = makeTeams({ MH: HOUSES[mine], OH: HOUSES[opp], mine, opp, players: W2.players, diff: 0.85 });
       function throwBall(p2) {
-        holder = null;
+        QM.holder = null;
         p2.ball = 0;
-        qv.set(Math.sin(p2.face) * 30 * Math.cos(p2.pitch), Math.sin(p2.pitch) * 30 + 3, Math.cos(p2.face) * 30 * Math.cos(p2.pitch));
+        QM.qv.set(Math.sin(p2.face) * 30 * Math.cos(p2.pitch), Math.sin(p2.pitch) * 30 + 3, Math.cos(p2.face) * 30 * Math.cos(p2.pitch));
         sfx("whoosh");
       }
       const need = two ? 3 : 2;
       goal("goals", "Goals for your team", need);
-      const bl = [0, 1].map((i2) => ({ m: mesh(W2.root, new SphereGeometry(0.35, 14, 10), mat(1710618, { metalness: 0.6, roughness: 0.4 }), i2 ? 20 : -20, 8, 0), v: V(), cd: 2 }));
+      let lastMsg = -9;
+      const say3 = (t) => {
+        if (W2.t - lastMsg > 2.5) {
+          lastMsg = W2.t;
+          toast(t);
+        }
+      };
+      const ev = (k, a, b) => {
+        if (k === "pass") say3("\u{1F9F9} Your Chaser passes to you - catch it!");
+        else if (k === "steal") say3(a.side > 0 ? "\u{1F9F9} Your Chaser won the Quaffle back!" : "Slytherin stole the Quaffle!");
+        else if (k === "save") say3(a.side > 0 ? "\u{1F9E4} Saved by your Keeper!" : "\u{1F9E4} SAVED by their Keeper!");
+        else if (k === "beat" && a.side > 0) say3("\u{1F3CF} Your Beater smashed a Bludger away!");
+        else if (k === "snitch" && W2.snitch) {
+          if (a.side < 0) {
+            say3("Their Seeker nearly caught it! The Snitch zooms away...");
+            W2.snitch.s.position.set(rnd(-30, 30), rnd(5, 25), rnd(-60, 60));
+          }
+        }
+      };
+      const BM = ballMarker(qf);
+      let grounded = 0;
       W2.upd.push((t, dt) => {
-        if (holder) {
-          qf.position.set(holder.x + Math.sin(holder.face) * 0.8, holder.y + 1, holder.z + Math.cos(holder.face) * 0.8);
-        } else {
-          qv.y -= 9 * dt;
-          qf.position.addScaledVector(qv, dt);
+        if (!two) BM.show(camera, innerWidth, innerHeight);
+        else BM.hide();
+        if (!QM.holder && !QM.aiHolder && (qf.position.y < 0.7 || Math.abs(qf.position.x) > 60 || Math.abs(qf.position.z) > 108)) {
+          grounded += dt;
+          if (grounded > 2.2) {
+            grounded = 0;
+            qf.position.set(0, 6, 0);
+            QM.qv.set(rnd(-2, 2), 9, rnd(-2, 2));
+            toast("\u{1F7E5} Madam Hooch throws the Quaffle back into play!");
+            sfx("whoosh");
+          }
+        } else grounded = 0;
+        if (QM.holder) {
+          const h = QM.holder;
+          qf.position.set(h.x + Math.sin(h.face) * 0.8, h.y + 1, h.z + Math.cos(h.face) * 0.8);
+        } else if (!QM.aiHolder) {
+          QM.qv.y -= 9 * dt;
+          qf.position.addScaledVector(QM.qv, dt);
           if (qf.position.y < 0.45) {
             qf.position.y = 0.45;
-            qv.multiplyScalar(0.6);
-            qv.y = Math.abs(qv.y) * 0.5;
+            QM.qv.multiplyScalar(0.6);
+            QM.qv.y = Math.abs(QM.qv.y) * 0.5;
           }
-          for (const p2 of W2.players) if (p2.stun <= 0 && p2.br && qf.position.distanceTo(V(p2.x, p2.y + 1, p2.z)) < 1.7 && qv.length() < 25) {
-            holder = p2;
+          for (const p2 of W2.players) if (p2.stun <= 0 && p2.br && qf.position.distanceTo(V(p2.x, p2.y + 1, p2.z)) < 1.7 && QM.qv.length() < 28) {
+            QM.holder = p2;
             p2.ball = 1;
             sfx("pick");
             toast("Got the Quaffle! Throw it with CAST.");
           }
-          for (const h of hoops) if (h.s < 0 && Math.hypot(qf.position.x - h.x, qf.position.y - h.y) < 2 && Math.abs(qf.position.z - h.z) < 0.8 && qv.z < 0) {
-            score++;
-            prog("goals", score);
-            sfx("win");
-            banner2("GOAL!", "+10 points", 1.6);
-            qf.position.set(0, 10, 0);
-            qv.set(0, 0, 0);
-            if (score >= need && !W2.snitch) releaseSnitch();
-          }
-        }
-        const tx = hoops.filter((h) => h.s < 0).reduce((a, h) => Math.abs(h.x - qf.position.x) < Math.abs(a.x - qf.position.x) ? h : a).x;
-        keeperX += (tx - keeperX) * Math.min(1, dt * 1.3);
-        keeper.position.set(keeperX, 15 + Math.sin(t * 2) * 1.5, -71);
-        if (!holder && qf.position.distanceTo(keeper.position) < 2.4 && qv.z < 0) {
-          qv.z *= -0.6;
-          qv.x += rnd(-6, 6);
-          sfx("hit");
-          toast("SAVED by the keeper!");
-        }
-        for (const b of bl) {
-          b.cd -= dt;
-          const p2 = W2.players[Math.floor(t / 6) % W2.players.length];
-          const d = V(p2.x, p2.y + 1, p2.z).sub(b.m.position);
-          b.v.addScaledVector(d.normalize(), dt * (b.cd > 0 ? 4 : 18));
-          b.v.multiplyScalar(0.985);
-          b.m.position.addScaledVector(b.v, dt);
-          for (const q of W2.players) if (b.m.position.distanceTo(V(q.x, q.y + 1, q.z)) < 1.3 && b.cd <= 0) {
-            b.cd = 3;
-            b.v.multiplyScalar(-1);
-            q.stun = 1;
-            q.spd = 2;
-            sfx("hit");
-            sparks(V(q.x, q.y + 1, q.z), 16777215, 16, 3);
-            if (q.ball) {
-              q.ball = 0;
-              holder = null;
-              qv.set(rnd(-4, 4), 4, rnd(-4, 4));
+          for (const h of hoops) if (Math.hypot(qf.position.x - h.x, qf.position.y - h.y) < 2 && Math.abs(qf.position.z - h.z) < 0.8) {
+            if (h.s < 0 && QM.qv.z < 0) {
+              score++;
+              prog("goals", Math.min(score, need));
+              sfx("win");
+              banner2("GOAL!", "+10 points", 1.6);
+              qf.position.set(0, 10, 0);
+              QM.qv.set(0, 0, 0);
+              if (score >= need && !W2.snitch) releaseSnitch();
+            } else if (h.s > 0 && QM.qv.z > 0) {
+              sfx("bad");
+              banner2("Slytherin score...", "Get the Quaffle back!", 1.4);
+              qf.position.set(0, 10, 0);
+              QM.qv.set(0, 0, 0);
             }
-            toast("BLUDGER! Ouch!");
           }
         }
+        QM.snitch = W2.snitch;
+        teamsUpd(T, QM, t, dt, ev);
         if (W2.snitch) snitchUpd(t, dt);
       });
       function releaseSnitch() {
