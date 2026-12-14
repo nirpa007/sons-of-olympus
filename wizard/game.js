@@ -50490,7 +50490,6 @@ void main() {
   };
 
   // src/roblox.js
-  var STYLE_LEVELS = ["letters"];
   var STY = { on: false };
   var Q = (() => {
     try {
@@ -50499,7 +50498,7 @@ void main() {
       return "";
     }
   })();
-  var styleFor = (id) => Q === "old" ? false : Q === "all" ? true : STYLE_LEVELS.includes(id);
+  var styleFor = (id) => Q !== "old";
   function clouds(W2, y0, cx, cz, n, spread) {
     const m = new MeshStandardMaterial({ color: 16777215, roughness: 1, emissive: 10532056, emissiveIntensity: 0.35, flatShading: true });
     for (let i2 = 0; i2 < n; i2++) {
@@ -50520,7 +50519,7 @@ void main() {
   }
   function styleWorld(W2, renderer2, grade2, o = {}) {
     renderer2.toneMapping = ACESFilmicToneMapping;
-    renderer2.toneMappingExposure = o.night ? 1.3 : 1.12;
+    renderer2.toneMappingExposure = o.night ? 1.3 : 1.04;
     grade2(o.night ? 1.12 : 1.25, 1.06);
     W2.root.traverse((m) => {
       if (m.isMesh && m.material && !m.isSprite && !m.isSkinnedMesh && !m.userData.player) {
@@ -50534,7 +50533,7 @@ void main() {
           if (q.normalScale) q.normalScale.multiplyScalar(0.35);
           const h = {};
           q.color.getHSL(h);
-          q.color.setHSL(h.h, Math.min(1, h.s * (o.night ? 1.2 : 1.4) + 0.04), Math.min(0.92, h.l * 1.06 + 0.02));
+          q.color.setHSL(h.h, Math.min(0.82, h.s * (o.night ? 1.12 : 1.22) + 0.03), Math.min(0.92, h.l * 1.05 + 0.02));
           if (q.emissive && q.emissiveIntensity > 0) q.emissiveIntensity *= 1.4;
         }
         m.castShadow = true;
@@ -50624,18 +50623,18 @@ void main() {
       x2.fillRect(0, 0, S, S);
     };
     if (kind === "stone" || kind === "rock") {
-      bg("#2c3446");
-      blocks(x2, S, S, 6, 4, [222, 22, 52], 10, { vary: 1 });
+      bg("#3a3a44");
+      blocks(x2, S, S, 6, 4, [220, 10, 56], 9, { vary: 1 });
     } else if (kind === "brick") {
       bg("#4a2a22");
-      blocks(x2, S, S, 10, 4, [12, 52, 46], 8, { round: 5 });
+      blocks(x2, S, S, 10, 4, [14, 38, 46], 8, { round: 5 });
     } else if (kind === "flag") {
-      bg("#7a7a84");
-      const n = 7;
+      bg("#8a857c");
+      const n = 4;
       for (let i2 = 0; i2 < n; i2++) for (let j = 0; j < n; j++) {
         const cx = (i2 + 0.5 + rnd(-0.2, 0.2)) * S / n, cy = (j + 0.5 + rnd(-0.2, 0.2)) * S / n;
-        const L = rnd(70, 82);
-        x2.fillStyle = hsl(rnd(200, 230), 12, L);
+        const L = rnd(68, 78);
+        x2.fillStyle = hsl(rnd(30, 45), 9, L);
         x2.beginPath();
         const k = 6;
         for (let a = 0; a < k; a++) {
@@ -50646,13 +50645,16 @@ void main() {
         x2.fill();
       }
     } else if (kind === "cobble") {
-      bg("#3a3a40");
-      for (let i2 = 0; i2 < 220; i2++) {
-        const L = rnd(52, 70);
-        x2.fillStyle = hsl(rnd(25, 40), 14, L);
+      bg("#5a564e");
+      const n = 8;
+      for (let i2 = 0; i2 < n; i2++) for (let j = 0; j < n; j++) {
+        const L = rnd(58, 70);
+        x2.fillStyle = hsl(rnd(28, 40), 10, L);
         x2.beginPath();
-        x2.ellipse(rnd(0, S), rnd(0, S), rnd(14, 24), rnd(10, 18), rnd(0, 3), 0, Math.PI * 2);
+        x2.roundRect(i2 * S / n + 4 + j % 2 * S / n / 2 - S / n / 4, j * S / n + 4, S / n - 8, S / n - 8, 14);
         x2.fill();
+        x2.fillStyle = "rgba(255,255,255,.12)";
+        x2.fillRect(i2 * S / n + 10 + j % 2 * S / n / 2 - S / n / 4, j * S / n + 8, S / n - 20, 6);
       }
     } else if (kind === "wood") {
       bg("#3a2214");
@@ -70400,14 +70402,14 @@ void main() {
         let base;
         if (h < -1.5) base = c.setRGB(0.42, 0.38, 0.3);
         else if (onRoad(x2, z, 3.6)) base = c.setRGB(0.55, 0.46, 0.34);
-        else if (sl > 2.2 || h > 34) base = c.setRGB(0.42, 0.42, 0.42);
+        else if (sl > 2.2 || h > 34) base = STY.on ? h > 34 && sl < 2.2 ? c.setRGB(0.24 + vn(x2 * 0.03, z * 0.03) * 0.08, 0.42, 0.2) : c.setRGB(0.5, 0.44, 0.38) : c.setRGB(0.42, 0.42, 0.42);
         else {
           const v = vn(x2 * 0.05, z * 0.05);
-          base = c.setRGB(0.2 + v * 0.1, 0.36 + v * 0.12, 0.13 + v * 0.05);
+          base = STY.on ? c.setRGB(0.24 + v * 0.1, 0.46 + v * 0.12, 0.16 + v * 0.05) : c.setRGB(0.2 + v * 0.1, 0.36 + v * 0.12, 0.13 + v * 0.05);
         }
         const hs = Math.hypot(x2 - PLACES.hogsmeade.x, z - PLACES.hogsmeade.z);
         if (hs < 95 && h > -1) base.lerp(new Color(0.92, 0.94, 0.98), 1 - smt(60, 95, hs));
-        if (h > 48) base.lerp(new Color(0.95, 0.96, 1), smt(48, 60, h));
+        if (h > (STY.on ? 66 : 48)) base.lerp(new Color(0.95, 0.96, 1), STY.on ? smt(66, 78, h) : smt(48, 60, h));
         col[i2 * 3] = base.r;
         col[i2 * 3 + 1] = base.g;
         col[i2 * 3 + 2] = base.b;
