@@ -51052,8 +51052,20 @@ void main() {
         }
       }
     }
+    A.guard = null;
+    try {
+      const gg = await GL.loadAsync(Q + "npc_guard.glb");
+      gg.scene.traverse((o) => {
+        if (o.isMesh) {
+          o.castShadow = true;
+          o.frustumCulled = false;
+        }
+      });
+      A.guard = gg.scene;
+    } catch (e) {
+    }
     A.npc = [];
-    await Promise.all(["npc_remy", "npc_ch07", "npc_ch06", "npc_ch39", "npc_ch22", "npc_ch21", "npc_ch31"].map(async (n) => {
+    await Promise.all(["npc_remy", "npc_ch07", "npc_ch06", "npc_ch39", "npc_ch22", "npc_ch21", "npc_ch31", "npc_ch08"].map(async (n) => {
       try {
         const g = await GL.loadAsync(Q + n + ".glb");
         g.scene.traverse((o) => {
@@ -57180,6 +57192,51 @@ void main() {
         }
       } });
     });
+    if (A.guard && A.npcClips && A.npcClips.idle) {
+      [[-14, Cs.z + 8, 0], [14, Cs.z + 8, 0], [-34, Cs.z - 4, 0.6], [34, Cs.z - 4, -0.6]].forEach(([x2, z, ry], i2) => {
+        const o = cloneScene(A.guard);
+        const b = new Box3().setFromObject(A.guard);
+        o.scale.setScalar(2.05 / Math.max(0.01, b.max.y - b.min.y));
+        const y = g(x2, z);
+        o.position.set(x2, y, z);
+        o.rotation.y = ry;
+        R.add(o);
+        cyl(R, 0.6, 0.7, 0.3, mat(6974058, { roughness: 0.8 }), x2, y + 0.15, z, 16);
+        o.position.y = y + 0.3;
+        W.circles.push({ x: x2, z, r: 0.7 });
+        const mx = new AnimationMixer(o);
+        const C2 = A.npcClips;
+        let cur = null;
+        const pl = (c) => {
+          if (!c || cur === c) return;
+          const ac = mx.clipAction(c);
+          ac.reset().fadeIn(0.4).play();
+          if (cur) mx.clipAction(cur).fadeOut(0.4);
+          cur = c;
+        };
+        pl(C2.idle);
+        let wave = 0;
+        W.upd.push((t, dt) => {
+          const p = W.players[0];
+          if (!p) return;
+          const d = Math.hypot(p.x - x2, p.z - z);
+          if (d > 60) return;
+          mx.update(dt);
+          if (wave > 0) {
+            wave -= dt;
+            pl(C2.wave);
+            if (wave <= 0) pl(C2.idle);
+          }
+          const want = d < 8 ? Math.atan2(p.x - x2, p.z - z) : ry;
+          o.rotation.y += Math.atan2(Math.sin(want - o.rotation.y), Math.cos(want - o.rotation.y)) * Math.min(1, dt * 1.5);
+        });
+        fun({ x: x2, z, y0: y, r: 2.2, label: "KNOCK ON THE ARMOUR", use(p) {
+          wave = 2.6;
+          sfx("step");
+          toast(['\u{1F4AC} Clank! "Halt! Who goes there? ...Oh, a first-year. Carry on."', '\u{1F4AC} The helmet creaks: "Mind the moving staircases, young one!"', "\u{1F4AC} Clank clank. The knight waves his metal glove at you.", '\u{1F4AC} "I have guarded this castle for five hundred years. My knees are very rusty."'][i2]);
+        } });
+      });
+    }
     people([[H.x, H.z, 28, 8, "wizard"], [Cs.x, Cs.z + 12, 30, 8, "student"], [L.x, L.z + 5, 45, 6, "muggle"], [T.x, T.z, 40, 5, "muggle"]], g);
     return {};
   }
