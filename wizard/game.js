@@ -54561,7 +54561,16 @@ void main() {
       g.scale.x *= 0.82;
       g.scale.z *= 0.82;
     }
-    g.position.set(0, (p2.robeY ?? 0.12) * k, 0);
+    {
+      const nk = bone2(/Neck$/);
+      let off = p2.robeY ?? 0.12;
+      if (nk && p2.robeY == null) {
+        p2.model.updateMatrixWorld(true);
+        const ny = nk.getWorldPosition(V()).y, sy = sp.getWorldPosition(V()).y;
+        off = Math.min(0.25, Math.max(-0.1, ny - sy - 0.13));
+      }
+      g.position.set(0, off * k, 0);
+    }
     {
       p2.model.updateMatrixWorld(true);
       const q = sp.getWorldQuaternion(new Quaternion()).invert().multiply(p2.model.getWorldQuaternion(new Quaternion()));
@@ -55769,7 +55778,7 @@ void main() {
         const nx = p2.x + p2.vx * dt, nz = p2.z + p2.vz * dt;
         const o2 = W.players.find((q) => q !== p2);
         let ok = true;
-        if (W.two && o2 && W.leash) {
+        if (W.two && o2 && W.leash && W.mode === "boat") {
           const cx = (nx + o2.x) / 2, cz = (nz + o2.z) / 2;
           if (Math.hypot(nx - o2.x, nz - o2.z) > W.leash && Math.hypot(nx - o2.x, nz - o2.z) > Math.hypot(p2.x - o2.x, p2.z - o2.z)) ok = false;
         }
@@ -56016,7 +56025,7 @@ void main() {
   } catch (e) {
   }
   var camMode = () => W.mode === "fly" || W.mode === "boat" ? "MOVIE" : CAMS[CAMI][0];
-  var splitNow = () => W.two && W.players.length === 2 && !INS && W.mode !== "boat";
+  var splitNow = () => W.two && W.players.length === 2 && !INS && W.mode !== "boat" && !W.dbgLook;
   function nextCam() {
     CAMI = (CAMI + 1) % CAMS.length;
     try {
@@ -56623,7 +56632,7 @@ void main() {
       hush();
     },
     reset() {
-      const p2 = W.players[0];
+      const p2 = W.players[W.dbgP || 0];
       p2.seq = null;
       if (p2.pose) {
         p2.pose = null;
@@ -56635,7 +56644,7 @@ void main() {
       play(p2, "idle", { force: true, fade: 0 });
     },
     state() {
-      const p2 = W.players[0];
+      const p2 = W.players[W.dbgP || 0];
       return { seq: !!p2.seq, pose: !!p2.pose, modal: !!MODAL, talk: !!talking, hand: p2.handKind || null };
     }
   };
@@ -58012,7 +58021,7 @@ void main() {
       const fire = [];
       if (o.fire !== false) {
         for (let i2 = 0; i2 < 3; i2++) {
-          fire.push(B.flame(g, -0.25 + i2 * 0.25, 0.35, 0.25, 3.2 + i2 % 2));
+          fire.push(B.flame(g, -0.25 + i2 * 0.25, 0.3, 0.25, 1.5 + i2 % 2 * 0.4));
         }
         const l = new PointLight(16747072, o.int || 10, 8, 1.7);
         l.position.set(0, 0.6, 0.8);
@@ -58195,7 +58204,7 @@ void main() {
   };
   var NX = 0;
   var pickModel = (kind, want) => {
-    const pool = A.npc.filter((k) => (k.name === "npc_ch39" ? kind === "wizard" : true) && (!want || (want === "w" ? WOMEN.test(k.name) : !WOMEN.test(k.name))));
+    const pool = A.npc.filter((k) => k.name !== "npc_ch39" && (!want || (want === "w" ? WOMEN.test(k.name) : !WOMEN.test(k.name))));
     return pool.length ? pool[NX++ % pool.length] : null;
   };
   var npcReady = () => A.npc && A.npc.length && A.npcClips && A.npcClips.walk;
@@ -58206,7 +58215,7 @@ void main() {
       const pool = A.kids.filter((k2) => !o.gender || o.gender === "w" === k2.girl);
       return pool.length ? pool[NX++ % pool.length] : null;
     })() : null;
-    const K2 = KID || (o.kind === "professor" && Math.random() < 0.5 ? A.npc.find((k2) => /ch01|ch39|ch33/.test(k2.name)) || pickModel(o.kind, o.gender) : pickModel(o.kind === "professor" || o.kind === "dark" ? "wizard" : o.kind, o.gender));
+    const K2 = KID || (o.kind === "professor" && Math.random() < 0.5 ? A.npc.find((k2) => /ch01|ch33/.test(k2.name)) || pickModel(o.kind, o.gender) : pickModel(o.kind === "professor" || o.kind === "dark" ? "wizard" : o.kind, o.gender));
     if (!K2) return null;
     const own = K2.name === "npc_ch39";
     const C2 = K2.clips || A.npcClips;
@@ -61116,6 +61125,11 @@ void main() {
     robe: false,
     intro: [["hagrid", "Firs' years! Four to a boat - well, you lot get your own. No more'n two people!"], ["hagrid", "Off yeh go then. An' mind the... ah, never mind. You'll see."]],
     build(W2, two) {
+      W2.dbgStages = {};
+      try {
+        W2.dbgStages.setOff = setOff;
+      } catch (e) {
+      }
       lakeFun();
       sc2().background = new Color(395800);
       sc2().fog = new FogExp2(660520, 45e-4);
@@ -61380,6 +61394,11 @@ void main() {
     robe: false,
     intro: [["mcg", "When I call your names, you will step up to the stool, and the Sorting Hat will decide your house."]],
     build(W2, two) {
+      W2.dbgStages = {};
+      try {
+        W2.dbgStages.stairs = stairs;
+      } catch (e) {
+      }
       hallFun();
       sc2().background = new Color(658456);
       B.hemi(9081024, 2759184, 0.45);
@@ -61640,6 +61659,11 @@ void main() {
     robe: true,
     intro: [["snape", "There will be no foolish wand-waving in this class. I can teach you how to bottle fame, brew glory... if you are not as foolish as I fear."], ["snape", "Today: the Cure for Boils. The recipe is in the book. If your cauldron explodes, you start again."]],
     build(W2, two) {
+      W2.dbgStages = {};
+      try {
+        W2.dbgStages.quiz = quiz;
+      } catch (e) {
+      }
       potionsFun();
       sc2().background = new Color(329738);
       sc2().fog = new Fog(660496, 10, 34);
@@ -61856,6 +61880,19 @@ void main() {
     robe: true,
     intro: [["flit", "Now, don't forget that nice wrist movement we've been practising. Swish and flick!"], ["flit", "And say the magic words properly: Wing-GAR-dium Levi-O-sa!"]],
     build(W2, two) {
+      W2.dbgStages = {};
+      try {
+        W2.dbgStages.part2 = part2;
+      } catch (e) {
+      }
+      try {
+        W2.dbgStages.part3 = part3;
+      } catch (e) {
+      }
+      try {
+        W2.dbgStages.collectSpot = collectSpot;
+      } catch (e) {
+      }
       charmsFun();
       sc2().background = new Color(2109512);
       B.hemi(13623551, 6967344, 0.7);
@@ -62049,8 +62086,8 @@ void main() {
             W2.boxes.push(col);
           }, fall: false });
         }
-        collectSpot();
-        function collectSpot() {
+        collectSpot2();
+        function collectSpot2() {
           const t = B.thing({ x: -8.8, z: -1, y0: 2.6, r: 1.8, label: "THE TROPHY", cond: (p2) => p2.y > 2.3, use(p2, tt) {
             tt.off = true;
             W2.root.remove(tr);
@@ -62077,6 +62114,11 @@ void main() {
     robe: true,
     intro: [["hooch", "Now, I want a nice clean game, from all of you! Mount your brooms, please."], ["ron", "Remember: the Snitch is worth a hundred and fifty points. Catch it and the game is over!"]],
     build(W2, two) {
+      W2.dbgStages = {};
+      try {
+        W2.dbgStages.releaseSnitch = releaseSnitch;
+      } catch (e) {
+      }
       sc2().background = new Color(9091304);
       sc2().fog = new Fog(11061480, 80, 300);
       B.sky(3832016, 12376304, 8953952, false);
@@ -62404,6 +62446,11 @@ void main() {
     robe: true,
     intro: [["narr", "Christmas night at Hogwarts. Everyone is asleep. Snow is falling outside the tower windows..."], ["R", "There is one more present under the tree. No name on it. Just... a letter H."]],
     build(W2, two) {
+      W2.dbgStages = {};
+      try {
+        W2.dbgStages.mirror = mirror;
+      } catch (e) {
+      }
       towerFun();
       const H = HOUSES[W2.house] || HOUSES.gryffindor;
       sc3().background = new Color(395280);
@@ -62583,6 +62630,15 @@ void main() {
     robe: true,
     intro: [["hagrid", "(you remember Hagrid saying...) Fluffy's a big softie really. Jus' play him a bit o' music an' he falls right asleep! Oh... I shouldn'ta told yeh that."]],
     build(W2, two) {
+      W2.dbgStages = {};
+      try {
+        W2.dbgStages.snare = snare;
+      } catch (e) {
+      }
+      try {
+        W2.dbgStages.keys = keys;
+      } catch (e) {
+      }
       sc3().background = new Color(328968);
       sc3().fog = new Fog(657936, 14, 40);
       B.hemi(5261408, 1050632, 0.4);
@@ -63011,6 +63067,15 @@ void main() {
     robe: true,
     intro: [["R", "The chessmen are as tall as we are. And they are looking at us..."], ["S", "I think we have to win this game to get across."]],
     build(W2, two) {
+      W2.dbgStages = {};
+      try {
+        W2.dbgStages.potions = potions;
+      } catch (e) {
+      }
+      try {
+        W2.dbgStages.duel = duel;
+      } catch (e) {
+      }
       sc3().background = new Color(263176);
       sc3().fog = new Fog(526348, 16, 46);
       B.hemi(6316160, 1052688, 0.4);
@@ -63612,6 +63677,19 @@ void main() {
     seed: 11,
     intro: [["narr", "Privet Drive, in Little Whinging. In the house at number four, where the Dursleys live, it is almost midnight... and something strange is happening."], ["S", "Did you hear that? Something keeps hooting outside the window!"], ["R", "Owls! Hundreds of owls! And look, there is a present on the table, with our names on it!"]],
     build(W2, two) {
+      W2.dbgStages = {};
+      try {
+        W2.dbgStages.startHunt = startHunt;
+      } catch (e) {
+      }
+      try {
+        W2.dbgStages.storm = storm;
+      } catch (e) {
+      }
+      try {
+        W2.dbgStages.cupboard = cupboard;
+      } catch (e) {
+      }
       W2.cam = { dist: 9, h: 7, yaw: 0, pitch: 0.95, fov: 52 };
       W2.leash = 14;
       B.hemi(8425664, 3153944, 0.35);
@@ -63998,6 +64076,11 @@ void main() {
     seed: 22,
     intro: [["hagrid", "Here we are! Behind this pub is the way into Diagon Alley. Now, which brick was it... I always forget!"], ["hagrid", "I wrote it down somewhere... look for my notebook. And tap the bricks in the right order!"]],
     build(W2, two) {
+      W2.dbgStages = {};
+      try {
+        W2.dbgStages.openWall = openWall;
+      } catch (e) {
+      }
       diagonFun();
       W2.cam = { dist: 11, h: 8, yaw: 0, pitch: 0.72, fov: 55 };
       W2.leash = 16;
@@ -64317,6 +64400,19 @@ void main() {
     seed: 33,
     intro: [["narr", "King's Cross station, London. Platform nine is here, platform ten is there... but where is platform nine and three-quarters?"], ["R", "Hagrid said to walk straight at the barrier between the platforms. But which one?"]],
     build(W2, two) {
+      W2.dbgStages = {};
+      try {
+        W2.dbgStages.train = train;
+      } catch (e) {
+      }
+      try {
+        W2.dbgStages.inside = inside;
+      } catch (e) {
+      }
+      try {
+        W2.dbgStages.cards = cards;
+      } catch (e) {
+      }
       stationFun();
       W2.cam = { dist: 12, h: 8, yaw: 0, pitch: 0.7, fov: 55 };
       W2.leash = 16;
@@ -65781,11 +65877,20 @@ void main() {
       });
       el.querySelectorAll("[data-a]").forEach((b) => b.onclick = () => {
         const a = b.dataset.a;
+        try {
+          audioInit();
+        } catch (e) {
+        }
+        ;
+        sfx("spark");
         const m = ADW === "2" ? 2 : 1, so = ADW === "1r" ? 1 : 0;
         window.__mode(m, so);
         SAVE = Object.assign(blank(), { lv: 11, gold: 500, house: "gryffindor", twin: 1, spells: ["lumos", "alohomora", "leviosa", "incendio", "aguamenti", "reparo", "accio", "expelliarmus", "stupefy", "protego", "cloak", ...Object.keys(JINX)] });
         W.S = SAVE;
         closePanel();
+        $("ph0").querySelector("img").src = solo ? PORT.R : PORT.S;
+        $("ph0").querySelector("b").textContent = solo ? "ROTEM" : "SHAKED";
+        $("ph1").querySelector("img").src = PORT.R;
         if (a[0] === "q") window.__run(+a.slice(1));
         else if (a[0] === "a") window.__act(a.slice(1));
         else {
