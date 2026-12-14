@@ -51053,7 +51053,7 @@ void main() {
       }
     }
     A.npc = [];
-    await Promise.all(["npc_remy", "npc_ch07", "npc_ch06"].map(async (n) => {
+    await Promise.all(["npc_remy", "npc_ch07", "npc_ch06", "npc_ch39", "npc_ch22", "npc_ch21"].map(async (n) => {
       try {
         const g = await GL.loadAsync(Q + n + ".glb");
         g.scene.traverse((o) => {
@@ -57259,134 +57259,138 @@ void main() {
     const C2 = A.npcClips;
     let n = 0;
     const robeCols = [1315864, 1971760, 1450030, 2757652, 1714714];
-    for (const [cx, cz, r, cnt, kind] of zones) for (let i2 = 0; i2 < cnt; i2++) {
-      const K2 = A.npc[n++ % A.npc.length];
-      const o = cloneScene(K2.scene);
-      const b = new Box3().setFromObject(K2.scene);
-      const k = (kind === "student" ? 1.5 : 1.72 + rnd(-0.06, 0.06)) / Math.max(0.01, b.getSize(V()).y);
-      o.scale.setScalar(k);
-      W.root.add(o);
-      o.traverse((m) => {
-        if (m.isMesh) {
-          m.material = m.material.clone();
-          if (Math.random() < 0.5 && /Top|Shirt|Suit|Bottom|Pants/i.test(m.name + m.material.name)) m.material.color.setHSL(Math.random(), 0.25, 0.6);
-        }
-      });
-      const mx = new AnimationMixer(o);
-      let cur = null;
-      const play2 = (c) => {
-        if (!c || cur === c) return;
-        const a = mx.clipAction(c);
-        a.reset().fadeIn(0.35).play();
-        if (cur) mx.clipAction(cur).fadeOut(0.35);
-        cur = c;
-      };
-      const pick3 = () => {
-        for (let t = 0; t < 12; t++) {
-          const a = rnd(0, TAU), d = rnd(3, r);
-          const x2 = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
-          if (!W.boxes.some((B2) => B2.top > g(x2, z) + 0.5 && Math.abs(x2 - B2.x) < B2.hw + 0.6 && Math.abs(z - B2.z) < B2.hd + 0.6)) return [x2, z];
-        }
-        return [cx, cz];
-      };
-      let [px2, pz2] = pick3();
-      const st = { x: px2, z: pz2, t: pick3(), wait: rnd(0, 4), face: rnd(0, TAU), talk: 0 };
-      const C = { x: px2, z: pz2, r: 0.4 };
-      W.circles.push(C);
-      if (kind !== "muggle") {
-        o.updateMatrixWorld(true);
-        const fake = { model: o };
-        try {
-          addRobe(fake);
-          (fake.robeParts || []).forEach((p) => p.traverse((m) => {
-            if (m.isMesh && m.material && /101014|141418/.test(m.material.color.getHexString())) {
-            }
-          }));
-        } catch (e) {
-        }
-        let hb = null;
-        o.traverse((q) => {
-          if (!hb && q.isBone && /Head$/.test(q.name)) hb = q;
+    for (const [cx, cz, r, cnt, kind] of zones) {
+      const pool = A.npc.filter((k) => k.name === "npc_ch39" ? kind === "wizard" : true);
+      for (let i2 = 0; i2 < cnt; i2++) {
+        const K2 = pool[n++ % pool.length];
+        const own = K2.name === "npc_ch39";
+        const o = cloneScene(K2.scene);
+        const b = new Box3().setFromObject(K2.scene);
+        const k = (kind === "student" ? 1.5 : 1.72 + rnd(-0.06, 0.06)) / Math.max(0.01, b.getSize(V()).y);
+        o.scale.setScalar(k);
+        W.root.add(o);
+        o.traverse((m) => {
+          if (m.isMesh) {
+            m.material = m.material.clone();
+            if (Math.random() < 0.5 && /Top|Shirt|Suit|Bottom|Pants/i.test(m.name + m.material.name)) m.material.color.setHSL(Math.random(), 0.25, 0.6);
+          }
         });
-        if (hb && kind === "wizard" && Math.random() < 0.7) {
-          const hg = new Group();
-          const hm = mat(robeCols[i2 % 5], { roughness: 0.85 });
-          cyl(hg, 0.34, 0.34, 0.03, hm, 0, 0, 0, 20);
-          const cn = mesh(hg, new ConeGeometry(0.19, 0.55, 18), hm, 0, 0.29, 0);
-          cn.rotation.z = rnd(-0.2, 0.2);
-          const ws = V();
-          hb.getWorldScale(ws);
-          hg.scale.setScalar(1 / ws.x * k);
-          hg.position.y = 0.19 / ws.y * k;
-          hb.add(hg);
-        }
-      }
-      const lines = kind === "muggle" ? MUGGLE_L : kind === "student" ? STU_L : WIZ_L;
-      const who3 = kind === "muggle" ? K2.name === "npc_ch07" ? "A MUGGLE LADY" : K2.name === "npc_ch06" ? "A MUGGLE TEENAGER" : "A MUGGLE MAN" : kind === "student" ? "A STUDENT" : K2.name === "npc_ch07" ? "A WITCH" : "A WIZARD";
-      const T = fun({ x: st.x, z: st.z, r: 1.8, label: "TALK TO " + who3, use(p) {
-        st.wait = 4;
-        st.talk = 3.5;
-        st.face = Math.atan2(p.x - st.x, p.z - st.z);
-        toast("\u{1F4AC} " + who3.replace(/^A /, "").toLowerCase().replace(/^./, (c) => c.toUpperCase()) + ": " + lines[Math.floor(Math.random() * lines.length)]);
-        sfx("pick");
-      } });
-      let far = 0;
-      W.upd.push((t, dt) => {
-        const p0 = W.players[0];
-        const dd = p0 ? Math.hypot(p0.x - st.x, p0.z - st.z) : 0;
-        o.visible = dd < 140;
-        if (dd > 90) {
-          far += dt;
-          if (far < 0.5) return;
-          dt = far;
-          far = 0;
-        }
-        mx.update(dt);
-        if (st.talk > 0) {
-          st.talk -= dt;
-          play2(Math.random() < 0.5 && C2.talk ? C2.talk : C2.talk || C2.idle);
-        }
-        if (st.wait > 0) {
-          st.wait -= dt;
-          if (st.talk <= 0) {
-            const nearP = W.players.some((q) => Math.hypot(q.x - st.x, q.z - st.z) < 3);
-            play2(nearP && C2.wave ? C2.wave : C2.idle);
+        const mx = new AnimationMixer(o);
+        let cur = null;
+        const play2 = (c) => {
+          if (!c || cur === c) return;
+          const a = mx.clipAction(c);
+          a.reset().fadeIn(0.35).play();
+          if (cur) mx.clipAction(cur).fadeOut(0.35);
+          cur = c;
+        };
+        const pick3 = () => {
+          for (let t = 0; t < 12; t++) {
+            const a = rnd(0, TAU), d = rnd(3, r);
+            const x2 = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
+            if (!W.boxes.some((B2) => B2.top > g(x2, z) + 0.5 && Math.abs(x2 - B2.x) < B2.hw + 0.6 && Math.abs(z - B2.z) < B2.hd + 0.6)) return [x2, z];
           }
-          if (st.wait <= 0) st.t = pick3();
-        } else {
-          const dx = st.t[0] - st.x, dz2 = st.t[1] - st.z, d = Math.hypot(dx, dz2);
-          for (const p of W.players) {
-            const ex = st.x - p.x, ez = st.z - p.z, ed = Math.hypot(ex, ez);
-            if (ed < 1.2 && ed > 0.01) {
-              st.wait = 2;
-              st.face = Math.atan2(-ex, -ez);
+          return [cx, cz];
+        };
+        let [px2, pz2] = pick3();
+        const st = { x: px2, z: pz2, t: pick3(), wait: rnd(0, 4), face: rnd(0, TAU), talk: 0 };
+        const C = { x: px2, z: pz2, r: 0.4 };
+        W.circles.push(C);
+        if (kind !== "muggle") {
+          o.updateMatrixWorld(true);
+          const fake = { model: o };
+          try {
+            if (!own) addRobe(fake);
+            (fake.robeParts || []).forEach((p) => p.traverse((m) => {
+              if (m.isMesh && m.material && /101014|141418/.test(m.material.color.getHexString())) {
+              }
+            }));
+          } catch (e) {
+          }
+          let hb = null;
+          o.traverse((q) => {
+            if (!hb && q.isBone && /Head$/.test(q.name)) hb = q;
+          });
+          if (hb && kind === "wizard" && (own || Math.random() < 0.7)) {
+            const hg = new Group();
+            const hm = mat(robeCols[i2 % 5], { roughness: 0.85 });
+            cyl(hg, 0.34, 0.34, 0.03, hm, 0, 0, 0, 20);
+            const cn = mesh(hg, new ConeGeometry(0.19, 0.55, 18), hm, 0, 0.29, 0);
+            cn.rotation.z = rnd(-0.2, 0.2);
+            const ws = V();
+            hb.getWorldScale(ws);
+            hg.scale.setScalar(1 / ws.x * k);
+            hg.position.y = 0.19 / ws.y * k;
+            hb.add(hg);
+          }
+        }
+        const lines = kind === "muggle" ? MUGGLE_L : kind === "student" ? STU_L : WIZ_L;
+        const who3 = kind === "muggle" ? /ch07|ch22|ch21/.test(K2.name) ? "A MUGGLE LADY" : K2.name === "npc_ch06" ? "A MUGGLE TEENAGER" : "A MUGGLE MAN" : kind === "student" ? "A STUDENT" : /ch07|ch22|ch21/.test(K2.name) ? "A WITCH" : own ? "AN OLD WIZARD" : "A WIZARD";
+        const T = fun({ x: st.x, z: st.z, r: 1.8, label: "TALK TO " + who3, use(p) {
+          st.wait = 4;
+          st.talk = 3.5;
+          st.face = Math.atan2(p.x - st.x, p.z - st.z);
+          toast("\u{1F4AC} " + who3.replace(/^A /, "").toLowerCase().replace(/^./, (c) => c.toUpperCase()) + ": " + lines[Math.floor(Math.random() * lines.length)]);
+          sfx("pick");
+        } });
+        let far = 0;
+        W.upd.push((t, dt) => {
+          const p0 = W.players[0];
+          const dd = p0 ? Math.hypot(p0.x - st.x, p0.z - st.z) : 0;
+          o.visible = dd < 140;
+          if (dd > 90) {
+            far += dt;
+            if (far < 0.5) return;
+            dt = far;
+            far = 0;
+          }
+          mx.update(dt);
+          if (st.talk > 0) {
+            st.talk -= dt;
+            play2(Math.random() < 0.5 && C2.talk ? C2.talk : C2.talk || C2.idle);
+          }
+          if (st.wait > 0) {
+            st.wait -= dt;
+            if (st.talk <= 0) {
+              const nearP = W.players.some((q) => Math.hypot(q.x - st.x, q.z - st.z) < 3);
+              play2(nearP && C2.wave ? C2.wave : C2.idle);
             }
-          }
-          if (d < 0.4) {
-            st.wait = rnd(2, 7);
+            if (st.wait <= 0) st.t = pick3();
           } else {
-            play2(C2.walk);
-            const v = Math.min(d, 1.25 * dt);
-            const nx = st.x + dx / d * v, nz = st.z + dz2 / d * v;
-            if (W.boxes.some((B2) => B2.top > g(nx, nz) + 0.5 && Math.abs(nx - B2.x) < B2.hw + 0.3 && Math.abs(nz - B2.z) < B2.hd + 0.3)) {
-              st.t = pick3();
-              st.wait = 0.5;
-            } else {
-              st.x = nx;
-              st.z = nz;
+            const dx = st.t[0] - st.x, dz2 = st.t[1] - st.z, d = Math.hypot(dx, dz2);
+            for (const p of W.players) {
+              const ex = st.x - p.x, ez = st.z - p.z, ed = Math.hypot(ex, ez);
+              if (ed < 1.2 && ed > 0.01) {
+                st.wait = 2;
+                st.face = Math.atan2(-ex, -ez);
+              }
             }
-            const f = Math.atan2(dx, dz2);
-            st.face += Math.atan2(Math.sin(f - st.face), Math.cos(f - st.face)) * Math.min(1, dt * 5);
+            if (d < 0.4) {
+              st.wait = rnd(2, 7);
+            } else {
+              play2(C2.walk);
+              const v = Math.min(d, 1.25 * dt);
+              const nx = st.x + dx / d * v, nz = st.z + dz2 / d * v;
+              if (W.boxes.some((B2) => B2.top > g(nx, nz) + 0.5 && Math.abs(nx - B2.x) < B2.hw + 0.3 && Math.abs(nz - B2.z) < B2.hd + 0.3)) {
+                st.t = pick3();
+                st.wait = 0.5;
+              } else {
+                st.x = nx;
+                st.z = nz;
+              }
+              const f = Math.atan2(dx, dz2);
+              st.face += Math.atan2(Math.sin(f - st.face), Math.cos(f - st.face)) * Math.min(1, dt * 5);
+            }
           }
-        }
-        o.position.set(st.x, g(st.x, st.z), st.z);
-        o.rotation.y = st.face;
-        C.x = st.x;
-        C.z = st.z;
-        T.x = st.x;
-        T.z = st.z;
-        T.y0 = o.position.y;
-      });
+          o.position.set(st.x, g(st.x, st.z), st.z);
+          o.rotation.y = st.face;
+          C.x = st.x;
+          C.z = st.z;
+          T.x = st.x;
+          T.z = st.z;
+          T.y0 = o.position.y;
+        });
+      }
     }
   }
 
