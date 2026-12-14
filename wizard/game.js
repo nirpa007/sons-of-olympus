@@ -58005,7 +58005,7 @@ void main() {
       box(g, 0.05, h, 0.06, fm, 0, 0, 0);
       box(g, w, 0.05, 0.06, fm, 0, 0, 0);
       const sky = new MeshBasicMaterial({ map: textTex("", { bg: "#0a1430" }), color: o.col || 3166368 });
-      const pane = mesh(g, new PlaneGeometry(w, h), new MeshStandardMaterial({ color: 2241365, emissive: o.col || 2771600, emissiveIntensity: 0.9, roughness: 0.1, metalness: 0.3 }), 0, 0, -0.03, 0, false);
+      const pane = mesh(g, new PlaneGeometry(w, h), new MeshStandardMaterial({ color: 2241365, emissive: o.col || 2771600, emissiveIntensity: 0.9, roughness: 0.1, metalness: 0.3 }), 0, 0, 0, 0, false);
       const gl = glow(9087231, w * 1.4, 0.25);
       gl.position.z = 0.3;
       g.add(gl);
