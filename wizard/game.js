@@ -51053,7 +51053,7 @@ void main() {
       }
     }
     A.npc = [];
-    await Promise.all(["npc_remy", "npc_ch07", "npc_ch06", "npc_ch39", "npc_ch22", "npc_ch21"].map(async (n) => {
+    await Promise.all(["npc_remy", "npc_ch07", "npc_ch06", "npc_ch39", "npc_ch22", "npc_ch21", "npc_ch31"].map(async (n) => {
       try {
         const g = await GL.loadAsync(Q + n + ".glb");
         g.scene.traverse((o) => {
