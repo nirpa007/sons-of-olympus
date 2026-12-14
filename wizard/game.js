@@ -51053,7 +51053,7 @@ void main() {
       }
     }
     A.npc = [];
-    await Promise.all(["npc_remy", "npc_ch07"].map(async (n) => {
+    await Promise.all(["npc_remy", "npc_ch07", "npc_ch06"].map(async (n) => {
       try {
         const g = await GL.loadAsync(Q + n + ".glb");
         g.scene.traverse((o) => {
@@ -57322,7 +57322,7 @@ void main() {
         }
       }
       const lines = kind === "muggle" ? MUGGLE_L : kind === "student" ? STU_L : WIZ_L;
-      const who3 = kind === "muggle" ? K2.name === "npc_ch07" ? "A MUGGLE LADY" : "A MUGGLE MAN" : kind === "student" ? "A STUDENT" : K2.name === "npc_ch07" ? "A WITCH" : "A WIZARD";
+      const who3 = kind === "muggle" ? K2.name === "npc_ch07" ? "A MUGGLE LADY" : K2.name === "npc_ch06" ? "A MUGGLE TEENAGER" : "A MUGGLE MAN" : kind === "student" ? "A STUDENT" : K2.name === "npc_ch07" ? "A WITCH" : "A WIZARD";
       const T = fun({ x: st.x, z: st.z, r: 1.8, label: "TALK TO " + who3, use(p) {
         st.wait = 4;
         st.talk = 3.5;
