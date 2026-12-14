@@ -8493,13 +8493,13 @@
   };
   var _hslA = { h: 0, s: 0, l: 0 };
   var _hslB = { h: 0, s: 0, l: 0 };
-  function hue2rgb(p, q, t) {
+  function hue2rgb(p2, q, t) {
     if (t < 0) t += 1;
     if (t > 1) t -= 1;
-    if (t < 1 / 6) return p + (q - p) * 6 * t;
+    if (t < 1 / 6) return p2 + (q - p2) * 6 * t;
     if (t < 1 / 2) return q;
-    if (t < 2 / 3) return p + (q - p) * 6 * (2 / 3 - t);
-    return p;
+    if (t < 2 / 3) return p2 + (q - p2) * 6 * (2 / 3 - t);
+    return p2;
   }
   var Color = class {
     /**
@@ -8603,11 +8603,11 @@
       if (s === 0) {
         this.r = this.g = this.b = l;
       } else {
-        const p = l <= 0.5 ? l * (1 + s) : l + s - l * s;
-        const q = 2 * l - p;
-        this.r = hue2rgb(q, p, h + 1 / 3);
-        this.g = hue2rgb(q, p, h);
-        this.b = hue2rgb(q, p, h - 1 / 3);
+        const p2 = l <= 0.5 ? l * (1 + s) : l + s - l * s;
+        const q = 2 * l - p2;
+        this.r = hue2rgb(q, p2, h + 1 / 3);
+        this.g = hue2rgb(q, p2, h);
+        this.b = hue2rgb(q, p2, h - 1 / 3);
       }
       ColorManagement.colorSpaceToWorking(this, colorSpace);
       return this;
@@ -9534,18 +9534,18 @@
      * @param {Vector3} target - The target vector that is used to store the method's result.
      * @return {Vector3} The closest point on the triangle.
      */
-    closestPointToPoint(p, target) {
+    closestPointToPoint(p2, target) {
       const a = this.a, b = this.b, c = this.c;
       let v, w;
       _vab.subVectors(b, a);
       _vac.subVectors(c, a);
-      _vap.subVectors(p, a);
+      _vap.subVectors(p2, a);
       const d1 = _vab.dot(_vap);
       const d2 = _vac.dot(_vap);
       if (d1 <= 0 && d2 <= 0) {
         return target.copy(a);
       }
-      _vbp.subVectors(p, b);
+      _vbp.subVectors(p2, b);
       const d3 = _vab.dot(_vbp);
       const d4 = _vac.dot(_vbp);
       if (d3 >= 0 && d4 <= d3) {
@@ -9556,7 +9556,7 @@
         v = d1 / (d1 - d3);
         return target.copy(a).addScaledVector(_vab, v);
       }
-      _vcp.subVectors(p, c);
+      _vcp.subVectors(p2, c);
       const d5 = _vab.dot(_vcp);
       const d6 = _vac.dot(_vcp);
       if (d6 >= 0 && d5 <= d6) {
@@ -14675,21 +14675,21 @@
      */
     pose() {
       for (let i2 = 0, il = this.bones.length; i2 < il; i2++) {
-        const bone = this.bones[i2];
-        if (bone) {
-          bone.matrixWorld.copy(this.boneInverses[i2]).invert();
+        const bone2 = this.bones[i2];
+        if (bone2) {
+          bone2.matrixWorld.copy(this.boneInverses[i2]).invert();
         }
       }
       for (let i2 = 0, il = this.bones.length; i2 < il; i2++) {
-        const bone = this.bones[i2];
-        if (bone) {
-          if (bone.parent && bone.parent.isBone) {
-            bone.matrix.copy(bone.parent.matrixWorld).invert();
-            bone.matrix.multiply(bone.matrixWorld);
+        const bone2 = this.bones[i2];
+        if (bone2) {
+          if (bone2.parent && bone2.parent.isBone) {
+            bone2.matrix.copy(bone2.parent.matrixWorld).invert();
+            bone2.matrix.multiply(bone2.matrixWorld);
           } else {
-            bone.matrix.copy(bone.matrixWorld);
+            bone2.matrix.copy(bone2.matrixWorld);
           }
-          bone.matrix.decompose(bone.position, bone.quaternion, bone.scale);
+          bone2.matrix.decompose(bone2.position, bone2.quaternion, bone2.scale);
         }
       }
     }
@@ -14744,9 +14744,9 @@
      */
     getBoneByName(name) {
       for (let i2 = 0, il = this.bones.length; i2 < il; i2++) {
-        const bone = this.bones[i2];
-        if (bone.name === name) {
-          return bone;
+        const bone2 = this.bones[i2];
+        if (bone2.name === name) {
+          return bone2;
         }
       }
       return void 0;
@@ -14776,12 +14776,12 @@
       this.uuid = json.uuid;
       for (let i2 = 0, l = json.bones.length; i2 < l; i2++) {
         const uuid = json.bones[i2];
-        let bone = bones[uuid];
-        if (bone === void 0) {
+        let bone2 = bones[uuid];
+        if (bone2 === void 0) {
           warn("Skeleton: No bone found with UUID:", uuid);
-          bone = new Bone();
+          bone2 = new Bone();
         }
-        this.bones.push(bone);
+        this.bones.push(bone2);
         this.boneInverses.push(new Matrix4().fromArray(json.boneInverses[i2]));
       }
       this.init();
@@ -14807,8 +14807,8 @@
       const bones = this.bones;
       const boneInverses = this.boneInverses;
       for (let i2 = 0, l = bones.length; i2 < l; i2++) {
-        const bone = bones[i2];
-        data.bones.push(bone.uuid);
+        const bone2 = bones[i2];
+        data.bones.push(bone2.uuid);
         const boneInverse = boneInverses[i2];
         data.boneInverses.push(boneInverse.toArray());
       }
@@ -18288,8 +18288,8 @@
       let current, last2 = this.getPoint(0);
       let sum = 0;
       cache.push(0);
-      for (let p = 1; p <= divisions; p++) {
-        current = this.getPoint(p / divisions);
+      for (let p2 = 1; p2 <= divisions; p2++) {
+        current = this.getPoint(p2 / divisions);
         sum += current.distanceTo(last2);
         cache.push(sum);
         last2 = current;
@@ -18681,9 +18681,9 @@
       const point = optionalTarget;
       const points = this.points;
       const l = points.length;
-      const p = (l - (this.closed ? 0 : 1)) * t;
-      let intPoint = Math.floor(p);
-      let weight = p - intPoint;
+      const p2 = (l - (this.closed ? 0 : 1)) * t;
+      let intPoint = Math.floor(p2);
+      let weight = p2 - intPoint;
       if (this.closed) {
         intPoint += intPoint > 0 ? 0 : (Math.floor(Math.abs(intPoint) / l) + 1) * l;
       } else if (weight === 0 && intPoint === l - 1) {
@@ -18698,7 +18698,7 @@
         p0 = tmp2;
       }
       const p1 = points[intPoint % l];
-      const p2 = points[(intPoint + 1) % l];
+      const p22 = points[(intPoint + 1) % l];
       if (this.closed || intPoint + 2 < l) {
         p3 = points[(intPoint + 2) % l];
       } else {
@@ -18708,18 +18708,18 @@
       if (this.curveType === "centripetal" || this.curveType === "chordal") {
         const pow = this.curveType === "chordal" ? 0.5 : 0.25;
         let dt0 = Math.pow(p0.distanceToSquared(p1), pow);
-        let dt1 = Math.pow(p1.distanceToSquared(p2), pow);
-        let dt2 = Math.pow(p2.distanceToSquared(p3), pow);
+        let dt1 = Math.pow(p1.distanceToSquared(p22), pow);
+        let dt2 = Math.pow(p22.distanceToSquared(p3), pow);
         if (dt1 < 1e-4) dt1 = 1;
         if (dt0 < 1e-4) dt0 = dt1;
         if (dt2 < 1e-4) dt2 = dt1;
-        px.initNonuniformCatmullRom(p0.x, p1.x, p2.x, p3.x, dt0, dt1, dt2);
-        py.initNonuniformCatmullRom(p0.y, p1.y, p2.y, p3.y, dt0, dt1, dt2);
-        pz.initNonuniformCatmullRom(p0.z, p1.z, p2.z, p3.z, dt0, dt1, dt2);
+        px.initNonuniformCatmullRom(p0.x, p1.x, p22.x, p3.x, dt0, dt1, dt2);
+        py.initNonuniformCatmullRom(p0.y, p1.y, p22.y, p3.y, dt0, dt1, dt2);
+        pz.initNonuniformCatmullRom(p0.z, p1.z, p22.z, p3.z, dt0, dt1, dt2);
       } else if (this.curveType === "catmullrom") {
-        px.initCatmullRom(p0.x, p1.x, p2.x, p3.x, this.tension);
-        py.initCatmullRom(p0.y, p1.y, p2.y, p3.y, this.tension);
-        pz.initCatmullRom(p0.z, p1.z, p2.z, p3.z, this.tension);
+        px.initCatmullRom(p0.x, p1.x, p22.x, p3.x, this.tension);
+        py.initCatmullRom(p0.y, p1.y, p22.y, p3.y, this.tension);
+        pz.initCatmullRom(p0.z, p1.z, p22.z, p3.z, this.tension);
       }
       point.set(
         px.calc(weight),
@@ -18772,32 +18772,32 @@
     const t3 = t * t2;
     return (2 * p1 - 2 * p2 + v0 + v1) * t3 + (-3 * p1 + 3 * p2 - 2 * v0 - v1) * t2 + v0 * t + p1;
   }
-  function QuadraticBezierP0(t, p) {
+  function QuadraticBezierP0(t, p2) {
     const k = 1 - t;
-    return k * k * p;
+    return k * k * p2;
   }
-  function QuadraticBezierP1(t, p) {
-    return 2 * (1 - t) * t * p;
+  function QuadraticBezierP1(t, p2) {
+    return 2 * (1 - t) * t * p2;
   }
-  function QuadraticBezierP2(t, p) {
-    return t * t * p;
+  function QuadraticBezierP2(t, p2) {
+    return t * t * p2;
   }
   function QuadraticBezier(t, p0, p1, p2) {
     return QuadraticBezierP0(t, p0) + QuadraticBezierP1(t, p1) + QuadraticBezierP2(t, p2);
   }
-  function CubicBezierP0(t, p) {
+  function CubicBezierP0(t, p2) {
     const k = 1 - t;
-    return k * k * k * p;
+    return k * k * k * p2;
   }
-  function CubicBezierP1(t, p) {
+  function CubicBezierP1(t, p2) {
     const k = 1 - t;
-    return 3 * k * k * t * p;
+    return 3 * k * k * t * p2;
   }
-  function CubicBezierP2(t, p) {
-    return 3 * (1 - t) * t * t * p;
+  function CubicBezierP2(t, p2) {
+    return 3 * (1 - t) * t * t * p2;
   }
-  function CubicBezierP3(t, p) {
-    return t * t * t * p;
+  function CubicBezierP3(t, p2) {
+    return t * t * t * p2;
   }
   function CubicBezier(t, p0, p1, p2, p3) {
     return CubicBezierP0(t, p0) + CubicBezierP1(t, p1) + CubicBezierP2(t, p2) + CubicBezierP3(t, p3);
@@ -19172,16 +19172,16 @@
     getPoint(t, optionalTarget = new Vector2()) {
       const point = optionalTarget;
       const points = this.points;
-      const p = (points.length - 1) * t;
-      const intPoint = Math.floor(p);
-      const weight = p - intPoint;
+      const p2 = (points.length - 1) * t;
+      const intPoint = Math.floor(p2);
+      const weight = p2 - intPoint;
       const p0 = points[intPoint === 0 ? intPoint : intPoint - 1];
       const p1 = points[intPoint];
-      const p2 = points[intPoint > points.length - 2 ? points.length - 1 : intPoint + 1];
+      const p22 = points[intPoint > points.length - 2 ? points.length - 1 : intPoint + 1];
       const p3 = points[intPoint > points.length - 3 ? points.length - 1 : intPoint + 2];
       point.set(
-        CatmullRom(weight, p0.x, p1.x, p2.x, p3.x),
-        CatmullRom(weight, p0.y, p1.y, p2.y, p3.y)
+        CatmullRom(weight, p0.x, p1.x, p22.x, p3.x),
+        CatmullRom(weight, p0.y, p1.y, p22.y, p3.y)
       );
       return point;
     }
@@ -19697,18 +19697,18 @@
   function filterPoints(start, end) {
     if (!start) return start;
     if (!end) end = start;
-    let p = start, again;
+    let p2 = start, again;
     do {
       again = false;
-      if (!p.steiner && (equals(p, p.next) || area(p.prev, p, p.next) === 0)) {
-        removeNode(p);
-        p = end = p.prev;
-        if (p === p.next) break;
+      if (!p2.steiner && (equals(p2, p2.next) || area(p2.prev, p2, p2.next) === 0)) {
+        removeNode(p2);
+        p2 = end = p2.prev;
+        if (p2 === p2.next) break;
         again = true;
       } else {
-        p = p.next;
+        p2 = p2.next;
       }
-    } while (again || p !== end);
+    } while (again || p2 !== end);
     return end;
   }
   function earcutLinked(ear, triangles, dim, minX, minY, invSize, pass) {
@@ -19744,10 +19744,10 @@
     if (area(a, b, c) >= 0) return false;
     const ax = a.x, bx = b.x, cx = c.x, ay = a.y, by = b.y, cy = c.y;
     const x0 = Math.min(ax, bx, cx), y0 = Math.min(ay, by, cy), x1 = Math.max(ax, bx, cx), y1 = Math.max(ay, by, cy);
-    let p = c.next;
-    while (p !== a) {
-      if (p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1 && pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, p.x, p.y) && area(p.prev, p, p.next) >= 0) return false;
-      p = p.next;
+    let p2 = c.next;
+    while (p2 !== a) {
+      if (p2.x >= x0 && p2.x <= x1 && p2.y >= y0 && p2.y <= y1 && pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, p2.x, p2.y) && area(p2.prev, p2, p2.next) >= 0) return false;
+      p2 = p2.next;
     }
     return true;
   }
@@ -19757,16 +19757,16 @@
     const ax = a.x, bx = b.x, cx = c.x, ay = a.y, by = b.y, cy = c.y;
     const x0 = Math.min(ax, bx, cx), y0 = Math.min(ay, by, cy), x1 = Math.max(ax, bx, cx), y1 = Math.max(ay, by, cy);
     const minZ = zOrder(x0, y0, minX, minY, invSize), maxZ = zOrder(x1, y1, minX, minY, invSize);
-    let p = ear.prevZ, n = ear.nextZ;
-    while (p && p.z >= minZ && n && n.z <= maxZ) {
-      if (p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1 && p !== a && p !== c && pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, p.x, p.y) && area(p.prev, p, p.next) >= 0) return false;
-      p = p.prevZ;
+    let p2 = ear.prevZ, n = ear.nextZ;
+    while (p2 && p2.z >= minZ && n && n.z <= maxZ) {
+      if (p2.x >= x0 && p2.x <= x1 && p2.y >= y0 && p2.y <= y1 && p2 !== a && p2 !== c && pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, p2.x, p2.y) && area(p2.prev, p2, p2.next) >= 0) return false;
+      p2 = p2.prevZ;
       if (n.x >= x0 && n.x <= x1 && n.y >= y0 && n.y <= y1 && n !== a && n !== c && pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, n.x, n.y) && area(n.prev, n, n.next) >= 0) return false;
       n = n.nextZ;
     }
-    while (p && p.z >= minZ) {
-      if (p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1 && p !== a && p !== c && pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, p.x, p.y) && area(p.prev, p, p.next) >= 0) return false;
-      p = p.prevZ;
+    while (p2 && p2.z >= minZ) {
+      if (p2.x >= x0 && p2.x <= x1 && p2.y >= y0 && p2.y <= y1 && p2 !== a && p2 !== c && pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, p2.x, p2.y) && area(p2.prev, p2, p2.next) >= 0) return false;
+      p2 = p2.prevZ;
     }
     while (n && n.z <= maxZ) {
       if (n.x >= x0 && n.x <= x1 && n.y >= y0 && n.y <= y1 && n !== a && n !== c && pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, n.x, n.y) && area(n.prev, n, n.next) >= 0) return false;
@@ -19775,18 +19775,18 @@
     return true;
   }
   function cureLocalIntersections(start, triangles) {
-    let p = start;
+    let p2 = start;
     do {
-      const a = p.prev, b = p.next.next;
-      if (!equals(a, b) && intersects(a, p, p.next, b) && locallyInside(a, b) && locallyInside(b, a)) {
-        triangles.push(a.i, p.i, b.i);
-        removeNode(p);
-        removeNode(p.next);
-        p = start = b;
+      const a = p2.prev, b = p2.next.next;
+      if (!equals(a, b) && intersects(a, p2, p2.next, b) && locallyInside(a, b) && locallyInside(b, a)) {
+        triangles.push(a.i, p2.i, b.i);
+        removeNode(p2);
+        removeNode(p2.next);
+        p2 = start = b;
       }
-      p = p.next;
-    } while (p !== start);
-    return filterPoints(p);
+      p2 = p2.next;
+    } while (p2 !== start);
+    return filterPoints(p2);
   }
   function splitEarcut(start, triangles, dim, minX, minY, invSize) {
     let a = start;
@@ -19843,69 +19843,69 @@
     return filterPoints(bridge, bridge.next);
   }
   function findHoleBridge(hole, outerNode) {
-    let p = outerNode;
+    let p2 = outerNode;
     const hx = hole.x;
     const hy = hole.y;
     let qx = -Infinity;
     let m;
-    if (equals(hole, p)) return p;
+    if (equals(hole, p2)) return p2;
     do {
-      if (equals(hole, p.next)) return p.next;
-      else if (hy <= p.y && hy >= p.next.y && p.next.y !== p.y) {
-        const x2 = p.x + (hy - p.y) * (p.next.x - p.x) / (p.next.y - p.y);
+      if (equals(hole, p2.next)) return p2.next;
+      else if (hy <= p2.y && hy >= p2.next.y && p2.next.y !== p2.y) {
+        const x2 = p2.x + (hy - p2.y) * (p2.next.x - p2.x) / (p2.next.y - p2.y);
         if (x2 <= hx && x2 > qx) {
           qx = x2;
-          m = p.x < p.next.x ? p : p.next;
+          m = p2.x < p2.next.x ? p2 : p2.next;
           if (x2 === hx) return m;
         }
       }
-      p = p.next;
-    } while (p !== outerNode);
+      p2 = p2.next;
+    } while (p2 !== outerNode);
     if (!m) return null;
     const stop = m;
     const mx = m.x;
     const my = m.y;
     let tanMin = Infinity;
-    p = m;
+    p2 = m;
     do {
-      if (hx >= p.x && p.x >= mx && hx !== p.x && pointInTriangle(hy < my ? hx : qx, hy, mx, my, hy < my ? qx : hx, hy, p.x, p.y)) {
-        const tan = Math.abs(hy - p.y) / (hx - p.x);
-        if (locallyInside(p, hole) && (tan < tanMin || tan === tanMin && (p.x > m.x || p.x === m.x && sectorContainsSector(m, p)))) {
-          m = p;
+      if (hx >= p2.x && p2.x >= mx && hx !== p2.x && pointInTriangle(hy < my ? hx : qx, hy, mx, my, hy < my ? qx : hx, hy, p2.x, p2.y)) {
+        const tan = Math.abs(hy - p2.y) / (hx - p2.x);
+        if (locallyInside(p2, hole) && (tan < tanMin || tan === tanMin && (p2.x > m.x || p2.x === m.x && sectorContainsSector(m, p2)))) {
+          m = p2;
           tanMin = tan;
         }
       }
-      p = p.next;
-    } while (p !== stop);
+      p2 = p2.next;
+    } while (p2 !== stop);
     return m;
   }
-  function sectorContainsSector(m, p) {
-    return area(m.prev, m, p.prev) < 0 && area(p.next, m, m.next) < 0;
+  function sectorContainsSector(m, p2) {
+    return area(m.prev, m, p2.prev) < 0 && area(p2.next, m, m.next) < 0;
   }
   function indexCurve(start, minX, minY, invSize) {
-    let p = start;
+    let p2 = start;
     do {
-      if (p.z === 0) p.z = zOrder(p.x, p.y, minX, minY, invSize);
-      p.prevZ = p.prev;
-      p.nextZ = p.next;
-      p = p.next;
-    } while (p !== start);
-    p.prevZ.nextZ = null;
-    p.prevZ = null;
-    sortLinked(p);
+      if (p2.z === 0) p2.z = zOrder(p2.x, p2.y, minX, minY, invSize);
+      p2.prevZ = p2.prev;
+      p2.nextZ = p2.next;
+      p2 = p2.next;
+    } while (p2 !== start);
+    p2.prevZ.nextZ = null;
+    p2.prevZ = null;
+    sortLinked(p2);
   }
   function sortLinked(list) {
     let numMerges;
     let inSize = 1;
     do {
-      let p = list;
+      let p2 = list;
       let e;
       list = null;
-      let tail = null;
+      let tail2 = null;
       numMerges = 0;
-      while (p) {
+      while (p2) {
         numMerges++;
-        let q = p;
+        let q = p2;
         let pSize = 0;
         for (let i2 = 0; i2 < inSize; i2++) {
           pSize++;
@@ -19914,23 +19914,23 @@
         }
         let qSize = inSize;
         while (pSize > 0 || qSize > 0 && q) {
-          if (pSize !== 0 && (qSize === 0 || !q || p.z <= q.z)) {
-            e = p;
-            p = p.nextZ;
+          if (pSize !== 0 && (qSize === 0 || !q || p2.z <= q.z)) {
+            e = p2;
+            p2 = p2.nextZ;
             pSize--;
           } else {
             e = q;
             q = q.nextZ;
             qSize--;
           }
-          if (tail) tail.nextZ = e;
+          if (tail2) tail2.nextZ = e;
           else list = e;
-          e.prevZ = tail;
-          tail = e;
+          e.prevZ = tail2;
+          tail2 = e;
         }
-        p = q;
+        p2 = q;
       }
-      tail.nextZ = null;
+      tail2.nextZ = null;
       inSize *= 2;
     } while (numMerges > 1);
     return list;
@@ -19949,11 +19949,11 @@
     return x2 | y << 1;
   }
   function getLeftmost(start) {
-    let p = start, leftmost = start;
+    let p2 = start, leftmost = start;
     do {
-      if (p.x < leftmost.x || p.x === leftmost.x && p.y < leftmost.y) leftmost = p;
-      p = p.next;
-    } while (p !== start);
+      if (p2.x < leftmost.x || p2.x === leftmost.x && p2.y < leftmost.y) leftmost = p2;
+      p2 = p2.next;
+    } while (p2 !== start);
     return leftmost;
   }
   function pointInTriangle(ax, ay, bx, by, cx, cy, px2, py2) {
@@ -19968,8 +19968,8 @@
     (area(a.prev, a, b.prev) || area(a, b.prev, b)) || // does not create opposite-facing sectors
     equals(a, b) && area(a.prev, a, a.next) > 0 && area(b.prev, b, b.next) > 0);
   }
-  function area(p, q, r) {
-    return (q.y - p.y) * (r.x - q.x) - (q.x - p.x) * (r.y - q.y);
+  function area(p2, q, r) {
+    return (q.y - p2.y) * (r.x - q.x) - (q.x - p2.x) * (r.y - q.y);
   }
   function equals(p1, p2) {
     return p1.x === p2.x && p1.y === p2.y;
@@ -19986,33 +19986,33 @@
     if (o4 === 0 && onSegment(p2, q1, q2)) return true;
     return false;
   }
-  function onSegment(p, q, r) {
-    return q.x <= Math.max(p.x, r.x) && q.x >= Math.min(p.x, r.x) && q.y <= Math.max(p.y, r.y) && q.y >= Math.min(p.y, r.y);
+  function onSegment(p2, q, r) {
+    return q.x <= Math.max(p2.x, r.x) && q.x >= Math.min(p2.x, r.x) && q.y <= Math.max(p2.y, r.y) && q.y >= Math.min(p2.y, r.y);
   }
   function sign(num) {
     return num > 0 ? 1 : num < 0 ? -1 : 0;
   }
   function intersectsPolygon(a, b) {
-    let p = a;
+    let p2 = a;
     do {
-      if (p.i !== a.i && p.next.i !== a.i && p.i !== b.i && p.next.i !== b.i && intersects(p, p.next, a, b)) return true;
-      p = p.next;
-    } while (p !== a);
+      if (p2.i !== a.i && p2.next.i !== a.i && p2.i !== b.i && p2.next.i !== b.i && intersects(p2, p2.next, a, b)) return true;
+      p2 = p2.next;
+    } while (p2 !== a);
     return false;
   }
   function locallyInside(a, b) {
     return area(a.prev, a, a.next) < 0 ? area(a, b, a.next) >= 0 && area(a, a.prev, b) >= 0 : area(a, b, a.prev) < 0 || area(a, a.next, b) < 0;
   }
   function middleInside(a, b) {
-    let p = a;
+    let p2 = a;
     let inside = false;
     const px2 = (a.x + b.x) / 2;
     const py2 = (a.y + b.y) / 2;
     do {
-      if (p.y > py2 !== p.next.y > py2 && p.next.y !== p.y && px2 < (p.next.x - p.x) * (py2 - p.y) / (p.next.y - p.y) + p.x)
+      if (p2.y > py2 !== p2.next.y > py2 && p2.next.y !== p2.y && px2 < (p2.next.x - p2.x) * (py2 - p2.y) / (p2.next.y - p2.y) + p2.x)
         inside = !inside;
-      p = p.next;
-    } while (p !== a);
+      p2 = p2.next;
+    } while (p2 !== a);
     return inside;
   }
   function splitPolygon(a, b) {
@@ -20028,23 +20028,23 @@
     return b2;
   }
   function insertNode(i2, x2, y, last2) {
-    const p = createNode(i2, x2, y);
+    const p2 = createNode(i2, x2, y);
     if (!last2) {
-      p.prev = p;
-      p.next = p;
+      p2.prev = p2;
+      p2.next = p2;
     } else {
-      p.next = last2.next;
-      p.prev = last2;
-      last2.next.prev = p;
-      last2.next = p;
+      p2.next = last2.next;
+      p2.prev = last2;
+      last2.next.prev = p2;
+      last2.next = p2;
     }
-    return p;
+    return p2;
   }
-  function removeNode(p) {
-    p.next.prev = p.prev;
-    p.prev.next = p.next;
-    if (p.prevZ) p.prevZ.nextZ = p.nextZ;
-    if (p.nextZ) p.nextZ.prevZ = p.prevZ;
+  function removeNode(p2) {
+    p2.next.prev = p2.prev;
+    p2.prev.next = p2.next;
+    if (p2.prevZ) p2.prevZ.nextZ = p2.nextZ;
+    if (p2.nextZ) p2.nextZ.prevZ = p2.prevZ;
   }
   function createNode(i2, x2, y) {
     return {
@@ -20097,8 +20097,8 @@
     static area(contour) {
       const n = contour.length;
       let a = 0;
-      for (let p = n - 1, q = 0; q < n; p = q++) {
-        a += contour[p].x * contour[q].y - contour[q].x * contour[p].y;
+      for (let p2 = n - 1, q = 0; q < n; p2 = q++) {
+        a += contour[p2].x * contour[q].y - contour[q].x * contour[p2].y;
       }
       return a * 0.5;
     }
@@ -21398,7 +21398,7 @@
      * @param {number} [p=2] - This value determines, how many times the geometry winds around its axis of rotational symmetry.
      * @param {number} [q=3] - This value determines, how many times the geometry winds around a circle in the interior of the torus.
      */
-    constructor(radius = 1, tube = 0.4, tubularSegments = 64, radialSegments = 8, p = 2, q = 3) {
+    constructor(radius = 1, tube = 0.4, tubularSegments = 64, radialSegments = 8, p2 = 2, q = 3) {
       super();
       this.type = "TorusKnotGeometry";
       this.parameters = {
@@ -21406,7 +21406,7 @@
         tube,
         tubularSegments,
         radialSegments,
-        p,
+        p: p2,
         q
       };
       tubularSegments = Math.floor(tubularSegments);
@@ -21423,9 +21423,9 @@
       const T = new Vector3();
       const N = new Vector3();
       for (let i2 = 0; i2 <= tubularSegments; ++i2) {
-        const u = i2 / tubularSegments * p * Math.PI * 2;
-        calculatePositionOnCurve(u, p, q, radius, P1);
-        calculatePositionOnCurve(u + 0.01, p, q, radius, P2);
+        const u = i2 / tubularSegments * p2 * Math.PI * 2;
+        calculatePositionOnCurve(u, p2, q, radius, P1);
+        calculatePositionOnCurve(u + 0.01, p2, q, radius, P2);
         T.subVectors(P2, P1);
         N.addVectors(P2, P1);
         B2.crossVectors(T, N);
@@ -21460,10 +21460,10 @@
       this.setAttribute("position", new Float32BufferAttribute(vertices, 3));
       this.setAttribute("normal", new Float32BufferAttribute(normals, 3));
       this.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
-      function calculatePositionOnCurve(u, p2, q2, radius2, position) {
+      function calculatePositionOnCurve(u, p3, q2, radius2, position) {
         const cu = Math.cos(u);
         const su = Math.sin(u);
-        const quOverP = q2 / p2 * u;
+        const quOverP = q2 / p3 * u;
         const cs = Math.cos(quOverP);
         position.x = radius2 * (2 + cs) * 0.5 * cu;
         position.y = radius2 * (2 + cs) * su * 0.5;
@@ -21729,14 +21729,14 @@
     const dst = {};
     for (const u in src2) {
       dst[u] = {};
-      for (const p in src2[u]) {
-        const property = src2[u][p];
+      for (const p2 in src2[u]) {
+        const property = src2[u][p2];
         if (isThreeObject(property)) {
           if (property.isRenderTargetTexture) {
             warn("UniformsUtils: Textures of render targets cannot be cloned via cloneUniforms() or mergeUniforms().");
-            dst[u][p] = null;
+            dst[u][p2] = null;
           } else {
-            dst[u][p] = property.clone();
+            dst[u][p2] = property.clone();
           }
         } else if (Array.isArray(property)) {
           if (isThreeObject(property[0])) {
@@ -21744,12 +21744,12 @@
             for (let i2 = 0, l = property.length; i2 < l; i2++) {
               clonedProperty[i2] = property[i2].clone();
             }
-            dst[u][p] = clonedProperty;
+            dst[u][p2] = clonedProperty;
           } else {
-            dst[u][p] = property.slice();
+            dst[u][p2] = property.slice();
           }
         } else {
-          dst[u][p] = property;
+          dst[u][p2] = property;
         }
       }
     }
@@ -21759,8 +21759,8 @@
     const merged = {};
     for (let u = 0; u < uniforms.length; u++) {
       const tmp3 = cloneUniforms(uniforms[u]);
-      for (const p in tmp3) {
-        merged[p] = tmp3[p];
+      for (const p2 in tmp3) {
+        merged[p2] = tmp3[p2];
       }
     }
     return merged;
@@ -23221,10 +23221,10 @@
       this._offsetNext = iNext * stride;
     }
     interpolate_(i1, t02, t, t1) {
-      const result = this.resultBuffer, values = this.sampleValues, stride = this.valueSize, o1 = i1 * stride, o0 = o1 - stride, oP = this._offsetPrev, oN = this._offsetNext, wP = this._weightPrev, wN = this._weightNext, p = (t - t02) / (t1 - t02), pp = p * p, ppp = pp * p;
-      const sP = -wP * ppp + 2 * wP * pp - wP * p;
-      const s0 = (1 + wP) * ppp + (-1.5 - 2 * wP) * pp + (-0.5 + wP) * p + 1;
-      const s1 = (-1 - wN) * ppp + (1.5 + wN) * pp + 0.5 * p;
+      const result = this.resultBuffer, values = this.sampleValues, stride = this.valueSize, o1 = i1 * stride, o0 = o1 - stride, oP = this._offsetPrev, oN = this._offsetNext, wP = this._weightPrev, wN = this._weightNext, p2 = (t - t02) / (t1 - t02), pp = p2 * p2, ppp = pp * p2;
+      const sP = -wP * ppp + 2 * wP * pp - wP * p2;
+      const s0 = (1 + wP) * ppp + (-1.5 - 2 * wP) * pp + (-0.5 + wP) * p2 + 1;
+      const s1 = (-1 - wN) * ppp + (1.5 + wN) * pp + 0.5 * p2;
       const sN = wN * ppp - wN * pp;
       for (let i2 = 0; i2 !== stride; ++i2) {
         result[i2] = sP * values[oP + i2] + s0 * values[o0 + i2] + s1 * values[o1 + i2] + sN * values[oN + i2];
@@ -28733,9 +28733,9 @@
         return root;
       }
       if (root.skeleton) {
-        const bone = root.skeleton.getBoneByName(nodeName);
-        if (bone !== void 0) {
-          return bone;
+        const bone2 = root.skeleton.getBoneByName(nodeName);
+        if (bone2 !== void 0) {
+          return bone2;
         }
       }
       if (root.children) {
@@ -31391,8 +31391,8 @@
       const vertices = [];
       const colors = [];
       for (let i2 = 0; i2 < bones.length; i2++) {
-        const bone = bones[i2];
-        if (bone.parent && bone.parent.isBone) {
+        const bone2 = bones[i2];
+        if (bone2.parent && bone2.parent.isBone) {
           vertices.push(0, 0, 0);
           vertices.push(0, 0, 0);
           colors.push(0, 0, 0);
@@ -31419,12 +31419,12 @@
       const position = geometry.getAttribute("position");
       _matrixWorldInv.copy(this.root.matrixWorld).invert();
       for (let i2 = 0, j = 0; i2 < bones.length; i2++) {
-        const bone = bones[i2];
-        if (bone.parent && bone.parent.isBone) {
-          _boneMatrix.multiplyMatrices(_matrixWorldInv, bone.matrixWorld);
+        const bone2 = bones[i2];
+        if (bone2.parent && bone2.parent.isBone) {
+          _boneMatrix.multiplyMatrices(_matrixWorldInv, bone2.matrixWorld);
           _vector$2.setFromMatrixPosition(_boneMatrix);
           position.setXYZ(j, _vector$2.x, _vector$2.y, _vector$2.z);
-          _boneMatrix.multiplyMatrices(_matrixWorldInv, bone.parent.matrixWorld);
+          _boneMatrix.multiplyMatrices(_matrixWorldInv, bone2.parent.matrixWorld);
           _vector$2.setFromMatrixPosition(_boneMatrix);
           position.setXYZ(j + 1, _vector$2.x, _vector$2.y, _vector$2.z);
           j += 2;
@@ -32387,13 +32387,13 @@
      * @return {Array<Shape>} An array of shapes.
      */
     toShapes() {
-      function pointInPolygon(p, polygon) {
+      function pointInPolygon(p2, polygon) {
         let inside = false;
         const n = polygon.length;
         for (let i2 = 0, j = n - 1; i2 < n; j = i2++) {
           const a = polygon[i2];
           const b = polygon[j];
-          if (a.y > p.y !== b.y > p.y && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) {
+          if (a.y > p2.y !== b.y > p2.y && p2.x < (b.x - a.x) * (p2.y - a.y) / (b.y - a.y) + a.x) {
             inside = !inside;
           }
         }
@@ -40685,122 +40685,122 @@
     this.dispose = dispose;
   }
   function WebGLUtils(gl, extensions) {
-    function convert(p, colorSpace = NoColorSpace) {
+    function convert(p2, colorSpace = NoColorSpace) {
       let extension;
       const transfer = ColorManagement.getTransfer(colorSpace);
-      if (p === UnsignedByteType) return gl.UNSIGNED_BYTE;
-      if (p === UnsignedShort4444Type) return gl.UNSIGNED_SHORT_4_4_4_4;
-      if (p === UnsignedShort5551Type) return gl.UNSIGNED_SHORT_5_5_5_1;
-      if (p === UnsignedInt5999Type) return gl.UNSIGNED_INT_5_9_9_9_REV;
-      if (p === UnsignedInt101111Type) return gl.UNSIGNED_INT_10F_11F_11F_REV;
-      if (p === ByteType) return gl.BYTE;
-      if (p === ShortType) return gl.SHORT;
-      if (p === UnsignedShortType) return gl.UNSIGNED_SHORT;
-      if (p === IntType) return gl.INT;
-      if (p === UnsignedIntType) return gl.UNSIGNED_INT;
-      if (p === FloatType) return gl.FLOAT;
-      if (p === HalfFloatType) return gl.HALF_FLOAT;
-      if (p === AlphaFormat) return gl.ALPHA;
-      if (p === RGBFormat) return gl.RGB;
-      if (p === RGBAFormat) return gl.RGBA;
-      if (p === DepthFormat) return gl.DEPTH_COMPONENT;
-      if (p === DepthStencilFormat) return gl.DEPTH_STENCIL;
-      if (p === RedFormat) return gl.RED;
-      if (p === RedIntegerFormat) return gl.RED_INTEGER;
-      if (p === RGFormat) return gl.RG;
-      if (p === RGIntegerFormat) return gl.RG_INTEGER;
-      if (p === RGBAIntegerFormat) return gl.RGBA_INTEGER;
-      if (p === RGB_S3TC_DXT1_Format || p === RGBA_S3TC_DXT1_Format || p === RGBA_S3TC_DXT3_Format || p === RGBA_S3TC_DXT5_Format) {
+      if (p2 === UnsignedByteType) return gl.UNSIGNED_BYTE;
+      if (p2 === UnsignedShort4444Type) return gl.UNSIGNED_SHORT_4_4_4_4;
+      if (p2 === UnsignedShort5551Type) return gl.UNSIGNED_SHORT_5_5_5_1;
+      if (p2 === UnsignedInt5999Type) return gl.UNSIGNED_INT_5_9_9_9_REV;
+      if (p2 === UnsignedInt101111Type) return gl.UNSIGNED_INT_10F_11F_11F_REV;
+      if (p2 === ByteType) return gl.BYTE;
+      if (p2 === ShortType) return gl.SHORT;
+      if (p2 === UnsignedShortType) return gl.UNSIGNED_SHORT;
+      if (p2 === IntType) return gl.INT;
+      if (p2 === UnsignedIntType) return gl.UNSIGNED_INT;
+      if (p2 === FloatType) return gl.FLOAT;
+      if (p2 === HalfFloatType) return gl.HALF_FLOAT;
+      if (p2 === AlphaFormat) return gl.ALPHA;
+      if (p2 === RGBFormat) return gl.RGB;
+      if (p2 === RGBAFormat) return gl.RGBA;
+      if (p2 === DepthFormat) return gl.DEPTH_COMPONENT;
+      if (p2 === DepthStencilFormat) return gl.DEPTH_STENCIL;
+      if (p2 === RedFormat) return gl.RED;
+      if (p2 === RedIntegerFormat) return gl.RED_INTEGER;
+      if (p2 === RGFormat) return gl.RG;
+      if (p2 === RGIntegerFormat) return gl.RG_INTEGER;
+      if (p2 === RGBAIntegerFormat) return gl.RGBA_INTEGER;
+      if (p2 === RGB_S3TC_DXT1_Format || p2 === RGBA_S3TC_DXT1_Format || p2 === RGBA_S3TC_DXT3_Format || p2 === RGBA_S3TC_DXT5_Format) {
         if (transfer === SRGBTransfer) {
           extension = extensions.get("WEBGL_compressed_texture_s3tc_srgb");
           if (extension !== null) {
-            if (p === RGB_S3TC_DXT1_Format) return extension.COMPRESSED_SRGB_S3TC_DXT1_EXT;
-            if (p === RGBA_S3TC_DXT1_Format) return extension.COMPRESSED_SRGB_ALPHA_S3TC_DXT1_EXT;
-            if (p === RGBA_S3TC_DXT3_Format) return extension.COMPRESSED_SRGB_ALPHA_S3TC_DXT3_EXT;
-            if (p === RGBA_S3TC_DXT5_Format) return extension.COMPRESSED_SRGB_ALPHA_S3TC_DXT5_EXT;
+            if (p2 === RGB_S3TC_DXT1_Format) return extension.COMPRESSED_SRGB_S3TC_DXT1_EXT;
+            if (p2 === RGBA_S3TC_DXT1_Format) return extension.COMPRESSED_SRGB_ALPHA_S3TC_DXT1_EXT;
+            if (p2 === RGBA_S3TC_DXT3_Format) return extension.COMPRESSED_SRGB_ALPHA_S3TC_DXT3_EXT;
+            if (p2 === RGBA_S3TC_DXT5_Format) return extension.COMPRESSED_SRGB_ALPHA_S3TC_DXT5_EXT;
           } else {
             return null;
           }
         } else {
           extension = extensions.get("WEBGL_compressed_texture_s3tc");
           if (extension !== null) {
-            if (p === RGB_S3TC_DXT1_Format) return extension.COMPRESSED_RGB_S3TC_DXT1_EXT;
-            if (p === RGBA_S3TC_DXT1_Format) return extension.COMPRESSED_RGBA_S3TC_DXT1_EXT;
-            if (p === RGBA_S3TC_DXT3_Format) return extension.COMPRESSED_RGBA_S3TC_DXT3_EXT;
-            if (p === RGBA_S3TC_DXT5_Format) return extension.COMPRESSED_RGBA_S3TC_DXT5_EXT;
+            if (p2 === RGB_S3TC_DXT1_Format) return extension.COMPRESSED_RGB_S3TC_DXT1_EXT;
+            if (p2 === RGBA_S3TC_DXT1_Format) return extension.COMPRESSED_RGBA_S3TC_DXT1_EXT;
+            if (p2 === RGBA_S3TC_DXT3_Format) return extension.COMPRESSED_RGBA_S3TC_DXT3_EXT;
+            if (p2 === RGBA_S3TC_DXT5_Format) return extension.COMPRESSED_RGBA_S3TC_DXT5_EXT;
           } else {
             return null;
           }
         }
       }
-      if (p === RGB_PVRTC_4BPPV1_Format || p === RGB_PVRTC_2BPPV1_Format || p === RGBA_PVRTC_4BPPV1_Format || p === RGBA_PVRTC_2BPPV1_Format) {
+      if (p2 === RGB_PVRTC_4BPPV1_Format || p2 === RGB_PVRTC_2BPPV1_Format || p2 === RGBA_PVRTC_4BPPV1_Format || p2 === RGBA_PVRTC_2BPPV1_Format) {
         extension = extensions.get("WEBGL_compressed_texture_pvrtc");
         if (extension !== null) {
-          if (p === RGB_PVRTC_4BPPV1_Format) return extension.COMPRESSED_RGB_PVRTC_4BPPV1_IMG;
-          if (p === RGB_PVRTC_2BPPV1_Format) return extension.COMPRESSED_RGB_PVRTC_2BPPV1_IMG;
-          if (p === RGBA_PVRTC_4BPPV1_Format) return extension.COMPRESSED_RGBA_PVRTC_4BPPV1_IMG;
-          if (p === RGBA_PVRTC_2BPPV1_Format) return extension.COMPRESSED_RGBA_PVRTC_2BPPV1_IMG;
+          if (p2 === RGB_PVRTC_4BPPV1_Format) return extension.COMPRESSED_RGB_PVRTC_4BPPV1_IMG;
+          if (p2 === RGB_PVRTC_2BPPV1_Format) return extension.COMPRESSED_RGB_PVRTC_2BPPV1_IMG;
+          if (p2 === RGBA_PVRTC_4BPPV1_Format) return extension.COMPRESSED_RGBA_PVRTC_4BPPV1_IMG;
+          if (p2 === RGBA_PVRTC_2BPPV1_Format) return extension.COMPRESSED_RGBA_PVRTC_2BPPV1_IMG;
         } else {
           return null;
         }
       }
-      if (p === RGB_ETC1_Format || p === RGB_ETC2_Format || p === RGBA_ETC2_EAC_Format || p === R11_EAC_Format || p === SIGNED_R11_EAC_Format || p === RG11_EAC_Format || p === SIGNED_RG11_EAC_Format) {
+      if (p2 === RGB_ETC1_Format || p2 === RGB_ETC2_Format || p2 === RGBA_ETC2_EAC_Format || p2 === R11_EAC_Format || p2 === SIGNED_R11_EAC_Format || p2 === RG11_EAC_Format || p2 === SIGNED_RG11_EAC_Format) {
         extension = extensions.get("WEBGL_compressed_texture_etc");
         if (extension !== null) {
-          if (p === RGB_ETC1_Format || p === RGB_ETC2_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ETC2 : extension.COMPRESSED_RGB8_ETC2;
-          if (p === RGBA_ETC2_EAC_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ETC2_EAC : extension.COMPRESSED_RGBA8_ETC2_EAC;
-          if (p === R11_EAC_Format) return extension.COMPRESSED_R11_EAC;
-          if (p === SIGNED_R11_EAC_Format) return extension.COMPRESSED_SIGNED_R11_EAC;
-          if (p === RG11_EAC_Format) return extension.COMPRESSED_RG11_EAC;
-          if (p === SIGNED_RG11_EAC_Format) return extension.COMPRESSED_SIGNED_RG11_EAC;
+          if (p2 === RGB_ETC1_Format || p2 === RGB_ETC2_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ETC2 : extension.COMPRESSED_RGB8_ETC2;
+          if (p2 === RGBA_ETC2_EAC_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ETC2_EAC : extension.COMPRESSED_RGBA8_ETC2_EAC;
+          if (p2 === R11_EAC_Format) return extension.COMPRESSED_R11_EAC;
+          if (p2 === SIGNED_R11_EAC_Format) return extension.COMPRESSED_SIGNED_R11_EAC;
+          if (p2 === RG11_EAC_Format) return extension.COMPRESSED_RG11_EAC;
+          if (p2 === SIGNED_RG11_EAC_Format) return extension.COMPRESSED_SIGNED_RG11_EAC;
         } else {
           return null;
         }
       }
-      if (p === RGBA_ASTC_4x4_Format || p === RGBA_ASTC_5x4_Format || p === RGBA_ASTC_5x5_Format || p === RGBA_ASTC_6x5_Format || p === RGBA_ASTC_6x6_Format || p === RGBA_ASTC_8x5_Format || p === RGBA_ASTC_8x6_Format || p === RGBA_ASTC_8x8_Format || p === RGBA_ASTC_10x5_Format || p === RGBA_ASTC_10x6_Format || p === RGBA_ASTC_10x8_Format || p === RGBA_ASTC_10x10_Format || p === RGBA_ASTC_12x10_Format || p === RGBA_ASTC_12x12_Format) {
+      if (p2 === RGBA_ASTC_4x4_Format || p2 === RGBA_ASTC_5x4_Format || p2 === RGBA_ASTC_5x5_Format || p2 === RGBA_ASTC_6x5_Format || p2 === RGBA_ASTC_6x6_Format || p2 === RGBA_ASTC_8x5_Format || p2 === RGBA_ASTC_8x6_Format || p2 === RGBA_ASTC_8x8_Format || p2 === RGBA_ASTC_10x5_Format || p2 === RGBA_ASTC_10x6_Format || p2 === RGBA_ASTC_10x8_Format || p2 === RGBA_ASTC_10x10_Format || p2 === RGBA_ASTC_12x10_Format || p2 === RGBA_ASTC_12x12_Format) {
         extension = extensions.get("WEBGL_compressed_texture_astc");
         if (extension !== null) {
-          if (p === RGBA_ASTC_4x4_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_4x4_KHR : extension.COMPRESSED_RGBA_ASTC_4x4_KHR;
-          if (p === RGBA_ASTC_5x4_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_5x4_KHR : extension.COMPRESSED_RGBA_ASTC_5x4_KHR;
-          if (p === RGBA_ASTC_5x5_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_5x5_KHR : extension.COMPRESSED_RGBA_ASTC_5x5_KHR;
-          if (p === RGBA_ASTC_6x5_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_6x5_KHR : extension.COMPRESSED_RGBA_ASTC_6x5_KHR;
-          if (p === RGBA_ASTC_6x6_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_6x6_KHR : extension.COMPRESSED_RGBA_ASTC_6x6_KHR;
-          if (p === RGBA_ASTC_8x5_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_8x5_KHR : extension.COMPRESSED_RGBA_ASTC_8x5_KHR;
-          if (p === RGBA_ASTC_8x6_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_8x6_KHR : extension.COMPRESSED_RGBA_ASTC_8x6_KHR;
-          if (p === RGBA_ASTC_8x8_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_8x8_KHR : extension.COMPRESSED_RGBA_ASTC_8x8_KHR;
-          if (p === RGBA_ASTC_10x5_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_10x5_KHR : extension.COMPRESSED_RGBA_ASTC_10x5_KHR;
-          if (p === RGBA_ASTC_10x6_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_10x6_KHR : extension.COMPRESSED_RGBA_ASTC_10x6_KHR;
-          if (p === RGBA_ASTC_10x8_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_10x8_KHR : extension.COMPRESSED_RGBA_ASTC_10x8_KHR;
-          if (p === RGBA_ASTC_10x10_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_10x10_KHR : extension.COMPRESSED_RGBA_ASTC_10x10_KHR;
-          if (p === RGBA_ASTC_12x10_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_12x10_KHR : extension.COMPRESSED_RGBA_ASTC_12x10_KHR;
-          if (p === RGBA_ASTC_12x12_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_12x12_KHR : extension.COMPRESSED_RGBA_ASTC_12x12_KHR;
+          if (p2 === RGBA_ASTC_4x4_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_4x4_KHR : extension.COMPRESSED_RGBA_ASTC_4x4_KHR;
+          if (p2 === RGBA_ASTC_5x4_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_5x4_KHR : extension.COMPRESSED_RGBA_ASTC_5x4_KHR;
+          if (p2 === RGBA_ASTC_5x5_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_5x5_KHR : extension.COMPRESSED_RGBA_ASTC_5x5_KHR;
+          if (p2 === RGBA_ASTC_6x5_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_6x5_KHR : extension.COMPRESSED_RGBA_ASTC_6x5_KHR;
+          if (p2 === RGBA_ASTC_6x6_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_6x6_KHR : extension.COMPRESSED_RGBA_ASTC_6x6_KHR;
+          if (p2 === RGBA_ASTC_8x5_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_8x5_KHR : extension.COMPRESSED_RGBA_ASTC_8x5_KHR;
+          if (p2 === RGBA_ASTC_8x6_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_8x6_KHR : extension.COMPRESSED_RGBA_ASTC_8x6_KHR;
+          if (p2 === RGBA_ASTC_8x8_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_8x8_KHR : extension.COMPRESSED_RGBA_ASTC_8x8_KHR;
+          if (p2 === RGBA_ASTC_10x5_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_10x5_KHR : extension.COMPRESSED_RGBA_ASTC_10x5_KHR;
+          if (p2 === RGBA_ASTC_10x6_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_10x6_KHR : extension.COMPRESSED_RGBA_ASTC_10x6_KHR;
+          if (p2 === RGBA_ASTC_10x8_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_10x8_KHR : extension.COMPRESSED_RGBA_ASTC_10x8_KHR;
+          if (p2 === RGBA_ASTC_10x10_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_10x10_KHR : extension.COMPRESSED_RGBA_ASTC_10x10_KHR;
+          if (p2 === RGBA_ASTC_12x10_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_12x10_KHR : extension.COMPRESSED_RGBA_ASTC_12x10_KHR;
+          if (p2 === RGBA_ASTC_12x12_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_12x12_KHR : extension.COMPRESSED_RGBA_ASTC_12x12_KHR;
         } else {
           return null;
         }
       }
-      if (p === RGBA_BPTC_Format || p === RGB_BPTC_SIGNED_Format || p === RGB_BPTC_UNSIGNED_Format) {
+      if (p2 === RGBA_BPTC_Format || p2 === RGB_BPTC_SIGNED_Format || p2 === RGB_BPTC_UNSIGNED_Format) {
         extension = extensions.get("EXT_texture_compression_bptc");
         if (extension !== null) {
-          if (p === RGBA_BPTC_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB_ALPHA_BPTC_UNORM_EXT : extension.COMPRESSED_RGBA_BPTC_UNORM_EXT;
-          if (p === RGB_BPTC_SIGNED_Format) return extension.COMPRESSED_RGB_BPTC_SIGNED_FLOAT_EXT;
-          if (p === RGB_BPTC_UNSIGNED_Format) return extension.COMPRESSED_RGB_BPTC_UNSIGNED_FLOAT_EXT;
+          if (p2 === RGBA_BPTC_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB_ALPHA_BPTC_UNORM_EXT : extension.COMPRESSED_RGBA_BPTC_UNORM_EXT;
+          if (p2 === RGB_BPTC_SIGNED_Format) return extension.COMPRESSED_RGB_BPTC_SIGNED_FLOAT_EXT;
+          if (p2 === RGB_BPTC_UNSIGNED_Format) return extension.COMPRESSED_RGB_BPTC_UNSIGNED_FLOAT_EXT;
         } else {
           return null;
         }
       }
-      if (p === RED_RGTC1_Format || p === SIGNED_RED_RGTC1_Format || p === RED_GREEN_RGTC2_Format || p === SIGNED_RED_GREEN_RGTC2_Format) {
+      if (p2 === RED_RGTC1_Format || p2 === SIGNED_RED_RGTC1_Format || p2 === RED_GREEN_RGTC2_Format || p2 === SIGNED_RED_GREEN_RGTC2_Format) {
         extension = extensions.get("EXT_texture_compression_rgtc");
         if (extension !== null) {
-          if (p === RED_RGTC1_Format) return extension.COMPRESSED_RED_RGTC1_EXT;
-          if (p === SIGNED_RED_RGTC1_Format) return extension.COMPRESSED_SIGNED_RED_RGTC1_EXT;
-          if (p === RED_GREEN_RGTC2_Format) return extension.COMPRESSED_RED_GREEN_RGTC2_EXT;
-          if (p === SIGNED_RED_GREEN_RGTC2_Format) return extension.COMPRESSED_SIGNED_RED_GREEN_RGTC2_EXT;
+          if (p2 === RED_RGTC1_Format) return extension.COMPRESSED_RED_RGTC1_EXT;
+          if (p2 === SIGNED_RED_RGTC1_Format) return extension.COMPRESSED_SIGNED_RED_RGTC1_EXT;
+          if (p2 === RED_GREEN_RGTC2_Format) return extension.COMPRESSED_RED_GREEN_RGTC2_EXT;
+          if (p2 === SIGNED_RED_GREEN_RGTC2_Format) return extension.COMPRESSED_SIGNED_RED_GREEN_RGTC2_EXT;
         } else {
           return null;
         }
       }
-      if (p === UnsignedInt248Type) return gl.UNSIGNED_INT_24_8;
-      return gl[p] !== void 0 ? gl[p] : null;
+      if (p2 === UnsignedInt248Type) return gl.UNSIGNED_INT_24_8;
+      return gl[p2] !== void 0 ? gl[p2] : null;
     }
     return { convert };
   }
@@ -44199,8 +44199,8 @@ void main() {
       const sourceBones = sourceMesh.skeleton.bones;
       clonedMesh.skeleton = sourceMesh.skeleton.clone();
       clonedMesh.bindMatrix.copy(sourceMesh.bindMatrix);
-      clonedMesh.skeleton.bones = sourceBones.map(function(bone) {
-        return cloneLookup.get(bone);
+      clonedMesh.skeleton.bones = sourceBones.map(function(bone2) {
+        return cloneLookup.get(bone2);
       });
       clonedMesh.bind(clonedMesh.skeleton, clonedMesh.bindMatrix);
     });
@@ -45073,13 +45073,13 @@ void main() {
         const instancedMeshes = [];
         for (const mesh2 of meshes) {
           const m = new Matrix4();
-          const p = new Vector3();
+          const p2 = new Vector3();
           const q = new Quaternion();
           const s = new Vector3(1, 1, 1);
           const instancedMesh = new InstancedMesh(mesh2.geometry, mesh2.material, count);
           for (let i2 = 0; i2 < count; i2++) {
             if (attributes.TRANSLATION) {
-              p.fromBufferAttribute(attributes.TRANSLATION, i2);
+              p2.fromBufferAttribute(attributes.TRANSLATION, i2);
             }
             if (attributes.ROTATION) {
               q.fromBufferAttribute(attributes.ROTATION, i2);
@@ -45087,7 +45087,7 @@ void main() {
             if (attributes.SCALE) {
               s.fromBufferAttribute(attributes.SCALE, i2);
             }
-            instancedMesh.setMatrixAt(i2, m.compose(p, q, s));
+            instancedMesh.setMatrixAt(i2, m.compose(p2, q, s));
           }
           let instanceGeometry = null;
           for (const attributeName in attributes) {
@@ -45279,15 +45279,15 @@ void main() {
       const stride2 = stride * 2;
       const stride3 = stride * 3;
       const td2 = t1 - t02;
-      const p = (t - t02) / td2;
-      const pp = p * p;
-      const ppp = pp * p;
+      const p2 = (t - t02) / td2;
+      const pp = p2 * p2;
+      const ppp = pp * p2;
       const offset1 = i1 * stride3;
       const offset0 = offset1 - stride3;
       const s2 = -2 * ppp + 3 * pp;
       const s3 = ppp - pp;
       const s0 = 1 - s2;
-      const s1 = s3 - pp + p;
+      const s1 = s3 - pp + p2;
       for (let i2 = 0; i2 !== stride; i2++) {
         const p0 = values[offset0 + i2 + stride];
         const m0 = values[offset0 + i2 + stride2] * td2;
@@ -46899,13 +46899,13 @@ void main() {
     });
     sk.forEach((s) => s.pose());
     root.updateMatrixWorld(true);
-    const q = {}, p = {};
+    const q = {}, p2 = {};
     const B2 = bonesOf(root);
     for (const n in B2) {
       q[n] = B2[n].getWorldQuaternion(new Quaternion());
-      p[n] = B2[n].getWorldPosition(new Vector3());
+      p2[n] = B2[n].getWorldPosition(new Vector3());
     }
-    return { q, p, B: B2 };
+    return { q, p: p2, B: B2 };
   }
   function retarget(srcRoot, clip, tgtRoot, mapFn, o = {}) {
     const fps = o.fps || 30, src2 = restWorld(srcRoot), tgt = restWorld(tgtRoot);
@@ -46934,10 +46934,10 @@ void main() {
     const s2t = {};
     pairs.forEach(([s, t]) => s2t[t] = s);
     const TH = o.tgtHip || "Hips", TD = o.tgtHead || "Head";
-    const hipS = pairs.find((p) => p[1] === TH);
+    const hipS = pairs.find((p2) => p2[1] === TH);
     const hS = src2.p[o.srcHead || "Head"].y - src2.p[hipS[0]].y, hT = tgt.p[TD].y - tgt.p[TH].y, scale = hT / hS;
-    const act = mixer.clipAction(clip);
-    act.play();
+    const act2 = mixer.clipAction(clip);
+    act2.play();
     const n = Math.max(2, Math.round(clip.duration * fps) + 1), times = new Float32Array(n);
     const tracks = {};
     tgtOrder.forEach((b) => {
@@ -46949,9 +46949,9 @@ void main() {
     const inv0 = {};
     for (const [s] of pairs) inv0[s] = src2.q[s].clone().invert();
     const tgtParentRestW = (b) => {
-      const p = b.parent;
-      if (p && p.isBone) return null;
-      return p.getWorldQuaternion(new Quaternion());
+      const p2 = b.parent;
+      if (p2 && p2.isBone) return null;
+      return p2.getWorldQuaternion(new Quaternion());
     };
     for (let i2 = 0; i2 < n; i2++) {
       const t = Math.min(clip.duration, i2 / fps);
@@ -46994,7 +46994,7 @@ void main() {
       hp.worldToLocal(lp);
       hipPos.set([lp.x, lp.y, lp.z], i2 * 3);
     }
-    act.stop();
+    act2.stop();
     mixer.uncacheRoot(srcRoot);
     const out = [];
     for (const k in tracks) out.push(new QuaternionKeyframeTrack(k + ".quaternion", times, tracks[k]));
@@ -47180,16 +47180,16 @@ void main() {
     }
     return m;
   };
-  var bits = function(d, p, m) {
-    var o = p / 8 | 0;
-    return (d[o] | d[o + 1] << 8) >> (p & 7) & m;
+  var bits = function(d, p2, m) {
+    var o = p2 / 8 | 0;
+    return (d[o] | d[o + 1] << 8) >> (p2 & 7) & m;
   };
-  var bits16 = function(d, p) {
-    var o = p / 8 | 0;
-    return (d[o] | d[o + 1] << 8 | d[o + 2] << 16) >> (p & 7);
+  var bits16 = function(d, p2) {
+    var o = p2 / 8 | 0;
+    return (d[o] | d[o + 1] << 8 | d[o + 2] << 16) >> (p2 & 7);
   };
-  var shft = function(p) {
-    return (p + 7) / 8 | 0;
+  var shft = function(p2) {
+    return (p2 + 7) / 8 | 0;
   };
   var slc = function(v, s, e) {
     if (s == null || s < 0)
@@ -47386,15 +47386,15 @@ void main() {
   }
 
   // ../g4/node_modules/three/examples/jsm/curves/NURBSUtils.js
-  function findSpan(p, u, U) {
-    const n = U.length - p - 1;
+  function findSpan(p2, u, U) {
+    const n = U.length - p2 - 1;
     if (u >= U[n]) {
       return n - 1;
     }
-    if (u <= U[p]) {
-      return p;
+    if (u <= U[p2]) {
+      return p2;
     }
-    let low = p;
+    let low = p2;
     let high = n;
     let mid = Math.floor((low + high) / 2);
     while (u < U[mid] || u >= U[mid + 1]) {
@@ -47407,12 +47407,12 @@ void main() {
     }
     return mid;
   }
-  function calcBasisFunctions(span, u, p, U) {
+  function calcBasisFunctions(span, u, p2, U) {
     const N = [];
     const left = [];
     const right = [];
     N[0] = 1;
-    for (let j = 1; j <= p; ++j) {
+    for (let j = 1; j <= p2; ++j) {
       left[j] = u - U[span + 1 - j];
       right[j] = U[span + j] - u;
       let saved = 0;
@@ -47427,12 +47427,12 @@ void main() {
     }
     return N;
   }
-  function calcBSplinePoint(p, U, P2, u) {
-    const span = findSpan(p, u, U);
-    const N = calcBasisFunctions(span, u, p, U);
+  function calcBSplinePoint(p2, U, P2, u) {
+    const span = findSpan(p2, u, U);
+    const N = calcBasisFunctions(span, u, p2, U);
     const C = new Vector4(0, 0, 0, 0);
-    for (let j = 0; j <= p; ++j) {
-      const point = P2[span - p + j];
+    for (let j = 0; j <= p2; ++j) {
+      const point = P2[span - p2 + j];
       const Nj = N[j];
       const wNj = point.w * Nj;
       C.x += point.x * wNj;
@@ -47442,20 +47442,20 @@ void main() {
     }
     return C;
   }
-  function calcBasisFunctionDerivatives(span, u, p, n, U) {
+  function calcBasisFunctionDerivatives(span, u, p2, n, U) {
     const zeroArr = [];
-    for (let i2 = 0; i2 <= p; ++i2)
+    for (let i2 = 0; i2 <= p2; ++i2)
       zeroArr[i2] = 0;
     const ders = [];
     for (let i2 = 0; i2 <= n; ++i2)
       ders[i2] = zeroArr.slice(0);
     const ndu = [];
-    for (let i2 = 0; i2 <= p; ++i2)
+    for (let i2 = 0; i2 <= p2; ++i2)
       ndu[i2] = zeroArr.slice(0);
     ndu[0][0] = 1;
     const left = zeroArr.slice(0);
     const right = zeroArr.slice(0);
-    for (let j = 1; j <= p; ++j) {
+    for (let j = 1; j <= p2; ++j) {
       left[j] = u - U[span + 1 - j];
       right[j] = U[span + j] - u;
       let saved = 0;
@@ -47469,27 +47469,27 @@ void main() {
       }
       ndu[j][j] = saved;
     }
-    for (let j = 0; j <= p; ++j) {
-      ders[0][j] = ndu[j][p];
+    for (let j = 0; j <= p2; ++j) {
+      ders[0][j] = ndu[j][p2];
     }
-    for (let r2 = 0; r2 <= p; ++r2) {
+    for (let r2 = 0; r2 <= p2; ++r2) {
       let s1 = 0;
       let s2 = 1;
       const a = [];
-      for (let i2 = 0; i2 <= p; ++i2) {
+      for (let i2 = 0; i2 <= p2; ++i2) {
         a[i2] = zeroArr.slice(0);
       }
       a[0][0] = 1;
       for (let k = 1; k <= n; ++k) {
         let d = 0;
         const rk = r2 - k;
-        const pk = p - k;
+        const pk = p2 - k;
         if (r2 >= k) {
           a[s2][0] = a[s1][0] / ndu[pk + 1][rk];
           d = a[s2][0] * ndu[rk][pk];
         }
         const j1 = rk >= -1 ? 1 : -rk;
-        const j2 = r2 - 1 <= pk ? k - 1 : p - r2;
+        const j2 = r2 - 1 <= pk ? k - 1 : p2 - r2;
         for (let j3 = j1; j3 <= j2; ++j3) {
           a[s2][j3] = (a[s1][j3] - a[s1][j3 - 1]) / ndu[pk + 1][rk + j3];
           d += a[s2][j3] * ndu[rk + j3][pk];
@@ -47504,20 +47504,20 @@ void main() {
         s2 = j;
       }
     }
-    let r = p;
+    let r = p2;
     for (let k = 1; k <= n; ++k) {
-      for (let j = 0; j <= p; ++j) {
+      for (let j = 0; j <= p2; ++j) {
         ders[k][j] *= r;
       }
-      r *= p - k;
+      r *= p2 - k;
     }
     return ders;
   }
-  function calcBSplineDerivatives(p, U, P2, u, nd) {
-    const du = nd < p ? nd : p;
+  function calcBSplineDerivatives(p2, U, P2, u, nd) {
+    const du = nd < p2 ? nd : p2;
     const CK = [];
-    const span = findSpan(p, u, U);
-    const nders = calcBasisFunctionDerivatives(span, u, p, du, U);
+    const span = findSpan(p2, u, U);
+    const nders = calcBasisFunctionDerivatives(span, u, p2, du, U);
     const Pw = [];
     for (let i2 = 0; i2 < P2.length; ++i2) {
       const point = P2[i2].clone();
@@ -47528,9 +47528,9 @@ void main() {
       Pw[i2] = point;
     }
     for (let k = 0; k <= du; ++k) {
-      const point = Pw[span - p].clone().multiplyScalar(nders[k][0]);
-      for (let j = 1; j <= p; ++j) {
-        point.add(Pw[span - p + j].clone().multiplyScalar(nders[k][j]));
+      const point = Pw[span - p2].clone().multiplyScalar(nders[k][0]);
+      for (let j = 1; j <= p2; ++j) {
+        point.add(Pw[span - p2 + j].clone().multiplyScalar(nders[k][j]));
       }
       CK[k] = point;
     }
@@ -47572,8 +47572,8 @@ void main() {
     }
     return CK;
   }
-  function calcNURBSDerivatives(p, U, P2, u, nd) {
-    const Pders = calcBSplineDerivatives(p, U, P2, u, nd);
+  function calcNURBSDerivatives(p2, U, P2, u, nd) {
+    const Pders = calcBSplineDerivatives(p2, U, P2, u, nd);
     return calcRationalCurveDerivatives(Pders);
   }
 
@@ -47636,7 +47636,7 @@ void main() {
       super.copy(source);
       this.degree = source.degree;
       this.knots = [...source.knots];
-      this.controlPoints = source.controlPoints.map((p) => p.clone());
+      this.controlPoints = source.controlPoints.map((p2) => p2.clone());
       this.startKnot = source.startKnot;
       this.endKnot = source.endKnot;
       return this;
@@ -47645,7 +47645,7 @@ void main() {
       const data = super.toJSON();
       data.degree = this.degree;
       data.knots = [...this.knots];
-      data.controlPoints = this.controlPoints.map((p) => p.toArray());
+      data.controlPoints = this.controlPoints.map((p2) => p2.toArray());
       data.startKnot = this.startKnot;
       data.endKnot = this.endKnot;
       return data;
@@ -47654,7 +47654,7 @@ void main() {
       super.fromJSON(json);
       this.degree = json.degree;
       this.knots = [...json.knots];
-      this.controlPoints = json.controlPoints.map((p) => new Vector4(p[0], p[1], p[2], p[3]));
+      this.controlPoints = json.controlPoints.map((p2) => new Vector4(p2[0], p2[1], p2[2], p2[3]));
       this.startKnot = json.startKnot;
       this.endKnot = json.endKnot;
       return this;
@@ -48177,8 +48177,8 @@ void main() {
       const clusterBoneIDs = /* @__PURE__ */ new Set();
       for (const ID in deformers.skeletons) {
         deformers.skeletons[ID].rawBones.forEach(function(_, i2) {
-          const bone = deformers.skeletons[ID].bones[i2];
-          if (bone) clusterBoneIDs.add(bone.ID);
+          const bone2 = deformers.skeletons[ID].bones[i2];
+          if (bone2) clusterBoneIDs.add(bone2.ID);
         });
       }
       const tempMatrix = new Matrix4();
@@ -48256,27 +48256,27 @@ void main() {
       return modelMap;
     }
     buildSkeleton(relationships, skeletons, id, name) {
-      let bone = null;
+      let bone2 = null;
       relationships.parents.forEach(function(parent) {
         for (const ID in skeletons) {
           const skeleton = skeletons[ID];
           skeleton.rawBones.forEach(function(rawBone, i2) {
             if (rawBone.ID === parent.ID) {
-              const subBone = bone;
-              bone = new Bone();
-              bone.matrixWorld.copy(rawBone.transformLink);
-              bone.name = name ? PropertyBinding.sanitizeNodeName(name) : "";
-              bone.userData.originalName = name;
-              bone.ID = id;
-              skeleton.bones[i2] = bone;
+              const subBone = bone2;
+              bone2 = new Bone();
+              bone2.matrixWorld.copy(rawBone.transformLink);
+              bone2.name = name ? PropertyBinding.sanitizeNodeName(name) : "";
+              bone2.userData.originalName = name;
+              bone2.ID = id;
+              skeleton.bones[i2] = bone2;
               if (subBone !== null) {
-                bone.add(subBone);
+                bone2.add(subBone);
               }
             }
           });
         }
       });
-      return bone;
+      return bone2;
     }
     // create a PerspectiveCamera or OrthographicCamera
     createCamera(relationships) {
@@ -50269,12 +50269,12 @@ void main() {
       }, RGBE_VALID_PROGRAMTYPE = 1, RGBE_VALID_FORMAT = 2, RGBE_VALID_DIMENSIONS = 4, NEWLINE = "\n", fgets = function(buffer2, lineLimit, consume) {
         const chunkSize = 128;
         lineLimit = !lineLimit ? 1024 : lineLimit;
-        let p = buffer2.pos, i2 = -1, len = 0, s = "", chunk = String.fromCharCode.apply(null, new Uint16Array(buffer2.subarray(p, p + chunkSize)));
-        while (0 > (i2 = chunk.indexOf(NEWLINE)) && len < lineLimit && p < buffer2.byteLength) {
+        let p2 = buffer2.pos, i2 = -1, len = 0, s = "", chunk = String.fromCharCode.apply(null, new Uint16Array(buffer2.subarray(p2, p2 + chunkSize)));
+        while (0 > (i2 = chunk.indexOf(NEWLINE)) && len < lineLimit && p2 < buffer2.byteLength) {
           s += chunk;
           len += chunk.length;
-          p += chunkSize;
-          chunk = String.fromCharCode.apply(null, new Uint16Array(buffer2.subarray(p, p + chunkSize)));
+          p2 += chunkSize;
+          chunk = String.fromCharCode.apply(null, new Uint16Array(buffer2.subarray(p2, p2 + chunkSize)));
         }
         if (-1 < i2) {
           if (false !== consume) buffer2.pos += len + i2 + 1;
@@ -50550,9 +50550,9 @@ void main() {
     hx.fillRect(0, 0, 512, 512);
     const P2 = o.col || PAL[kind] || [[128, 128, 128]];
     const pc = () => {
-      const p = P2[Math.floor(Math.random() * P2.length)];
+      const p2 = P2[Math.floor(Math.random() * P2.length)];
       const v = Math.random() * 18 - 9;
-      return `rgb(${p[0] + v},${p[1] + v},${p[2] + v})`;
+      return `rgb(${p2[0] + v},${p2[1] + v},${p2[2] + v})`;
     };
     if (kind === "stone" || kind === "brick" || kind === "flag" || kind === "cobble") {
       x2.fillStyle = kind === "brick" ? "#6a5a50" : "#3a3634";
@@ -50696,8 +50696,8 @@ void main() {
       x2.fillStyle = `rgb(${P22[0]})`;
       x2.fillRect(0, 0, 512, 512);
       for (let i2 = 0; i2 < 4e3; i2++) {
-        const p = P22[Math.floor(Math.random() * P22.length)];
-        x2.fillStyle = `rgba(${p},.5)`;
+        const p2 = P22[Math.floor(Math.random() * P22.length)];
+        x2.fillStyle = `rgba(${p2},.5)`;
         x2.fillRect(Math.random() * 512, Math.random() * 512, 2 + Math.random() * 6, 2 + Math.random() * 6);
       }
       noise(x2, 8e3, 30);
@@ -50715,8 +50715,8 @@ void main() {
     }
     const rep = o.rep || [1, 1];
     const map = tex(c, rep);
-    const nm = tex(normalFrom(hc, o.bump || 3), rep, false);
-    const r = { map, normalMap: nm };
+    const nm2 = tex(normalFrom(hc, o.bump || 3), rep, false);
+    const r = { map, normalMap: nm2 };
     TC[key2] = r;
     return r;
   }
@@ -51052,20 +51052,63 @@ void main() {
         }
       }
     }
-    A.guard = null;
-    try {
-      const gg = await GL.loadAsync(Q + "npc_guard.glb");
-      gg.scene.traverse((o) => {
-        if (o.isMesh) {
-          o.castShadow = true;
-          o.frustumCulled = false;
+    A.mix2 = (async () => {
+      const MIX2 = ["drink", "kneeldown", "kneel", "search", "pockets", "button", "take", "liedown", "sleep", "phone", "throw", "kick", "pet", "lever", "rope", "pullheavy", "clap", "sitdown", "standup", "sittalk", "sitlaugh", "carry", "lookaround", "nervous", "crouchlook", "dance", "dance2", "laugh", "fall", "knocked", "getup", "hang", "talk2"];
+      const one = async (n) => {
+        try {
+          const f = await FL.loadAsync(Q + "mix/" + n + ".fbx");
+          mf[n] = f;
+          const clip = f.animations && f.animations[0];
+          if (!clip) return;
+          for (const hk of ["shaked", "rotem"]) {
+            const H = A.heroes[hk];
+            if (H) try {
+              H.clips[n] = retarget(f, clip, H.scene, MX2MX, { inPlace: true, noRise: false, srcHead: "mixamorigHead", name: n });
+            } catch (e) {
+            }
+          }
+          if (A.npcClips) {
+            const cc = clip.clone();
+            cc.tracks = cc.tracks.filter((t) => !/position$/.test(t.name) || /Hips\.position$/.test(t.name));
+            cc.tracks.forEach((t) => {
+              if (/Hips\.position$/.test(t.name)) {
+                const v = t.values;
+                for (let i2 = 0; i2 < v.length; i2 += 3) {
+                  v[i2] = v[0];
+                  v[i2 + 2] = v[2];
+                }
+              }
+            });
+            A.npcClips[n] = cc;
+          }
+        } catch (e) {
+          console.warn("mix2", n, e);
         }
-      });
-      A.guard = gg.scene;
-    } catch (e) {
+      };
+      const q = MIX2.slice();
+      await Promise.all([0, 1, 2, 3].map(async () => {
+        while (q.length) await one(q.shift());
+      }));
+      A.mix2done = true;
+    })();
+    A.guards = [];
+    for (const gn of ["npc_guard", "npc_guard2"]) {
+      try {
+        const gg = await GL.loadAsync(Q + gn + ".glb");
+        gg.scene.traverse((o) => {
+          if (o.isMesh) {
+            o.castShadow = true;
+            o.frustumCulled = false;
+          }
+        });
+        A.guards.push(gg.scene);
+      } catch (e) {
+      }
     }
+    A.guard = A.guards[0] || null;
     A.npc = [];
-    await Promise.all(["npc_remy", "npc_ch07", "npc_ch06", "npc_ch39", "npc_ch22", "npc_ch21", "npc_ch31", "npc_ch08"].map(async (n) => {
+    const NPCS = ["npc_remy", "npc_ch07", "npc_ch31", "npc_ch22", "npc_ch08", "npc_ch21", "npc_ch06", "npc_ch39", "npc_ch12", "npc_ch28", "npc_ch41", "npc_ch13", "npc_ch27", "npc_ch37", "npc_ch38", "npc_ch23", "npc_ch26", "npc_ch33", "npc_ch42", "npc_ch01", "npc_ch02"];
+    const ldN = async (n) => {
       try {
         const g = await GL.loadAsync(Q + n + ".glb");
         g.scene.traverse((o) => {
@@ -51078,9 +51121,13 @@ void main() {
       } catch (e) {
         console.warn("npc", n, e);
       }
-    }));
+    };
+    await Promise.all(NPCS.slice(0, 6).map(ldN));
+    A.npcMore = (async () => {
+      for (const n of NPCS.slice(6)) await ldN(n);
+    })();
     A.npcClips = {};
-    for (const n of ["idle", "walk", "talk", "wave", "happy", "look"]) {
+    for (const n of ["idle", "walk", "talk", "wave", "happy", "look", "sit", "cheer", "pick"]) {
       const f = mf[n];
       const c = f && f.animations && f.animations[0];
       if (!c) continue;
@@ -53699,8 +53746,8 @@ void main() {
     for (const k in K) K[k] = false;
   });
   var KEYS = [
-    { up: "KeyW", down: "KeyS", left: "KeyA", right: "KeyD", jump: "Space", use: "KeyE", cast: "KeyF", spell: "KeyQ", run: "ShiftLeft", name: "W A S D \xB7 SPACE jump \xB7 E use \xB7 F cast \xB7 Q change spell" },
-    { up: "ArrowUp", down: "ArrowDown", left: "ArrowLeft", right: "ArrowRight", jump: "Enter", use: "Slash", cast: "Period", spell: "Comma", run: "ShiftRight", name: "ARROWS \xB7 ENTER jump \xB7 / use \xB7 . cast \xB7 , change spell" }
+    { up: "KeyW", down: "KeyS", left: "KeyA", right: "KeyD", jump: "Space", use: "KeyE", cast: "KeyF", spell: "KeyQ", run: "ShiftLeft", crouch: "KeyX", crouch2: "ControlLeft", name: "W A S D \xB7 SPACE jump \xB7 E use \xB7 F cast \xB7 Q change spell \xB7 X crouch" },
+    { up: "ArrowUp", down: "ArrowDown", left: "ArrowLeft", right: "ArrowRight", jump: "Enter", use: "Slash", cast: "Period", spell: "Comma", run: "ShiftRight", crouch: "ControlRight", crouch2: "Quote", name: "ARROWS \xB7 ENTER jump \xB7 / use \xB7 . cast \xB7 , change spell \xB7 ' crouch" }
   ];
   var JC = [];
   var jcPk = 0;
@@ -53764,11 +53811,11 @@ void main() {
       if (i2 >= 0) JC.splice(i2, 1);
     });
   }
-  function jcPlayer(p) {
-    const L = JC.find((j) => j.side === "L" && j.n === p), R = JC.find((j) => j.side === "R" && j.n === p);
+  function jcPlayer(p2) {
+    const L = JC.find((j) => j.side === "L" && j.n === p2), R = JC.find((j) => j.side === "R" && j.n === p2);
     if (!L && !R) return null;
     const lb = L ? L.b : 0, rb = R ? R.b : 0, ls = L ? L.sh : 0, rs = R ? R.sh : 0;
-    return { x: L ? L.ax[0] : 0, y: L ? -L.ax[1] : 0, rx: R ? R.ax[0] : 0, ry: R ? -R.ax[1] : 0, jump: !!(rb & 8) || !!(lb & 1), use: !!(rb & 4) || !!(lb & 8), cast: !!(rb & 1) || !!(rb & 128) || !!(lb & 128), spell: !!(rb & 2) || !!(rb & 64) || !!(lb & 64), run: !!(lb & 4) || !!(rb & 64 && 0), hint: !!(ls & 1), bag: !!(rs & 2), cam: !!(rs & 4) };
+    return { x: L ? L.ax[0] : 0, y: L ? -L.ax[1] : 0, rx: R ? R.ax[0] : 0, ry: R ? -R.ax[1] : 0, jump: !!(rb & 8) || !!(lb & 1), use: !!(rb & 4) || !!(lb & 8), cast: !!(rb & 1) || !!(rb & 128) || !!(lb & 128), spell: !!(rb & 2) || !!(rb & 64), crouch: !!(lb & 64), run: !!(lb & 4) || !!(rb & 64 && 0), hint: !!(ls & 1), bag: !!(rs & 2), cam: !!(rs & 4) };
   }
   function stdPads() {
     let g = [];
@@ -53776,43 +53823,43 @@ void main() {
       g = [...navigator.getGamepads()].filter(Boolean);
     } catch (e) {
     }
-    if (JC.length) g = g.filter((p) => !/Joy-Con|057e/i.test(p.id));
-    if (g.some((p) => p.mapping === "standard")) g = g.filter((p) => p.mapping === "standard");
+    if (JC.length) g = g.filter((p2) => !/Joy-Con|057e/i.test(p2.id));
+    if (g.some((p2) => p2.mapping === "standard")) g = g.filter((p2) => p2.mapping === "standard");
     const seen = /* @__PURE__ */ new Set();
-    return g.filter((p) => {
-      const k = p.id;
+    return g.filter((p2) => {
+      const k = p2.id;
       if (seen.has(k) && /Joy-Con/i.test(k)) return false;
       seen.add(k);
       return true;
     });
   }
   var dz = (v) => Math.abs(v) < 0.18 ? 0 : v;
-  function padState(p) {
-    const j = jcPlayer(p);
+  function padState(p2) {
+    const j = jcPlayer(p2);
     if (j) return j;
-    const g = stdPads()[p];
+    const g = stdPads()[p2];
     if (!g) return null;
     const B2 = (i2) => !!(g.buttons[i2] && g.buttons[i2].pressed);
-    return { x: dz(g.axes[0] || 0) + (B2(15) ? 1 : 0) - (B2(14) ? 1 : 0), y: -dz(g.axes[1] || 0) + (B2(12) ? 1 : 0) - (B2(13) ? 1 : 0), rx: dz(g.axes[2] || 0), ry: -dz(g.axes[3] || 0), jump: B2(0), use: B2(1), cast: B2(2) || B2(7) || B2(5), spell: B2(3) || B2(4), run: B2(10) || B2(6), hint: B2(8), bag: B2(9), cam: B2(11) };
+    return { x: dz(g.axes[0] || 0) + (B2(15) ? 1 : 0) - (B2(14) ? 1 : 0), y: -dz(g.axes[1] || 0) + (B2(12) ? 1 : 0) - (B2(13) ? 1 : 0), rx: dz(g.axes[2] || 0), ry: -dz(g.axes[3] || 0), jump: B2(0), use: B2(1), cast: B2(2) || B2(7) || B2(5), spell: B2(3), crouch: B2(4), run: B2(10) || B2(6), hint: B2(8), bag: B2(9), cam: B2(11) };
   }
   var padCount = () => Math.max(stdPads().length, JC.filter((j) => j.side === "L").length);
-  function readInput(p, two) {
-    const k = KEYS[p];
-    const o = { x: 0, y: 0, rx: 0, ry: 0, jump: false, use: false, cast: false, spell: false, run: false, hint: false, bag: false, cam: false };
+  function readInput(p2, two) {
+    const k = KEYS[p2];
+    const o = { x: 0, y: 0, rx: 0, ry: 0, jump: false, use: false, cast: false, spell: false, run: false, hint: false, bag: false, cam: false, crouch: false };
     const add = (s) => {
       if (!s) return;
       o.x += s.x;
       o.y += s.y;
       o.rx += s.rx;
       o.ry += s.ry;
-      for (const b of ["jump", "use", "cast", "spell", "run", "hint", "bag", "cam"]) o[b] = o[b] || s[b];
+      for (const b of ["jump", "use", "cast", "spell", "run", "hint", "bag", "cam", "crouch"]) o[b] = o[b] || s[b];
     };
-    add({ x: (K[k.right] ? 1 : 0) - (K[k.left] ? 1 : 0), y: (K[k.up] ? 1 : 0) - (K[k.down] ? 1 : 0), rx: 0, ry: 0, jump: K[k.jump], use: K[k.use], cast: K[k.cast], spell: K[k.spell], run: K[k.run], hint: K.KeyH, bag: K.KeyB || K.Tab, cam: K.KeyC });
-    if (!two && p === 0) {
+    add({ x: (K[k.right] ? 1 : 0) - (K[k.left] ? 1 : 0), y: (K[k.up] ? 1 : 0) - (K[k.down] ? 1 : 0), rx: 0, ry: 0, jump: K[k.jump], use: K[k.use], cast: K[k.cast], spell: K[k.spell], run: K[k.run], hint: K.KeyH, bag: K.KeyB || K.Tab, cam: K.KeyC, crouch: K[k.crouch] || K[k.crouch2] });
+    if (!two && p2 === 0) {
       add({ x: (K.ArrowRight ? 1 : 0) - (K.ArrowLeft ? 1 : 0), y: (K.ArrowUp ? 1 : 0) - (K.ArrowDown ? 1 : 0), rx: 0, ry: 0, jump: K.Enter, use: K.Slash, cast: K.Period, spell: K.Comma, run: false, hint: false });
       add(padState(0));
       add(padState(1));
-    } else add(padState(p));
+    } else add(padState(p2));
     const m = Math.hypot(o.x, o.y);
     if (m > 1) {
       o.x /= m;
@@ -54052,6 +54099,9 @@ void main() {
         o.start(t + i2 * 0.08);
         o.stop(t + i2 * 0.08 + 0.12);
       }
+    } else if (n === "coin") {
+      bell(2600, t, 0.35, 0.07, S, "sine");
+      bell(3400, t + 0.07, 0.35, 0.05, S, "sine");
     } else if (n === "owl") {
       for (const [d, f] of [[0, 520], [0.45, 470]]) {
         const o = AC.createOscillator(), g = AC.createGain();
@@ -54339,8 +54389,13 @@ void main() {
       }
     });
     const mixer = new AnimationMixer(model);
-    const acts = {};
-    for (const n in H.clips) acts[n] = mixer.clipAction(H.clips[n]);
+    const acts = new Proxy({}, { get(o, n) {
+      if (!(n in o) && typeof n === "string" && H.clips[n]) o[n] = mixer.clipAction(H.clips[n]);
+      return o[n];
+    }, has(o, n) {
+      return n in o || !!H.clips[n];
+    } });
+    for (const n in H.clips) acts[n];
     let hand = null;
     model.traverse((o) => {
       if (o.isBone && /RightHand$/.test(o.name) && !hand) hand = o;
@@ -54372,24 +54427,24 @@ void main() {
     return { i: i2, root, model, mixer, acts, cur: null, wand, tip, tipGlow, light, x: 0, y: 0, z: 0, vy: 0, face: 0, ground: true, spell: 0, cd: 0, carry: null, act: null, actT: 0, prev: {}, stun: 0, hp: 100, ring, frozen: 0, hidden: false };
   }
   var HOUSES = { gryffindor: { n: "GRYFFINDOR", c: 10099226, c2: 14198832, ico: "\u{1F981}" }, hufflepuff: { n: "HUFFLEPUFF", c: 14200864, c2: 1710618, ico: "\u{1F9A1}" }, ravenclaw: { n: "RAVENCLAW", c: 1714810, c2: 11569744, ico: "\u{1F985}" }, slytherin: { n: "SLYTHERIN", c: 1727018, c2: 11581632, ico: "\u{1F40D}" } };
-  function addRobe(p) {
-    const H = HOUSES[W.house] || { c: 3816004, c2: 10132132 };
-    const bone = (re) => {
+  function addRobe(p2) {
+    const H = p2.robeH || HOUSES[p2.house || W.house] || { c: 3816004, c2: 10132132 };
+    const bone2 = (re) => {
       let b = null;
-      p.model.traverse((o) => {
+      p2.model.traverse((o) => {
         if (o.isBone && re.test(o.name) && !b) b = o;
       });
       return b;
     };
-    const sp = bone(/Spine2$/);
+    const sp = bone2(/Spine2$/);
     if (!sp) return;
-    const fab = new MeshStandardMaterial({ color: 1052692, roughness: 0.82, side: DoubleSide }), lin = new MeshStandardMaterial({ color: H.c, roughness: 0.6, side: DoubleSide }), gold = new MeshStandardMaterial({ color: H.c2, roughness: 0.5, metalness: 0.3 });
-    p.robeParts = [];
+    const fab = new MeshStandardMaterial({ color: p2.robeCol || 1052692, roughness: 0.82, side: DoubleSide }), lin = new MeshStandardMaterial({ color: H.c, roughness: 0.6, side: DoubleSide }), gold = new MeshStandardMaterial({ color: H.c2, roughness: 0.5, metalness: 0.3 });
+    p2.robeParts = [];
     const fit = (b, g2) => {
       const k2 = 1 / Math.max(1e-3, b.getWorldScale(V()).x);
       g2.scale.setScalar(k2);
       b.add(g2);
-      p.robeParts.push(g2);
+      p2.robeParts.push(g2);
       return k2;
     };
     const g = new Group();
@@ -54441,8 +54496,8 @@ void main() {
     const k = fit(sp, g);
     g.position.set(0, 0.12 * k, 0);
     for (const s of ["Left", "Right"]) {
-      const fa = bone(new RegExp(s + "ForeArm$"));
-      const ua = bone(new RegExp(s + "Arm$"));
+      const fa = bone2(new RegExp(s + "ForeArm$"));
+      const ua = bone2(new RegExp(s + "Arm$"));
       if (ua) {
         const sg = new Group();
         const sl = new Mesh(new CylinderGeometry(0.065, 0.075, 0.3, 12, 1, true), fab);
@@ -54462,19 +54517,19 @@ void main() {
         fit(fa, sg);
       }
     }
-    p.robe = g;
+    p2.robe = g;
   }
-  function play(p, n, o = {}) {
-    const a = p.acts[n];
-    if (!a || p.cur === n && !o.force) return;
-    const prev = p.cur && p.acts[p.cur];
+  function play(p2, n, o = {}) {
+    const a = p2.acts[n];
+    if (!a || p2.cur === n && !o.force) return;
+    const prev = p2.cur && p2.acts[p2.cur];
     a.reset();
     a.setLoop(o.once ? LoopOnce : LoopRepeat);
     a.clampWhenFinished = !!o.once;
     a.timeScale = o.speed || 1;
     a.play();
     if (prev && prev !== a) prev.crossFadeTo(a, o.fade ?? 0.18, false);
-    p.cur = n;
+    p2.cur = n;
   }
   var SPELLS = {
     lumos: { n: "Lumos", ico: "\u{1F4A1}", col: 16773824, d: "Light at the tip of your wand. Reveals hidden things.", self: 1 },
@@ -54663,21 +54718,21 @@ void main() {
       const g = B.group(x2, 0, z);
       const base = cyl(g, r + 0.08, r + 0.12, 0.1, mat(4867136, { roughness: 0.8 }), 0, 0.05, 0, 24);
       const top = cyl(g, r, r, 0.06, new MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.15, metalness: 0.4, roughness: 0.4 }), 0, 0.12, 0, 24);
-      const p = { x: x2, z, r, g, top, on: false, objs: [], weights: [] };
+      const p2 = { x: x2, z, r, g, top, on: false, objs: [], weights: [] };
       W.upd.push(() => {
         const who3 = W.players.filter((pl) => Math.hypot(pl.x - x2, pl.z - z) < r && pl.y < 0.6);
         const heavy = W.things.filter((t) => t.heavy && t.placed && Math.hypot(t.x - x2, t.z - z) < r);
         const on = who3.length + heavy.length > 0;
-        if (on !== p.on) {
-          p.on = on;
+        if (on !== p2.on) {
+          p2.on = on;
           sfx(on ? "pick" : "step");
           top.position.y = on ? 0.08 : 0.12;
           top.material.emissiveIntensity = on ? 1.2 : 0.15;
-          p.onChange && p.onChange(on);
+          p2.onChange && p2.onChange(on);
         }
-        p.who = who3;
+        p2.who = who3;
       });
-      return p;
+      return p2;
     },
     // a door that opens (slides up or swings)
     door(x2, z, w, h, ry, m, o = {}) {
@@ -54705,8 +54760,8 @@ void main() {
           });
         } else {
           let lz = 0;
-          W.players.forEach((p) => {
-            lz += g.worldToLocal(V(p.x, 0, p.z)).z;
+          W.players.forEach((p2) => {
+            lz += g.worldToLocal(V(p2.x, 0, p2.z)).z;
           });
           const ang = (lz >= 0 ? 1 : -1) * (o.pull ? -1 : 1) * 1.75;
           W.upd.push(function f(t, dt) {
@@ -54741,27 +54796,27 @@ void main() {
       return t;
     },
     particles(o) {
-      const n = o.n || 120, g = new BufferGeometry(), p = new Float32Array(n * 3), sp = [];
+      const n = o.n || 120, g = new BufferGeometry(), p2 = new Float32Array(n * 3), sp = [];
       for (let i2 = 0; i2 < n; i2++) {
-        p[i2 * 3] = rnd(-o.w / 2, o.w / 2) + (o.x || 0);
-        p[i2 * 3 + 1] = rnd(o.y0 || 0, o.y1 || 5);
-        p[i2 * 3 + 2] = rnd(-o.d / 2, o.d / 2) + (o.z || 0);
+        p2[i2 * 3] = rnd(-o.w / 2, o.w / 2) + (o.x || 0);
+        p2[i2 * 3 + 1] = rnd(o.y0 || 0, o.y1 || 5);
+        p2[i2 * 3 + 2] = rnd(-o.d / 2, o.d / 2) + (o.z || 0);
         sp.push(rnd(0, 9));
       }
-      g.setAttribute("position", new BufferAttribute(p, 3));
+      g.setAttribute("position", new BufferAttribute(p2, 3));
       const m = new PointsMaterial({ map: glowTex(), color: o.col || 16773312, size: o.size || 0.12, transparent: true, opacity: o.op || 0.8, depthWrite: false, blending: AdditiveBlending });
       const pts = new Points(g, m);
       pts.frustumCulled = false;
       W.root.add(pts);
       W.upd.push((t, dt) => {
         for (let i2 = 0; i2 < n; i2++) {
-          p[i2 * 3] += Math.sin(t * 0.4 + sp[i2]) * (o.drift || 4e-3);
-          p[i2 * 3 + 1] += (o.vy || 0) * dt + Math.sin(t * 0.7 + sp[i2] * 2) * 3e-3;
-          p[i2 * 3 + 2] += Math.cos(t * 0.3 + sp[i2]) * (o.drift || 4e-3);
-          if (o.vy && p[i2 * 3 + 1] < (o.y0 || 0)) {
-            p[i2 * 3 + 1] = o.y1 || 5;
+          p2[i2 * 3] += Math.sin(t * 0.4 + sp[i2]) * (o.drift || 4e-3);
+          p2[i2 * 3 + 1] += (o.vy || 0) * dt + Math.sin(t * 0.7 + sp[i2] * 2) * 3e-3;
+          p2[i2 * 3 + 2] += Math.cos(t * 0.3 + sp[i2]) * (o.drift || 4e-3);
+          if (o.vy && p2[i2 * 3 + 1] < (o.y0 || 0)) {
+            p2[i2 * 3 + 1] = o.y1 || 5;
           }
-          if (o.vy > 0 && p[i2 * 3 + 1] > (o.y1 || 5)) p[i2 * 3 + 1] = o.y0 || 0;
+          if (o.vy > 0 && p2[i2 * 3 + 1] > (o.y1 || 5)) p2[i2 * 3 + 1] = o.y0 || 0;
         }
         g.attributes.position.needsUpdate = true;
       });
@@ -54775,15 +54830,15 @@ void main() {
       s.userData.sky = 1;
       W.root.add(s);
       if (stars) {
-        const n = 1600, p = new Float32Array(n * 3);
+        const n = 1600, p2 = new Float32Array(n * 3);
         for (let i2 = 0; i2 < n; i2++) {
           const a = rnd(0, TAU), e = Math.acos(rnd(0.05, 1));
-          p[i2 * 3] = Math.sin(e) * Math.cos(a) * 380;
-          p[i2 * 3 + 1] = Math.cos(e) * 380;
-          p[i2 * 3 + 2] = Math.sin(e) * Math.sin(a) * 380;
+          p2[i2 * 3] = Math.sin(e) * Math.cos(a) * 380;
+          p2[i2 * 3 + 1] = Math.cos(e) * 380;
+          p2[i2 * 3 + 2] = Math.sin(e) * Math.sin(a) * 380;
         }
         const gg = new BufferGeometry();
-        gg.setAttribute("position", new BufferAttribute(p, 3));
+        gg.setAttribute("position", new BufferAttribute(p2, 3));
         const st = new Points(gg, new PointsMaterial({ color: 16777215, size: 1.4, sizeAttenuation: false, transparent: true, opacity: 0.85, depthWrite: false }));
         W.root.add(st);
       }
@@ -55195,18 +55250,18 @@ void main() {
       }
     }, 900);
   }
-  function sparks(p, col, n = 16, sp = 3) {
+  function sparks(p2, col, n = 16, sp = 3) {
     for (let i2 = 0; i2 < n; i2++) {
       const s = glow(col, rnd(0.12, 0.3), 1);
-      s.position.copy(p);
+      s.position.copy(p2);
       W.root.add(s);
       const v = V(rnd(-1, 1), rnd(-0.2, 1.4), rnd(-1, 1)).multiplyScalar(sp * rnd(0.4, 1));
       W.fx.push({ o: s, v, l: rnd(0.4, 0.9), t: 0, g: 4 });
     }
   }
-  function burst(p, col, s = 3) {
+  function burst(p2, col, s = 3) {
     const r = glow(col, 0.1, 1);
-    r.position.copy(p);
+    r.position.copy(p2);
     W.root.add(r);
     W.fx.push({ o: r, l: 0.5, t: 0, grow: s });
   }
@@ -55228,47 +55283,58 @@ void main() {
       }
     }
   }
-  function castSpell(p) {
-    const id = W.spells[p.spell % W.spells.length];
+  function castSpell(p2) {
+    const id = W.spells[p2.spell % W.spells.length];
     const S = SPELLS[id];
     if (!S) return;
-    p.cd = 0.45;
+    if (W.onCast && W.onCast(p2, id) === false) return;
+    if (p2.wand && !p2.carry) {
+      p2.wand.visible = true;
+      if (p2.held && !p2.heldLeft) {
+        const lh = handOf(p2, true);
+        if (lh) {
+          lh.add(p2.held);
+          p2.heldLeft = true;
+        }
+      }
+    }
+    p2.cd = 0.45;
     sfx("cast");
-    if (p.acts.cast && (p.spd || 0) < 0.6 && p.ground) {
+    if (p2.acts.cast && (p2.spd || 0) < 0.6 && p2.ground) {
       const big = id === "stupefy" || id === "expelliarmus" || id === "incendio";
-      const an = big ? p.acts.k_cast2 ? "k_cast2" : "cast2" : p.acts.k_cast ? "k_cast" : "cast";
-      play(p, an, { once: true, force: true, speed: big ? 1.35 : 1.3, fade: 0.1 });
-      p.act = "cast";
-      p.actT = big ? 0.95 : 0.85;
-    } else p.castT = 0.6;
+      const an = big ? p2.acts.k_cast2 ? "k_cast2" : "cast2" : p2.acts.k_cast ? "k_cast" : "cast";
+      play(p2, an, { once: true, force: true, speed: big ? 1.35 : 1.3, fade: 0.1 });
+      p2.act = "cast";
+      p2.actT = big ? 0.95 : 0.85;
+    } else p2.castT = 0.6;
     if (id === "cloak") {
       W.cloakOn = !W.cloakOn;
-      W.cloakOwner = p;
+      W.cloakOwner = p2;
       toast(W.cloakOn ? "\u{1F9E5} Invisible!" : "You can be seen again.");
       return;
     }
     if (id === "lumos") {
-      p.lumos = !p.lumos;
+      p2.lumos = !p2.lumos;
       W.lumos = W.players.some((q) => q.lumos);
-      toast(p.lumos ? "\u{1F4A1} LUMOS!" : "NOX (light off)");
+      toast(p2.lumos ? "\u{1F4A1} LUMOS!" : "NOX (light off)");
       return;
     }
     if (id === "protego") {
-      p.shield = 1.6;
+      p2.shield = 1.6;
       const sh = new Mesh(new SphereGeometry(1.1, 24, 16), new MeshBasicMaterial({ color: 8440063, transparent: true, opacity: 0.25, depthWrite: false, blending: AdditiveBlending }));
-      sh.position.set(p.x, p.y + 1, p.z);
+      sh.position.set(p2.x, p2.y + 1, p2.z);
       W.root.add(sh);
       W.fx.push({ o: sh, l: 1.6, t: 0, u(f) {
-        sh.position.set(p.x, p.y + 1, p.z);
+        sh.position.set(p2.x, p2.y + 1, p2.z);
       } });
       return;
     }
-    const tp = p.tip.getWorldPosition(V());
-    const dir = V(Math.sin(p.face), 0, Math.cos(p.face));
+    const tp = p2.tip.getWorldPosition(V());
+    const dir = V(Math.sin(p2.face), 0, Math.cos(p2.face));
     let best = null, bs = 1e9;
-    for (const t of [...W.targets.filter((t2) => !t2.off && (!t2.spells || t2.spells.includes(id))), ...W.foes.filter((f) => !f.dead)]) {
+    for (const t of [...W.targets.filter((t2) => !t2.off && t2.player !== p2 && (!t2.spells || t2.spells.includes(id))), ...W.foes.filter((f) => !f.dead)]) {
       const ty = (t.y || 1) + (t.base || 0);
-      const v = V(t.x - p.x, 0, t.z - p.z);
+      const v = V(t.x - p2.x, 0, t.z - p2.z);
       const d = v.length();
       if (d > (t.range || 20)) continue;
       const ang = d < 0.1 ? 0 : Math.acos(Math.max(-1, Math.min(1, v.normalize().dot(dir))));
@@ -55280,7 +55346,7 @@ void main() {
       }
     }
     const end = best ? V(best.x, (best.y || 1) + (best.base || 0), best.z) : tp.clone().addScaledVector(dir, 16);
-    const pr = { x: tp.x, y: tp.y, z: tp.z, end, tg: best, id, p, o: glow(S.col, 0.6, 1), t: 0 };
+    const pr = { x: tp.x, y: tp.y, z: tp.z, end, tg: best, id, p: p2, o: glow(S.col, 0.6, 1), t: 0 };
     pr.o.position.copy(tp);
     W.root.add(pr.o);
     W.projs.push(pr);
@@ -55318,22 +55384,23 @@ void main() {
     }
     return g;
   }
-  function collide(p, r = 0.35) {
+  function collide(p2, r = 0.35) {
+    const hh = p2.crouch ? 0.95 : 1.6;
     for (const b of W.boxes) {
-      if (b.top <= p.y + 0.45 || b.bot > p.y + 1.6) continue;
-      const dx = p.x - b.x, dz2 = p.z - b.z;
+      if (b.top <= p2.y + 0.45 || b.bot > p2.y + hh) continue;
+      const dx = p2.x - b.x, dz2 = p2.z - b.z;
       const px2 = b.hw + r - Math.abs(dx), pz2 = b.hd + r - Math.abs(dz2);
       if (px2 > 0 && pz2 > 0) {
-        if (px2 < pz2) p.x += Math.sign(dx || 1) * px2;
-        else p.z += Math.sign(dz2 || 1) * pz2;
+        if (px2 < pz2) p2.x += Math.sign(dx || 1) * px2;
+        else p2.z += Math.sign(dz2 || 1) * pz2;
       }
     }
     for (const c of W.circles) {
-      if (c.top != null && c.top <= p.y + 0.45) continue;
-      const dx = p.x - c.x, dz2 = p.z - c.z, d = Math.hypot(dx, dz2), m = c.r + r;
+      if (c.top != null && c.top <= p2.y + 0.45) continue;
+      const dx = p2.x - c.x, dz2 = p2.z - c.z, d = Math.hypot(dx, dz2), m = c.r + r;
       if (d < m && d > 1e-3) {
-        p.x = c.x + dx / d * m;
-        p.z = c.z + dz2 / d * m;
+        p2.x = c.x + dx / d * m;
+        p2.z = c.z + dz2 / d * m;
       }
     }
   }
@@ -55355,278 +55422,499 @@ void main() {
     b.quaternion.copy(_qi.multiply(_q2));
     b.updateMatrixWorld(true);
   }
-  function wandPose(p, dt) {
-    if (!p.arm) {
+  function wandPose(p2, dt) {
+    if (!p2.arm) {
       const f = (re) => {
         let r = null;
-        p.model.traverse((o) => {
+        p2.model.traverse((o) => {
           if (o.isBone && re.test(o.name) && !r) r = o;
         });
         return r;
       };
-      p.arm = [f(/RightArm$/), f(/RightForeArm$/), f(/RightHand$/)];
+      p2.arm = [f(/RightArm$/), f(/RightForeArm$/), f(/RightHand$/)];
     }
-    const held = W.things && W.things.some((t) => t.held === p);
-    if (p.castT > 0) p.castT -= dt;
-    const hold = held || p.lumos && false;
-    const T = Math.max(0, p.castT || 0);
+    const held = W.things && W.things.some((t) => t.held === p2);
+    if (p2.castT > 0) p2.castT -= dt;
+    const hold = held || p2.lumos && false;
+    const T = Math.max(0, p2.castT || 0);
     if (!(T > 0 || hold)) return;
-    const [ua, fa, ha] = p.arm;
+    const [ua, fa, ha] = p2.arm;
     if (!ua || !fa || !ha) return;
     const s = hold ? 1 : 1 - T / 0.6;
     const w = hold ? 1 : Math.min(1, s / 0.12, T / 0.16);
-    p.root.updateMatrixWorld(true);
-    const fw = new Vector3(Math.sin(p.face), 0, Math.cos(p.face)), rt = new Vector3().crossVectors(fw, UPV);
+    p2.root.updateMatrixWorld(true);
+    const fw = new Vector3(Math.sin(p2.face), 0, Math.cos(p2.face)), rt = new Vector3().crossVectors(fw, UPV);
     const up = hold ? 0.35 : s < 0.35 ? 0.9 - s * 0.6 : 0.7 - Math.min(1, (s - 0.35) / 0.2) * 0.95;
     aimBone(ua, fa, fw.clone().multiplyScalar(0.75).addScaledVector(rt, 0.28).addScaledVector(UPV, Math.max(-0.2, up * 0.55)).normalize(), w);
     aimBone(fa, ha, fw.clone().addScaledVector(rt, 0.08).addScaledVector(UPV, up).normalize(), w);
   }
-  function upPlayer(p, I, dt) {
-    p.mixer.update(dt);
-    if (p.cd > 0) p.cd -= dt;
-    if (p.stun > 0) {
-      p.stun -= dt;
-      I = { x: 0, y: 0 };
+  var _t1 = new Vector3();
+  var _t2 = new Vector3();
+  function bonesOf2(p2) {
+    if (!p2.bn) {
+      const f = (re) => {
+        let r = null;
+        p2.model.traverse((o) => {
+          if (o.isBone && re.test(o.name) && !r) r = o;
+        });
+        return r;
+      };
+      p2.bn = { ua: f(/RightArm$/), fa: f(/RightForeArm$/), ha: f(/RightHand$/), la: f(/LeftArm$/), lf: f(/LeftForeArm$/), lh: f(/LeftHand$/), head: f(/Head$/), sp: f(/Spine2$/) || f(/Spine1$/) };
     }
-    if (p.shield > 0) p.shield -= dt;
-    const press = (b) => I[b] && !p.prev[b];
-    const free = !MODAL && !W.busy;
-    if (p.pose && W.mode === "walk") {
-      const P2 = p.pose;
-      P2.t = (P2.t || 0) + dt;
-      const k = Math.min(1, dt * 8);
-      p.x += (P2.x - p.x) * k;
-      p.z += (P2.z - p.z) * k;
-      p.y += (P2.y - p.y) * k;
-      p.face += Math.atan2(Math.sin(P2.face - p.face), Math.cos(P2.face - p.face)) * k;
-      p.vx = p.vz = 0;
-      p.spd = 0;
-      p.lastSpd = 0;
-      if (P2.anim) play(p, P2.anim, { fade: 0.45, once: !!P2.once });
-      P2.upd && P2.upd(p, dt);
-      const leave = P2.t > (P2.min || 0.7) && !MODAL && !W.busy && (Math.hypot(I.x, I.y) > 0.4 || press("jump") || press("use") || P2.dur && P2.t > P2.dur);
-      if (leave) {
-        p.pose = null;
-        p.x = P2.ox;
-        p.z = P2.oz;
-        p.y = groundAt(p.x, p.z, p.y + 1);
-        P2.end && P2.end(p);
-        play(p, "idle", { fade: 0.35, force: true });
+    return p2.bn;
+  }
+  function reachArm(ua, fa, ha, target, w) {
+    if (!ua || !fa || !ha || w <= 0) return;
+    ua.getWorldPosition(_t1);
+    const d = _t2.copy(target).sub(_t1);
+    const L = d.length();
+    const up = fa.getWorldPosition(new Vector3()).distanceTo(_t1), lo = fa.getWorldPosition(new Vector3()).distanceTo(ha.getWorldPosition(new Vector3()));
+    const reach = up + lo;
+    const dir = d.clone().normalize();
+    const bend = Math.max(0, Math.min(1, 1 - L / reach));
+    const elbowDir = dir.clone().addScaledVector(UPV, -bend * 1.1).normalize();
+    aimBone(ua, fa, elbowDir, w);
+    fa.getWorldPosition(_t1);
+    aimBone(fa, ha, _t2.copy(target).sub(_t1).normalize(), w);
+  }
+  function handOf(p2, left) {
+    const b = bonesOf2(p2);
+    return left ? b.lh : b.ha;
+  }
+  function holdItem(p2, obj, o = {}) {
+    dropItem(p2);
+    p2.heldLeft = !!o.left;
+    const h = handOf(p2, o.left);
+    if (!h) return;
+    const ws = h.getWorldScale(new Vector3()).x || 1;
+    const g = new Group();
+    g.add(obj);
+    g.scale.setScalar(1 / ws);
+    g.position.set(0, (o.y ?? 0.09) / ws, (o.z ?? 0.04) / ws);
+    h.add(g);
+    p2.held = g;
+    if (p2.wand) p2.wand.visible = false;
+  }
+  function dropItem(p2) {
+    if (p2.held) {
+      p2.held.parent && p2.held.parent.remove(p2.held);
+      p2.held = null;
+    }
+    p2.handKind = null;
+    if (p2.wand) p2.wand.visible = true;
+  }
+  function act(p2, steps, o = {}) {
+    if (p2.seq && !o.force) return false;
+    if (p2.wand) p2.wand.visible = false;
+    if (p2.held && !p2.heldLeft) {
+      const lh = handOf(p2, true);
+      if (lh) {
+        const g = p2.held;
+        lh.add(g);
+        p2.heldLeft = true;
       }
-      p.root.position.set(p.x, p.y, p.z);
-      p.root.rotation.y = p.face;
-      p.prev = { ...I };
+    }
+    p2.seq = { steps, i: 0, t: 0, end: o.end, ox: p2.x, oz: p2.z, started: false };
+    return true;
+  }
+  var flatA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  function runSeq(p2, I, dt) {
+    const S = p2.seq;
+    let st = S.steps[S.i];
+    if (!st) {
+      p2.seq = null;
+      if (!p2.held && p2.wand && !p2.noWand && !p2.carry) p2.wand.visible = true;
+      S.end && S.end(p2);
+      play(p2, "idle", { fade: 0.3, force: true });
       return;
     }
-    if (W.mode === "walk" || W.mode === "fly" && !p.fly) {
-      const yaw = p.mYaw ?? W.moveYaw ?? W.cam.yaw;
+    if (!S.started) {
+      S.started = true;
+      S.t = 0;
+      if (st.fn) st.fn(p2);
+      if (st.anim) {
+        const sp = st.speed || 1;
+        play(p2, st.anim, { once: !st.loop, force: true, fade: 0.25, speed: sp });
+        const c = p2.acts[st.anim];
+        S.dur = st.dur ?? (c ? c.getClip().duration / sp : 1);
+      } else S.dur = st.dur ?? (st.go ? 9 : st.face != null ? 0.35 : st.wait ?? 0);
+      if (st.say) toast(st.say);
+    }
+    S.t += dt;
+    const k = Math.min(1, S.t / Math.max(1e-3, S.dur));
+    let arrived = false;
+    if (st.go) {
+      const dx = st.go[0] - p2.x, dz2 = st.go[1] - p2.z, d = Math.hypot(dx, dz2);
+      if (d > 0.12 && S.t < 6) {
+        const v = Math.min(d, 1.5 * dt);
+        p2.x += dx / d * v;
+        p2.z += dz2 / d * v;
+        const f = Math.atan2(dx, dz2);
+        p2.face += flatA(f - p2.face) * Math.min(1, dt * 8);
+        play(p2, "walk", { fade: 0.2 });
+        const a = p2.acts.walk;
+        if (a) a.timeScale = 0.6;
+      } else arrived = true;
+    }
+    if (st.face != null) {
+      p2.face += flatA(st.face - p2.face) * Math.min(1, dt * 9);
+      if (!st.anim && !st.go) play(p2, "idle", { fade: 0.3 });
+    }
+    if (st.tween) st.tween.f(Math.min(1, S.t / st.tween.dur));
+    p2.y = groundAt(p2.x, p2.z, p2.y + 0.5);
+    p2.root.position.set(p2.x, p2.y, p2.z);
+    p2.root.rotation.y = p2.face;
+    p2.root.updateMatrixWorld(true);
+    const b = bonesOf2(p2);
+    const env = Math.min(1, S.t / 0.3, (S.dur - S.t) / 0.3);
+    if (st.reach) {
+      let tg = typeof st.reach === "function" ? st.reach(p2) : st.reach;
+      if (Array.isArray(tg)) tg = new Vector3(...tg);
+      reachArm(b.ua, b.fa, b.ha, tg, Math.max(0, env));
+    }
+    if (st.reach2) {
+      let tg = typeof st.reach2 === "function" ? st.reach2(p2) : st.reach2;
+      if (Array.isArray(tg)) tg = new Vector3(...tg);
+      reachArm(b.la, b.lf, b.lh, tg, Math.max(0, env));
+    }
+    if (st.mouth && b.head) {
+      b.head.getWorldPosition(_t1);
+      const fw = new Vector3(Math.sin(p2.face), 0, Math.cos(p2.face));
+      const bite = 0.5 + 0.5 * Math.sin(S.t * Math.PI * 2 / 1.1);
+      const tg = _t1.clone().addScaledVector(fw, 0.12 + 0.18 * (1 - bite)).add(new Vector3(0, -0.06 - 0.12 * (1 - bite), 0));
+      reachArm(b.ua, b.fa, b.ha, tg, Math.max(0, env));
+      if (b.head) {
+        b.head.rotation.x += 0.12 * bite * env;
+        b.head.updateMatrixWorld(true);
+      }
+      if (Math.floor(S.t / 1.1) !== Math.floor((S.t - dt) / 1.1) && S.t > 0.4) smp("pick", 0.25, 1.5);
+    }
+    if (st.look && b.head) {
+      const tg = new Vector3(...st.look);
+      b.head.getWorldPosition(_t1);
+      const fw = new Vector3(Math.sin(p2.face), 0, Math.cos(p2.face));
+      aimBone(b.head, b.head.children.find((c) => c.isBone) || b.head, _t1.clone().sub(_t1).add(tg.clone().sub(_t1).normalize()).normalize(), 0);
+    }
+    if (st.go ? arrived : S.t >= S.dur) {
+      S.i++;
+      S.started = false;
+      if (st.after) st.after(p2);
+    }
+  }
+  function upPlayer(p2, I, dt) {
+    p2.mixer.update(dt);
+    if (p2.cd > 0) p2.cd -= dt;
+    if (p2.stun > 0) {
+      p2.stun -= dt;
+      I = { x: 0, y: 0 };
+    }
+    if (p2.shield > 0) p2.shield -= dt;
+    const press = (b) => I[b] && !p2.prev[b];
+    const free = !MODAL && !W.busy;
+    if (p2.seq && W.mode === "walk") {
+      p2.mixer.update(0);
+      runSeq(p2, I, dt);
+      p2.vx = p2.vz = 0;
+      p2.spd = 0;
+      p2.prev = { ...I };
+      return;
+    }
+    if (p2.pose && W.mode === "walk") {
+      const P2 = p2.pose;
+      P2.t = (P2.t || 0) + dt;
+      const k = Math.min(1, dt * 8);
+      p2.x += (P2.x - p2.x) * k;
+      p2.z += (P2.z - p2.z) * k;
+      p2.y += (P2.y - p2.y) * k;
+      p2.face += Math.atan2(Math.sin(P2.face - p2.face), Math.cos(P2.face - p2.face)) * k;
+      p2.vx = p2.vz = 0;
+      p2.spd = 0;
+      p2.lastSpd = 0;
+      if (P2.anim) play(p2, P2.anim, { fade: 0.45, once: !!P2.once });
+      P2.upd && P2.upd(p2, dt);
+      const leave = P2.t > (P2.min || 0.7) && !MODAL && !W.busy && (Math.hypot(I.x, I.y) > 0.4 || press("jump") || press("use") || P2.dur && P2.t > P2.dur);
+      if (leave) {
+        p2.pose = null;
+        p2.x = P2.ox;
+        p2.z = P2.oz;
+        p2.y = groundAt(p2.x, p2.z, p2.y + 1);
+        play(p2, "idle", { fade: 0.35, force: true });
+        P2.end && P2.end(p2);
+      }
+      p2.root.position.set(p2.x, p2.y, p2.z);
+      p2.root.rotation.y = p2.face;
+      p2.prev = { ...I };
+      return;
+    }
+    if (W.mode === "walk" || W.mode === "fly" && !p2.fly) {
+      const yaw = p2.mYaw ?? W.moveYaw ?? W.cam.yaw;
       let mx = I.x * Math.cos(yaw) - I.y * Math.sin(yaw), mz = -I.x * Math.sin(yaw) - I.y * Math.cos(yaw);
       const eyes = camMode() === "EYES" && !INS;
       if (eyes) {
-        p.face -= I.x * 2.2 * dt * (free ? 1 : 0);
-        mx = Math.sin(p.face) * I.y;
-        mz = Math.cos(p.face) * I.y;
+        p2.face -= I.x * 2.2 * dt * (free ? 1 : 0);
+        mx = Math.sin(p2.face) * I.y;
+        mz = Math.cos(p2.face) * I.y;
       }
-      let sp = (I.run ? 4.9 : 2.9) * (p.slow || 1);
-      if (!free || p.frozen > 0) sp = 0;
+      p2.crouch = !!I.crouch && p2.ground && !p2.carry;
+      if (!p2.crouch && p2.wasCrouch) {
+        if (W.boxes.some((b) => b.bot > p2.y + 0.95 && b.bot < p2.y + 1.6 && b.top > p2.y + 0.45 && Math.abs(p2.x - b.x) < b.hw + 0.3 && Math.abs(p2.z - b.z) < b.hd + 0.3)) p2.crouch = true;
+      }
+      p2.wasCrouch = p2.crouch;
+      let sp = (p2.crouch ? 1.3 : I.run ? 4.9 : 2.9) * (p2.slow || 1);
+      if (!free || p2.frozen > 0) sp = 0;
       const mg = Math.hypot(mx, mz);
       const am = Math.min(1, mg), tvx = mg > 0.1 && sp > 0 ? mx / Math.max(mg, 1e-6) * sp * am : 0, tvz = mg > 0.1 && sp > 0 ? mz / Math.max(mg, 1e-6) * sp * am : 0;
-      const acc = p.ground ? mg > 0.1 ? 8 : 11 : 2.5;
-      p.vx = (p.vx || 0) + (tvx - (p.vx || 0)) * Math.min(1, dt * acc);
-      p.vz = (p.vz || 0) + (tvz - (p.vz || 0)) * Math.min(1, dt * acc);
-      p.spd = Math.hypot(p.vx, p.vz);
-      p.lastSpd = Math.max(p.spd, (p.lastSpd || 0) - dt * 4);
-      if (p.ground && p.spd > 0.6) {
-        p.stepAcc = (p.stepAcc || 0) + p.spd * dt;
-        const stride = p.spd > 4 ? 1.1 : 0.66;
-        if (p.stepAcc > stride) {
-          p.stepAcc = 0;
-          smp("step", p.spd > 4 ? 0.55 : 0.35, p.spd > 4 ? 1.1 : 1);
+      const acc = p2.ground ? mg > 0.1 ? 8 : 11 : 2.5;
+      p2.vx = (p2.vx || 0) + (tvx - (p2.vx || 0)) * Math.min(1, dt * acc);
+      p2.vz = (p2.vz || 0) + (tvz - (p2.vz || 0)) * Math.min(1, dt * acc);
+      p2.spd = Math.hypot(p2.vx, p2.vz);
+      p2.lastSpd = Math.max(p2.spd, (p2.lastSpd || 0) - dt * 4);
+      if (p2.ground && p2.spd > 0.6) {
+        p2.stepAcc = (p2.stepAcc || 0) + p2.spd * dt;
+        const stride = p2.spd > 4 ? 1.1 : 0.66;
+        if (p2.stepAcc > stride) {
+          p2.stepAcc = 0;
+          smp("step", p2.spd > 4 ? 0.55 : 0.35, p2.spd > 4 ? 1.1 : 1);
         }
       }
-      if (p.spd > 0.05) {
-        const nx = p.x + p.vx * dt, nz = p.z + p.vz * dt;
-        const o2 = W.players.find((q) => q !== p);
+      if (p2.spd > 0.05) {
+        const nx = p2.x + p2.vx * dt, nz = p2.z + p2.vz * dt;
+        const o2 = W.players.find((q) => q !== p2);
         let ok = true;
         if (W.two && o2 && W.leash) {
           const cx = (nx + o2.x) / 2, cz = (nz + o2.z) / 2;
-          if (Math.hypot(nx - o2.x, nz - o2.z) > W.leash && Math.hypot(nx - o2.x, nz - o2.z) > Math.hypot(p.x - o2.x, p.z - o2.z)) ok = false;
+          if (Math.hypot(nx - o2.x, nz - o2.z) > W.leash && Math.hypot(nx - o2.x, nz - o2.z) > Math.hypot(p2.x - o2.x, p2.z - o2.z)) ok = false;
         }
         if (ok) {
-          p.x = nx;
-          p.z = nz;
+          p2.x = nx;
+          p2.z = nz;
         }
-        if (!eyes && mg > 0.1) p.face += Math.atan2(Math.sin(Math.atan2(mx, mz) - p.face), Math.cos(Math.atan2(mx, mz) - p.face)) * Math.min(1, dt * 9);
+        if (!eyes && mg > 0.1) p2.face += Math.atan2(Math.sin(Math.atan2(mx, mz) - p2.face), Math.cos(Math.atan2(mx, mz) - p2.face)) * Math.min(1, dt * 9);
       }
-      collide(p);
-      const o = W.players.find((q) => q !== p);
+      collide(p2);
+      const o = W.players.find((q) => q !== p2);
       if (o) {
-        const dx = p.x - o.x, dz2 = p.z - o.z, d = Math.hypot(dx, dz2);
+        const dx = p2.x - o.x, dz2 = p2.z - o.z, d = Math.hypot(dx, dz2);
         if (d < 0.7 && d > 0.01) {
-          p.x += dx / d * (0.7 - d) * 0.5;
-          p.z += dz2 / d * (0.7 - d) * 0.5;
+          p2.x += dx / d * (0.7 - d) * 0.5;
+          p2.z += dz2 / d * (0.7 - d) * 0.5;
         }
       }
-      const g = groundAt(p.x, p.z, p.y);
-      if (p.ground && free && press("jump") && p.frozen <= 0) {
-        p.vy = 8 * (p.jumpK || 1);
-        p.ground = false;
-        const rj = (p.spd || 0) > 3.5 && p.acts.jumprun, sj = !rj && p.acts.jumpup;
+      const g = groundAt(p2.x, p2.z, p2.y);
+      if (p2.ground && free && press("jump") && p2.frozen <= 0) {
+        p2.vy = 8 * (p2.jumpK || 1);
+        p2.ground = false;
+        const rj = (p2.spd || 0) > 3.5 && p2.acts.jumprun, sj = !rj && p2.acts.jumpup;
         const jn = rj ? "jumprun" : sj ? "jumpup" : "jump";
-        play(p, jn, { once: true, force: true, speed: 1.35, fade: 0.08 });
-        if (p.acts[jn] && (rj || sj || p.acts.cast)) {
-          p.acts[jn].time = rj ? 0.25 : 0.42;
+        play(p2, jn, { once: true, force: true, speed: 1.35, fade: 0.08 });
+        if (p2.acts[jn] && (rj || sj || p2.acts.cast)) {
+          p2.acts[jn].time = rj ? 0.25 : 0.42;
         }
-        p.act = "jump";
-        p.actT = 0.55;
+        p2.act = "jump";
+        p2.actT = 0.55;
         sfx("whoosh");
       }
-      p.vy -= 24 * dt;
-      p.y += p.vy * dt;
-      if (p.y <= g) {
-        if (!p.ground && p.vy < -9) {
-          play(p, "land", { once: true, force: true, speed: 1.5, fade: 0.1 });
-          p.act = "land";
-          p.actT = 0.35;
+      p2.vy -= 24 * dt;
+      p2.y += p2.vy * dt;
+      if (p2.y <= g) {
+        if (!p2.ground && p2.vy < -9) {
+          play(p2, "land", { once: true, force: true, speed: 1.5, fade: 0.1 });
+          p2.act = "land";
+          p2.actT = 0.35;
         }
-        p.y = g;
-        p.vy = 0;
-        p.ground = true;
-      } else if (p.y > g + 0.15) p.ground = false;
-      if (p.y < W.killY) {
-        p.y = W.spawn[p.i].y + 2;
-        p.x = W.spawn[p.i].x;
-        p.z = W.spawn[p.i].z;
-        p.vy = 0;
+        p2.y = g;
+        p2.vy = 0;
+        p2.ground = true;
+      } else if (p2.y > g + 0.15) p2.ground = false;
+      if (p2.y < W.killY) {
+        p2.y = W.spawn[p2.i].y + 2;
+        p2.x = W.spawn[p2.i].x;
+        p2.z = W.spawn[p2.i].z;
+        p2.vy = 0;
         toast("Oops! Back to the start of this room.");
         sfx("bad");
       }
-      if (p.actT > 0) {
-        p.actT -= dt;
+      if (p2.actT > 0) {
+        p2.actT -= dt;
       } else {
-        p.act = null;
-        if (!p.ground) play(p, "air");
-        else if (p.spd > 0.35) {
-          p.idleT = 0;
-          const run = p.spd > 4;
-          const sneak = W.cloakOn && !run && p.acts.sneak;
-          const an = sneak ? "sneak" : run ? "run" : "walk";
-          play(p, an, { fade: 0.28 });
-          const a = p.acts[an];
-          if (a) a.timeScale = run ? Math.max(0.8, Math.min(1.25, p.spd / 5)) : Math.max(0.55, Math.min(1.5, p.spd / 3));
-        } else {
-          if ((p.lastSpd || 0) > 4.2 && p.acts.stop && p.ground) {
-            play(p, "stop", { once: true, force: true, fade: 0.15, speed: 1.3 });
-            p.act = "stop";
-            p.actT = 0.55;
-            p.lastSpd = 0;
+        p2.act = null;
+        if (!p2.ground) play(p2, "air");
+        else if (p2.crouch && p2.acts.sneak) {
+          p2.idleT = 0;
+          if (p2.spd > 0.25) {
+            play(p2, "sneak", { fade: 0.25 });
+            p2.acts.sneak.timeScale = Math.max(0.6, p2.spd / 1.3);
+          } else {
+            play(p2, p2.acts.crouch ? "crouch" : "sneak", { fade: 0.3 });
+            if (!p2.acts.crouch) p2.acts.sneak.timeScale = 0;
           }
-          p.idleT = (p.idleT || 0) + dt;
-          if (p.idleT > 12 && p.acts.look) {
-            p.idleT = -6;
-            play(p, "look", { once: true, force: true, fade: 0.4 });
-            p.act = "look";
-            p.actT = 4;
-          } else play(p, "idle", { fade: 0.35 });
+        } else if (p2.spd > 0.35) {
+          p2.idleT = 0;
+          const run = p2.spd > 4;
+          const sneak = W.cloakOn && !run && p2.acts.sneak;
+          const an = sneak ? "sneak" : p2.carry && p2.acts.carry && !run ? "carry" : run ? "run" : "walk";
+          play(p2, an, { fade: 0.28 });
+          const a = p2.acts[an];
+          if (a) a.timeScale = run ? Math.max(0.8, Math.min(1.25, p2.spd / 5)) : Math.max(0.55, Math.min(1.5, p2.spd / 3));
+        } else {
+          if ((p2.lastSpd || 0) > 4.2 && p2.acts.stop && p2.ground) {
+            play(p2, "stop", { once: true, force: true, fade: 0.15, speed: 1.3 });
+            p2.act = "stop";
+            p2.actT = 0.55;
+            p2.lastSpd = 0;
+          }
+          p2.idleT = (p2.idleT || 0) + dt;
+          if (p2.idleT > 12 && p2.acts.look) {
+            p2.idleT = -6;
+            play(p2, "look", { once: true, force: true, fade: 0.4 });
+            p2.act = "look";
+            p2.actT = 4;
+          } else play(p2, "idle", { fade: 0.35 });
         }
       }
       if (free) {
-        if (press("cast") && p.cd <= 0 && !W.noCast) castSpell(p);
+        if (press("cast") && p2.cd <= 0 && !W.noCast) castSpell(p2);
         if (press("spell") && W.spells.length > 1) {
-          p.spell = (p.spell + 1) % W.spells.length;
+          p2.spell = (p2.spell + 1) % W.spells.length;
           sfx("pick");
           drawHud();
         }
-        if (press("use")) useNear(p);
+        if (press("use")) useNear(p2);
       }
     }
-    if (W.mode === "fly" && p.fly) p.fly(p, I, dt, press);
-    if (W.mode === "fly" && p.fly && W.broom && p.acts.fly) play(p, "fly", { fade: 0.3 });
-    if (p.carry) {
-      const c = p.carry;
-      c.obj.position.set(p.x + Math.sin(p.face) * 0.55, p.y + 1.25, p.z + Math.cos(p.face) * 0.55);
+    if (W.mode === "fly" && p2.fly) p2.fly(p2, I, dt, press);
+    if (W.mode === "fly" && p2.fly && W.broom && p2.acts.fly) play(p2, "fly", { fade: 0.3 });
+    if (p2.carry) {
+      const c = p2.carry;
+      c.obj.position.set(p2.x + Math.sin(p2.face) * 0.42, p2.y + 1.05, p2.z + Math.cos(p2.face) * 0.42);
       c.x = c.obj.position.x;
       c.z = c.obj.position.z;
-    }
-    p.root.position.set(p.x, p.y, p.z);
-    p.root.rotation.y = p.face;
-    wandPose(p, dt);
-    if (p.robeParts && W.robeAt) {
-      const on = W.robeAt(p);
-      if (on !== p.robeOn) {
-        p.robeOn = on;
-        p.robeParts.forEach((g) => g.visible = on);
+      if (!p2.seq && !p2.pose) {
+        const b = bonesOf2(p2);
+        if (b.ua && b.la) {
+          p2.model.updateMatrixWorld(true);
+          const o = c.obj.position, sd = new Vector3(-Math.cos(p2.face), 0, Math.sin(p2.face)).multiplyScalar(0.15);
+          reachArm(b.ua, b.fa, b.ha, o.clone().add(sd), 1);
+          reachArm(b.la, b.lf, b.lh, o.clone().sub(sd), 1);
+        }
+        if (p2.wand) p2.wand.visible = false;
       }
     }
-    p.light.intensity += ((p.lumos ? 7 : 0) - p.light.intensity) * Math.min(1, dt * 8);
-    p.tipGlow.material.opacity = p.lumos ? 0.8 : p.cd > 0 ? 0.7 : 0;
-    p.tipGlow.scale.setScalar(p.lumos ? 0.35 : 0.25);
-    p.prev = { ...I };
+    p2.root.position.set(p2.x, p2.y, p2.z);
+    p2.root.rotation.y = p2.face;
+    wandPose(p2, dt);
+    if (p2.robeParts && W.robeAt) {
+      const on = W.robeAt(p2);
+      if (on !== p2.robeOn) {
+        p2.robeOn = on;
+        p2.robeParts.forEach((g) => g.visible = on);
+      }
+    }
+    p2.light.intensity += ((p2.lumos ? 7 : 0) - p2.light.intensity) * Math.min(1, dt * 8);
+    p2.tipGlow.material.opacity = p2.lumos ? 0.8 : p2.cd > 0 ? 0.7 : 0;
+    p2.tipGlow.scale.setScalar(p2.lumos ? 0.35 : 0.25);
+    p2.prev = { ...I };
   }
-  function nearThing(p) {
+  function nearThing(p2) {
     let best = null, bd = 1e9;
     for (const t of W.things) {
-      if (t.off || t.gone || t.cond && !t.cond(p) || t === p.carry) continue;
-      const d = Math.hypot(t.x - p.x, t.z - p.z);
+      if (t.off || t.gone || t.cond && !t.cond(p2) || t === p2.carry) continue;
+      const d = Math.hypot(t.x - p2.x, t.z - p2.z);
       const dd = d + (t.amb ? 0.9 : 0);
-      if (d < t.r && Math.abs((t.y0 ?? 0) - p.y) < 3 && dd < bd) {
+      if (d < t.r && Math.abs((t.y0 ?? 0) - p2.y) < 3 && dd < bd) {
         bd = dd;
         best = t;
       }
     }
     return best;
   }
-  function useNear(p) {
+  function useNear(p2) {
     if (isTalking()) {
       talkUpd(true);
       return;
     }
-    if (p.carry) {
-      const c = p.carry;
-      const rc = W.things.find((t2) => t2.accept && !t2.off && Math.hypot(t2.x - p.x, t2.z - p.z) < t2.r && t2.accept(c, p));
+    if (p2.carry) {
+      const c = p2.carry;
+      const rc = W.things.find((t2) => t2.accept && !t2.off && Math.hypot(t2.x - p2.x, t2.z - p2.z) < t2.r && t2.accept(c, p2));
       if (rc) {
-        p.carry = null;
+        p2.carry = null;
         c.held = null;
-        rc.put(c, p);
+        rc.put(c, p2);
         return;
       }
-      p.carry = null;
+      p2.carry = null;
       c.held = null;
       c.placed = true;
-      c.x = p.x + Math.sin(p.face) * 0.8;
-      c.z = p.z + Math.cos(p.face) * 0.8;
-      c.obj.position.set(c.x, groundAt(c.x, c.z, p.y + 1) + (c.h || 0.3), c.z);
+      c.x = p2.x + Math.sin(p2.face) * 0.8;
+      c.z = p2.z + Math.cos(p2.face) * 0.8;
+      c.obj.position.set(c.x, groundAt(c.x, c.z, p2.y + 1) + (c.h || 0.3), c.z);
       c.y0 = c.obj.position.y - (c.h || 0.3);
       sfx("step");
-      c.onDrop && c.onDrop(c, p);
+      c.onDrop && c.onDrop(c, p2);
       return;
     }
-    const t = nearThing(p);
+    const t = nearThing(p2);
     if (!t) return;
     if (t.need && !hasItem(t.need)) {
       toast(t.miss || "Hmm... something is missing.");
       sfx("bad");
       return;
     }
-    if (p.ground) {
-      const L = t.label || "";
-      const an = /DOOR|OPEN THE/i.test(L) && p.acts.open ? "open" : /LIFT|PUSH|MOVE|HEAVY/i.test(L) && p.acts.push ? "push" : /PICK|TAKE|GRAB|SEARCH|BREAD|FIRE SCREEN|RUG/i.test(L) && p.acts.pick ? "pick" : null;
-      if (an) {
-        play(p, an, { once: true, force: true, speed: an === "push" ? 1.4 : 1.8, fade: 0.15 });
-        p.act = an;
-        p.actT = an === "push" ? 1.1 : 0.9;
+    const doIt = () => {
+      if (t.carry) {
+        if (t.held) return;
+        p2.carry = t;
+        t.held = p2;
+        t.placed = false;
+        sfx("pick");
+        t.onPick && t.onPick(t, p2);
+        return;
+      }
+      t.use && t.use(p2, t);
+    };
+    if (!t.raw && !t.amb && p2.ground && W.mode === "walk" && !p2.seq) {
+      const st = stageFor(p2, t);
+      if (st.length) {
+        act(p2, st, { end: doIt });
+        return;
       }
     }
-    if (t.carry) {
-      if (t.held) return;
-      p.carry = t;
-      t.held = p;
-      t.placed = false;
-      sfx("pick");
-      t.onPick && t.onPick(t, p);
-      return;
-    }
-    t.use && t.use(p, t);
+    doIt();
+  }
+  function stageFor(p2, t) {
+    const L = (t.labelFn ? t.labelFn(p2) : t.label) || "";
+    let tp = null;
+    const ob = t.obj || t.g;
+    if (ob && ob.getWorldPosition) tp = ob.getWorldPosition(new Vector3());
+    else tp = new Vector3(t.x, (t.y0 ?? groundAt(t.x, t.z, p2.y + 1)) + (t.oy ?? 1), t.z);
+    const dx = p2.x - tp.x, dz2 = p2.z - tp.z, d = Math.hypot(dx, dz2) || 1;
+    const steps = [];
+    const talkish = /TALK|ASK/i.test(L);
+    const want = talkish ? 1.3 : 0.7;
+    if (d > want + 0.45 && Math.abs((t.y0 ?? p2.y) - p2.y) < 0.5) steps.push({ go: [tp.x + dx / d * want, tp.z + dz2 / d * want] });
+    steps.push({ face: Math.atan2(tp.x - p2.x + (steps.length ? -dx / d * 0 : 0), tp.z - p2.z), dur: 0.3 });
+    const low = tp.y - p2.y < 0.6, high = tp.y - p2.y > 1.7;
+    if (talkish) steps.push({ anim: p2.acts.talk ? "talk" : null, dur: 0.9 });
+    else if (/TAP|WAND|GLOWING WORD|COMMAND|SPELL/i.test(L)) steps.push({ fn(q) {
+      if (q.wand) q.wand.visible = true;
+    }, anim: p2.acts.cast1h ? "cast1h" : "cast", speed: 1.4, dur: 0.8 });
+    else if (/OPEN|DOOR|GATE|TRAPDOOR|LOCK|CHAINED|LID|CHEST/i.test(L)) steps.push({ anim: low ? p2.acts.kneeldown ? "kneeldown" : null : p2.acts.open ? "open" : null, reach: tp.clone(), dur: 1, speed: 1.3 });
+    else if (/LEVER/i.test(L)) steps.push({ anim: p2.acts.lever ? "lever" : "push", dur: 1.4, speed: 1.2 });
+    else if (/ROPE|BELL/i.test(L)) steps.push({ anim: p2.acts.rope ? "rope" : "push", dur: 1.6, speed: 1.3 });
+    else if (/LIFT|PUSH|MOVE|HEAVY|PULL|DIAL/i.test(L)) steps.push({ anim: /PULL|HEAVY/i.test(L) && p2.acts.pullheavy ? "pullheavy" : p2.acts.push ? "push" : null, reach: tp.clone(), reach2: tp.clone().add(new Vector3(0.15, 0, 0)), dur: 1, speed: 1.2 });
+    else if (/KNOCK/i.test(L)) {
+      const T0 = performance.now();
+      steps.push({ reach: () => tp.clone().add(new Vector3(Math.sin(p2.face), 0, Math.cos(p2.face)).multiplyScalar(-0.12 + 0.12 * Math.abs(Math.sin((performance.now() - T0) / 1e3 * 9)))), dur: 1.3, fn() {
+        setTimeout(() => sfx("step"), 250);
+        setTimeout(() => sfx("step"), 600);
+        setTimeout(() => sfx("step"), 950);
+      } });
+    } else if (/RING/i.test(L)) steps.push({ anim: "button", reach: tp.clone(), dur: 0.8 });
+    else if (/READ|LETTER|PAGE|NOTEBOOK|BOOK|PAINTING|MIRROR/i.test(L)) steps.push({ reach: high || /PAINTING|MIRROR/i.test(L) ? null : tp.clone(), anim: /PAINTING|MIRROR/i.test(L) ? "look" : null, speed: 1.5, dur: 0.9 });
+    else if (/SEARCH/i.test(L)) steps.push({ anim: low ? p2.acts.search ? "search" : null : p2.acts.lookaround ? "lookaround" : null, reach: low ? null : tp.clone(), dur: 1.6, speed: 1.3 });
+    else if (/TAKE|GRAB|PICK|CARD|BROOM|BOTTLE|PRESENT|TROPHY|KEY|FEATHER|EGG|STONE|IT$/i.test(L) || t.carry || t.g) steps.push({ anim: low ? p2.acts.kneeldown ? "kneeldown" : null : p2.acts.take ? "take" : null, speed: 1.3, reach: tp.clone(), dur: 1 });
+    else steps.push({ anim: p2.acts.lookaround ? "lookaround" : "look", speed: 1.6, dur: 0.9 });
+    return steps;
   }
   var camT = V();
   var camP = V();
@@ -55646,9 +55934,9 @@ void main() {
     } catch (e) {
     }
     camInit = true;
-    W.players.forEach((p) => {
-      p.cs = null;
-      p.model.visible = true;
+    W.players.forEach((p2) => {
+      p2.cs = null;
+      p2.model.visible = true;
     });
     CVG.yaw = null;
     toast(CAMS[CAMI][1]);
@@ -55662,9 +55950,9 @@ void main() {
   function camLook(dx, dy) {
     const m = camMode();
     if (m === "EYES") {
-      const p = W.players[0];
-      p.face -= dx;
-      p.lookP = Math.max(-0.9, Math.min(0.9, (p.lookP || 0) - dy));
+      const p2 = W.players[0];
+      p2.face -= dx;
+      p2.lookP = Math.max(-0.9, Math.min(0.9, (p2.lookP || 0) - dy));
       return;
     }
     const s = splitNow() ? W.players[0].cs || CVG : CVG;
@@ -55677,25 +55965,25 @@ void main() {
     const m = camMode();
     const base = W.cam || {};
     const n = ps.length;
-    const ax = ps.reduce((a, p2) => a + p2.x, 0) / n, ay = ps.reduce((a, p2) => a + p2.y, 0) / n, az = ps.reduce((a, p2) => a + p2.z, 0) / n;
+    const ax = ps.reduce((a, p3) => a + p3.x, 0) / n, ay = ps.reduce((a, p3) => a + p3.y, 0) / n, az = ps.reduce((a, p3) => a + p3.z, 0) / n;
     let spread = 0;
     if (n > 1) spread = Math.hypot(ps[0].x - ps[1].x, ps[0].z - ps[1].z);
-    const p = ps[0];
-    const moving = n === 1 && p.lastI && Math.hypot(p.lastI.x, p.lastI.y) > 0.2;
+    const p2 = ps[0];
+    const moving = n === 1 && p2.lastI && Math.hypot(p2.lastI.x, p2.lastI.y) > 0.2;
     const stick = ps.map((q) => q.lastI || {}).reduce((a, I) => a + (I.rx || 0), 0), sticky = ps.map((q) => q.lastI || {}).reduce((a, I) => a + (I.ry || 0), 0);
     if (s.yaw == null) {
-      s.yaw = m === "ABOVE" ? base.yaw || 0 : n === 1 ? p.face + Math.PI : base.yaw || 0;
+      s.yaw = m === "ABOVE" ? base.yaw || 0 : n === 1 ? p2.face + Math.PI : base.yaw || 0;
       s.pitch = m === "ABOVE" ? 1.12 : m === "SHOULDER" ? 0.2 : Math.max(0.22, Math.min(0.42, base.pitch || 0.4));
     }
     if (Math.abs(stick) > 0.1) {
-      if (m === "EYES") p.face -= stick * dt * 2.4;
+      if (m === "EYES") p2.face -= stick * dt * 2.4;
       else {
         s.yaw -= stick * dt * 2.2;
         s.manual = W.t;
       }
     }
     if (Math.abs(sticky) > 0.1) {
-      if (m === "EYES") p.lookP = Math.max(-0.9, Math.min(0.9, (p.lookP || 0) + sticky * dt * 1.6));
+      if (m === "EYES") p2.lookP = Math.max(-0.9, Math.min(0.9, (p2.lookP || 0) + sticky * dt * 1.6));
       else s.pitch = Math.max(m === "ABOVE" ? 0.7 : 0.05, Math.min(1.4, s.pitch - sticky * dt * 1.4));
     }
     const turn = (to, rate) => {
@@ -55706,25 +55994,25 @@ void main() {
     const pos = V(), look2 = V();
     let fov2 = 58;
     if (m === "EYES") {
-      p.model.visible = false;
-      const lp = p.lookP || 0;
-      pos.set(p.x + Math.sin(p.face) * 0.12, p.y + 1.62, p.z + Math.cos(p.face) * 0.12);
-      look2.set(pos.x + Math.sin(p.face) * Math.cos(lp) * 5, pos.y + Math.sin(lp) * 5, pos.z + Math.cos(p.face) * Math.cos(lp) * 5);
+      p2.model.visible = false;
+      const lp = p2.lookP || 0;
+      pos.set(p2.x + Math.sin(p2.face) * 0.12, p2.y + 1.62, p2.z + Math.cos(p2.face) * 0.12);
+      look2.set(pos.x + Math.sin(p2.face) * Math.cos(lp) * 5, pos.y + Math.sin(lp) * 5, pos.z + Math.cos(p2.face) * Math.cos(lp) * 5);
       fov2 = 72;
-      s.yaw = p.face + Math.PI;
+      s.yaw = p2.face + Math.PI;
     } else {
       ps.forEach((q) => q.model.visible = true);
       if (m === "SHOULDER") {
-        if (moving && W.t - (s.manual || -9) > 1.2) turn(p.face + Math.PI, 2.6);
+        if (moving && W.t - (s.manual || -9) > 1.2) turn(p2.face + Math.PI, 2.6);
         const d = 3.2 * CVG.zoom;
         const rt = V(-Math.cos(s.yaw), 0, Math.sin(s.yaw));
-        pos.set(p.x + Math.sin(s.yaw) * Math.cos(s.pitch) * d, p.y + 1.55 + Math.sin(s.pitch) * d, p.z + Math.cos(s.yaw) * Math.cos(s.pitch) * d).addScaledVector(rt, -0.75);
-        look2.set(p.x - Math.sin(s.yaw) * 6, p.y + 1.35, p.z - Math.cos(s.yaw) * 6).addScaledVector(rt, -0.4);
+        pos.set(p2.x + Math.sin(s.yaw) * Math.cos(s.pitch) * d, p2.y + 1.55 + Math.sin(s.pitch) * d, p2.z + Math.cos(s.yaw) * Math.cos(s.pitch) * d).addScaledVector(rt, -0.75);
+        look2.set(p2.x - Math.sin(s.yaw) * 6, p2.y + 1.35, p2.z - Math.cos(s.yaw) * 6).addScaledVector(rt, -0.4);
         fov2 = 60;
       } else {
         if (m === "BEHIND" && moving && W.t - (s.manual || -9) > 1.5) {
-          const f = p.lastI;
-          turn(p.face + Math.PI, 0.7 * Math.min(1, Math.hypot(f.x, f.y)));
+          const f = p2.lastI;
+          turn(p2.face + Math.PI, 0.7 * Math.min(1, Math.hypot(f.x, f.y)));
         }
         const d = (m === "ABOVE" ? 15 : base.dist || 9) * CVG.zoom + spread * (m === "ABOVE" ? 0.7 : 0.45);
         pos.set(ax + Math.sin(s.yaw) * Math.cos(s.pitch) * d, ay + 1 + Math.sin(s.pitch) * d, az + Math.cos(s.yaw) * Math.cos(s.pitch) * d);
@@ -55780,8 +56068,8 @@ void main() {
       m.userData.fade = 0;
     }
     const rc = new Raycaster();
-    for (const p of W.players) {
-      const from = cam.position, to = V(p.x, p.y + 1, p.z);
+    for (const p2 of W.players) {
+      const from = cam.position, to = V(p2.x, p2.y + 1, p2.z);
       const dir = to.clone().sub(from);
       const L = dir.length();
       rc.set(from, dir.normalize());
@@ -55795,9 +56083,9 @@ void main() {
     }
   }
   var CC = null;
-  function flyFollow(cam, p, s, dt) {
-    const T = V(p.x, p.y + 1, p.z);
-    const want = T.clone().add(V(-Math.sin(p.face) * 9, 3.5, -Math.cos(p.face) * 9));
+  function flyFollow(cam, p2, s, dt) {
+    const T = V(p2.x, p2.y + 1, p2.z);
+    const want = T.clone().add(V(-Math.sin(p2.face) * 9, 3.5, -Math.cos(p2.face) * 9));
     if (!s.P || camInit) {
       s.P = want.clone();
     } else s.P.lerp(want, Math.min(1, dt * 4));
@@ -55813,8 +56101,8 @@ void main() {
       m.userData.fade = 0;
     }
     const rc = new Raycaster();
-    W.players.forEach((p, i2) => {
-      const from = SPC[i2].position, to = V(p.x, p.y + 1, p.z);
+    W.players.forEach((p2, i2) => {
+      const from = SPC[i2].position, to = V(p2.x, p2.y + 1, p2.z);
       const dir = to.clone().sub(from);
       const L = dir.length();
       rc.set(from, dir.normalize());
@@ -55828,13 +56116,28 @@ void main() {
     }
   }
   function camUpd(dt) {
+    if (W.dbgCam && W.players[0]) {
+      const p2 = W.players[0];
+      const s = Math.sin(p2.face), c2 = Math.cos(p2.face);
+      camera.position.set(p2.x + c2 * 2.3 + s * 1.6, p2.y + 1.6, p2.z - s * 2.3 + c2 * 1.6);
+      camera.lookAt(p2.x + s * 0.6, p2.y + 1, p2.z + c2 * 0.6);
+      if (camera.fov !== 55) {
+        camera.fov = 55;
+        camera.updateProjectionMatrix();
+      }
+      for (const m of W.occ) {
+        m.material.opacity = 0.25;
+        m.material.depthWrite = false;
+      }
+      return;
+    }
     if (splitNow()) {
-      W.players.forEach((p, i2) => {
-        p.cs = p.cs || {};
-        if (W.mode === "fly") flyFollow(SPC[i2], p, p.cs, dt);
+      W.players.forEach((p2, i2) => {
+        p2.cs = p2.cs || {};
+        if (W.mode === "fly") flyFollow(SPC[i2], p2, p2.cs, dt);
         else {
-          if (camMode() !== "EYES") p.model.visible = true;
-          camPose(p.cs, [p], dt, SPC[i2], camInit);
+          if (camMode() !== "EYES") p2.model.visible = true;
+          camPose(p2.cs, [p2], dt, SPC[i2], camInit);
         }
       });
       camInit = false;
@@ -55842,26 +56145,26 @@ void main() {
       return;
     }
     if (!INS && camMode() !== "MOVIE") {
-      W.players.forEach((p) => {
-        if (camMode() !== "EYES") p.model.visible = true;
+      W.players.forEach((p2) => {
+        if (camMode() !== "EYES") p2.model.visible = true;
       });
       if (splitNow()) {
-        W.players.forEach((p, i2) => {
-          p.cs = p.cs || {};
-          camPose(p.cs, [p], dt, SPC[i2], camInit);
+        W.players.forEach((p2, i2) => {
+          p2.cs = p2.cs || {};
+          camPose(p2.cs, [p2], dt, SPC[i2], camInit);
         });
         camInit = false;
         return;
       }
-      W.players.forEach((p) => p.cs = null);
+      W.players.forEach((p2) => p2.cs = null);
       camPose(CVG, W.players, dt, camera, camInit);
       camInit = false;
       fadeWalls(camera, dt);
       return;
     }
-    W.players.forEach((p) => {
-      p.model.visible = true;
-      p.mYaw = null;
+    W.players.forEach((p2) => {
+      p2.model.visible = true;
+      p2.mYaw = null;
     });
     if (INS) {
       const o = INS;
@@ -55879,7 +56182,7 @@ void main() {
     const base = W.cam;
     if (!CC || camInit) CC = Object.assign({}, base);
     let tgt = base;
-    const ax0 = ps.reduce((s, p) => s + p.x, 0) / ps.length, az0 = ps.reduce((s, p) => s + p.z, 0) / ps.length;
+    const ax0 = ps.reduce((s, p2) => s + p2.x, 0) / ps.length, az0 = ps.reduce((s, p2) => s + p2.z, 0) / ps.length;
     for (const z of W.camZones || []) {
       if ((z.x0 != null ? ax0 > z.x0 && ax0 < z.x1 && az0 > z.z0 && az0 < z.z1 : Math.hypot(ax0 - z.x, az0 - z.z) < z.r) && (!z.cond || z.cond())) {
         tgt = Object.assign({}, base, z);
@@ -55900,20 +56203,20 @@ void main() {
     CC.look = tgt.look;
     W.moveYaw = CC.yaw;
     const c = CC;
-    const ax = ps.reduce((s, p) => s + p.x, 0) / ps.length, ay = ps.reduce((s, p) => s + p.y, 0) / ps.length, az = ps.reduce((s, p) => s + p.z, 0) / ps.length;
+    const ax = ps.reduce((s, p2) => s + p2.x, 0) / ps.length, ay = ps.reduce((s, p2) => s + p2.y, 0) / ps.length, az = ps.reduce((s, p2) => s + p2.z, 0) / ps.length;
     let spread = 0;
     if (ps.length > 1) spread = Math.hypot(ps[0].x - ps[1].x, ps[0].z - ps[1].z);
-    for (const p of ps) {
-      const I = p.lastI;
+    for (const p2 of ps) {
+      const I = p2.lastI;
       if (I && Math.abs(I.rx) > 0.1 && !c.fixed) {
         base.yaw -= I.rx * dt * 2.2;
         c.yaw -= I.rx * dt * 2.2;
       }
     }
     if (c.follow && W.mode === "fly") {
-      const p = ps[0];
-      camT.set(p.x, p.y + 1, p.z);
-      const back = V(-Math.sin(p.face) * 9, 3.5, -Math.cos(p.face) * 9);
+      const p2 = ps[0];
+      camT.set(p2.x, p2.y + 1, p2.z);
+      const back = V(-Math.sin(p2.face) * 9, 3.5, -Math.cos(p2.face) * 9);
       const want2 = camT.clone().add(back);
       camP.lerp(want2, camInit ? 1 : Math.min(1, dt * 4));
       camera.position.copy(camP);
@@ -55943,8 +56246,8 @@ void main() {
       m.userData.fade = 0;
     }
     const rc = new Raycaster();
-    for (const p of ps) {
-      const from = camera.position, to = V(p.x, p.y + 1, p.z);
+    for (const p2 of ps) {
+      const from = camera.position, to = V(p2.x, p2.y + 1, p2.z);
       const dir = to.clone().sub(from);
       const L = dir.length();
       rc.set(from, dir.normalize());
@@ -55959,14 +56262,14 @@ void main() {
   }
   function drawHud() {
     for (let i2 = 0; i2 < 2; i2++) {
-      const p = W.players[i2];
+      const p2 = W.players[i2];
       const el = $("ph" + i2);
-      if (!p) {
+      if (!p2) {
         el.classList.add("hide");
         continue;
       }
       el.classList.remove("hide");
-      const id = W.spells[p.spell % W.spells.length];
+      const id = W.spells[p2.spell % W.spells.length];
       const S = SPELLS[id];
       el.querySelector(".sp").innerHTML = S.ico + " " + S.n + (W.spells.length > 1 ? " <i>(" + (i2 ? "," : "Q") + " to change)</i>" : "");
     }
@@ -55974,21 +56277,21 @@ void main() {
   function promptUpd() {
     for (let i2 = 0; i2 < 2; i2++) {
       const el = $("pr" + i2);
-      const p = W.players[i2];
-      if (!p || MODAL) {
+      const p2 = W.players[i2];
+      if (!p2 || MODAL) {
         el.classList.add("hide");
         continue;
       }
-      const t = p.carry ? W.things.find((t2) => t2.accept && !t2.off && Math.hypot(t2.x - p.x, t2.z - p.z) < t2.r && t2.accept(p.carry, p)) || { label: "PUT DOWN", x: p.x, z: p.z, y: 1 } : nearThing(p);
+      const t = p2.carry ? W.things.find((t2) => t2.accept && !t2.off && Math.hypot(t2.x - p2.x, t2.z - p2.z) < t2.r && t2.accept(p2.carry, p2)) || { label: "PUT DOWN", x: p2.x, z: p2.z, y: 1 } : nearThing(p2);
       if (!t) {
         el.classList.add("hide");
         continue;
       }
       const sp = splitNow();
-      const v = V(t.x, (t.y0 ?? groundAt(t.x, t.z, p.y + 1)) + (t.py || 1.9), t.z).project(sp ? SPC[i2] : camera);
+      const v = V(t.x, (t.y0 ?? groundAt(t.x, t.z, p2.y + 1)) + (t.py || 1.9), t.z).project(sp ? SPC[i2] : camera);
       el.style.left = (sp ? i2 * innerWidth / 2 + (v.x + 1) / 4 * innerWidth : (v.x + 1) / 2 * innerWidth) + "px";
       el.style.top = (1 - v.y) / 2 * innerHeight + "px";
-      el.innerHTML = "<b>" + (i2 === 0 ? "E" : W.two ? "/" : "E") + "</b> " + (t.labelFn ? t.labelFn(p) : t.label);
+      el.innerHTML = "<b>" + (i2 === 0 ? "E" : W.two ? "/" : "E") + "</b> " + (t.labelFn ? t.labelFn(p2) : t.label);
       el.classList.remove("hide");
     }
   }
@@ -56010,7 +56313,7 @@ void main() {
     LV = L;
     W.L = L;
     camInit = true;
-    for (const p of W.players) scene.remove(p.root);
+    for (const p2 of W.players) scene.remove(p2.root);
     W.players = [];
     for (let i2 = 0; i2 < (two ? 2 : 1); i2++) W.players.push(makePlayer(i2));
     SPC.forEach((c) => c.userData.i = 0);
@@ -56019,13 +56322,13 @@ void main() {
     setSeed(L.seed || 7);
     W.owInfo = L.build(W, two, ctx2) || null;
     W.isOW = !!L.ow;
-    W.players.forEach((p, i2) => {
+    W.players.forEach((p2, i2) => {
       const s = W.spawn[i2] || W.spawn[0];
-      p.x = s.x;
-      p.z = s.z;
-      p.y = s.y || groundAt(s.x, s.z, 5);
-      p.face = W.spawnFace || Math.PI;
-      p.root.position.set(p.x, p.y, p.z);
+      p2.x = s.x;
+      p2.z = s.z;
+      p2.y = s.y || groundAt(s.x, s.z, 5);
+      p2.face = W.spawnFace || Math.PI;
+      p2.root.position.set(p2.x, p2.y, p2.z);
     });
     drawHud();
     drawGoals();
@@ -56041,11 +56344,11 @@ void main() {
   function finish() {
     if (W.done) return;
     W.done = true;
-    W.players.forEach((p, i2) => {
-      if (p.acts.win) {
-        play(p, i2 ? "cheer" : "win", { once: true, force: true, fade: 0.2 });
-        p.act = "win";
-        p.actT = 3;
+    W.players.forEach((p2, i2) => {
+      if (p2.acts.win) {
+        play(p2, i2 ? "cheer" : "win", { once: true, force: true, fade: 0.2 });
+        p2.act = "win";
+        p2.actT = 3;
       }
     });
     sfx("win");
@@ -56081,8 +56384,8 @@ void main() {
     }
     const NS = Math.max(1, Math.ceil(rdt / 0.05)), dt = rdt / NS;
     W.t += dt;
-    const ins = W.players.map((p, i2) => readInput(i2, W.two));
-    W.players.forEach((p, i2) => p.lastI = ins[i2]);
+    const ins = W.players.map((p2, i2) => readInput(i2, W.two));
+    W.players.forEach((p2, i2) => p2.lastI = ins[i2]);
     if (MODAL) {
       const I = ins[0], J = ins[1] || {};
       const ax = Math.abs(I.x) > 0.5 ? Math.sign(I.x) : Math.abs(J.x || 0) > 0.5 ? Math.sign(J.x) : 0, ay = Math.abs(I.y) > 0.5 ? -Math.sign(I.y) : Math.abs(J.y || 0) > 0.5 ? -Math.sign(J.y) : 0;
@@ -56093,8 +56396,8 @@ void main() {
         if (pr && !modalPrev.pr) modalNav(0, 0, true);
         modalPrev = { k: key2, pr };
       }
-      W.players.forEach((p) => {
-        p.prev = { ...p.lastI };
+      W.players.forEach((p2) => {
+        p2.prev = { ...p2.lastI };
       });
     }
     const hp = ins.some((I) => I.hint);
@@ -56112,8 +56415,9 @@ void main() {
     }
     for (let st = 0; st < NS; st++) {
       if (st) W.t += dt;
-      if (!MODAL) W.players.forEach((p, i2) => upPlayer(p, ins[i2], dt));
+      if (!MODAL) W.players.forEach((p2, i2) => upPlayer(p2, ins[i2], dt));
       for (const f of W.upd.slice()) f(W.t, dt);
+      if (W.magicUpd) W.magicUpd(W.t, dt);
       if (LV.update) LV.update(W, dt);
       projUpd(dt);
       fxUpd(dt);
@@ -56128,15 +56432,15 @@ void main() {
       W.sunL.target.position.set(cx, cy, cz);
       W.sunL.position.set(cx + W.sunDir.x, cy + W.sunDir.y, cz + W.sunDir.z);
     }
-    W.players.forEach((p) => {
-      const o = W.players.find((q) => q !== p);
-      const under = W.cloakOn && (!W.two || !o || Math.hypot(o.x - p.x, o.z - p.z) < 1.6 || p === W.cloakOwner);
-      if (!!under !== !!p.hidden) {
-        p.hidden = !!under;
-        p.model.traverse((m) => {
+    W.players.forEach((p2) => {
+      const o = W.players.find((q) => q !== p2);
+      const under2 = W.cloakOn && (!W.two || !o || Math.hypot(o.x - p2.x, o.z - p2.z) < 1.6 || p2 === W.cloakOwner);
+      if (!!under2 !== !!p2.hidden) {
+        p2.hidden = !!under2;
+        p2.model.traverse((m) => {
           if (m.isMesh && m.material) {
-            m.material.transparent = p.hidden;
-            m.material.opacity = p.hidden ? 0.15 : 1;
+            m.material.transparent = p2.hidden;
+            m.material.opacity = p2.hidden ? 0.15 : 1;
           }
         });
       }
@@ -56145,7 +56449,7 @@ void main() {
     if (splitNow()) {
       const w = innerWidth, h = innerHeight;
       renderer.setScissorTest(true);
-      W.players.forEach((p, i2) => {
+      W.players.forEach((p2, i2) => {
         const c = SPC[i2];
         c.aspect = w / 2 / h;
         c.updateProjectionMatrix();
@@ -56159,18 +56463,18 @@ void main() {
     } else if (W.split && W.players.length === 2) {
       const w = innerWidth, h = innerHeight;
       renderer.setScissorTest(true);
-      W.players.forEach((p, i2) => {
+      W.players.forEach((p2, i2) => {
         const c = SPC[i2];
         c.aspect = w / 2 / h;
         c.updateProjectionMatrix();
-        const back = V(-Math.sin(p.face) * 7 * Math.cos(p.pitch || 0), 2.4 + Math.sin(p.pitch || 0) * 7, -Math.cos(p.face) * 7 * Math.cos(p.pitch || 0));
-        const want = V(p.x, p.y + 1, p.z).add(back);
+        const back = V(-Math.sin(p2.face) * 7 * Math.cos(p2.pitch || 0), 2.4 + Math.sin(p2.pitch || 0) * 7, -Math.cos(p2.face) * 7 * Math.cos(p2.pitch || 0));
+        const want = V(p2.x, p2.y + 1, p2.z).add(back);
         if (!c.userData.i) {
           c.position.copy(want);
           c.userData.i = 1;
         }
         c.position.lerp(want, Math.min(1, dt * 5));
-        c.lookAt(p.x, p.y + 1.2, p.z);
+        c.lookAt(p2.x, p2.y + 1.2, p2.z);
         renderer.setViewport(i2 * w / 2, 0, w / 2, h);
         renderer.setScissor(i2 * w / 2, 0, w / 2, h);
         renderer.render(scene, c);
@@ -56185,12 +56489,62 @@ void main() {
   SLINE.style.cssText = "position:fixed;left:calc(50% - 2px);top:0;bottom:0;width:4px;background:#0a0a12;z-index:4;pointer-events:none;display:none;box-shadow:0 0 8px #000";
   document.body.appendChild(SLINE);
   var SPC = [new PerspectiveCamera(62, 1, 0.1, 900), new PerspectiveCamera(62, 1, 0.1, 900)];
+  window.__dbg = {
+    useThing(t, i2 = 0) {
+      const p2 = W.players[i2];
+      if (t.need && !hasItem(t.need)) return "need";
+      const doIt = () => {
+        if (t.carry) {
+          p2.carry = t;
+          t.held = p2;
+          t.placed = false;
+          t.onPick && t.onPick(t, p2);
+          return;
+        }
+        t.use && t.use(p2, t);
+      };
+      if (!t.raw && !t.amb) {
+        act(p2, stageFor(p2, t), { end: doIt, force: true });
+      } else doIt();
+      return "ok";
+    },
+    closeAll() {
+      closeInspect();
+      closePanel();
+      while (TALK.length) {
+        const L = TALK.shift();
+        if (L && L.done) try {
+          L.done();
+        } catch (e) {
+        }
+      }
+      talking = null;
+      $("talk").classList.add("hide");
+      hush();
+    },
+    reset() {
+      const p2 = W.players[0];
+      p2.seq = null;
+      if (p2.pose) {
+        p2.pose = null;
+      }
+      p2.carry = null;
+      dropItem(p2);
+      p2.model.rotation.set(0, 0, 0);
+      p2.model.position.set(0, 0, 0);
+      play(p2, "idle", { force: true, fade: 0 });
+    },
+    state() {
+      const p2 = W.players[0];
+      return { seq: !!p2.seq, pose: !!p2.pose, modal: !!MODAL, talk: !!talking, hand: p2.handKind || null };
+    }
+  };
 
   // src/interact.js
   var pickL = (a) => a[Math.floor(Math.random() * a.length)];
-  var who = (p) => W.two ? p.i ? "Rotem" : "Shaked" : W.solo ? "Rotem" : "Shaked";
-  function say2(p, t) {
-    toast(who(p) + ": " + t);
+  var who = (p2) => W.two ? p2.i ? "Rotem" : "Shaked" : W.solo ? "Rotem" : "Shaked";
+  function say2(p2, t) {
+    toast(who(p2) + ": " + t);
   }
   var flr = (x2, z) => {
     try {
@@ -56200,91 +56554,226 @@ void main() {
     }
   };
   function fun(o) {
-    return B.thing(Object.assign({ amb: true, r: 1.5 }, o, { y0: o.y0 ?? flr(o.x, o.z) }));
+    return B.thing(Object.assign({ amb: true, r: 1.5, raw: true }, o, { y0: o.y0 ?? flr(o.x, o.z) }));
   }
   var rot = (x2, z, ry, lx, lz) => [x2 + Math.cos(ry) * lx + Math.sin(ry) * lz, z - Math.sin(ry) * lx + Math.cos(ry) * lz];
   var SIT_DROP = 0.34;
   function seat(x2, z, face, o = {}) {
     const h = o.h ?? 0.46;
     const S = { busy: null };
-    return fun({ x: x2, z, r: o.r || 1.2, label: o.label || "SIT DOWN", y0: o.y0, cond: () => !S.busy, use(p) {
-      if (p.pose) return;
-      S.busy = p;
-      sfx("pick");
-      p.pose = { x: x2, z, y: (o.y0 ?? flr(x2, z)) + h - SIT_DROP, face, anim: "sit", ox: p.x, oz: p.z, end() {
-        S.busy = null;
-        o.onEnd && o.onEnd(p);
-      } };
-      if (o.lines && Math.random() < 0.8) setTimeout(() => say2(p, pickL(o.lines)), 700);
-      o.onSit && o.onSit(p);
+    return fun({ x: x2, z, r: o.r || 1.2, label: o.label || "SIT DOWN", y0: o.y0, cond: () => !S.busy, use(p2) {
+      if (p2.pose || p2.seq) return;
+      S.busy = p2;
+      const fx = x2 + Math.sin(face) * 0.55, fz = z + Math.cos(face) * 0.55;
+      act(p2, [{ go: [fx, fz] }, { face, dur: 0.45 }, { fn() {
+        sfx("pick");
+        p2.pose = { x: x2, z, y: (o.y0 ?? flr(x2, z)) + h - SIT_DROP, face, anim: "sit", ox: fx, oz: fz, end() {
+          S.busy = null;
+          if (p2.acts.standup) {
+            play(p2, "standup", { once: true, force: true, fade: 0.2, speed: 1.4 });
+            p2.act = "standup";
+            p2.actT = 0.9;
+          }
+          o.onEnd && o.onEnd(p2);
+        } };
+      }, dur: 0.05 }]);
+      if (o.lines && Math.random() < 0.8) setTimeout(() => say2(p2, pickL(o.lines)), 700);
+      o.onSit && o.onSit(p2);
     } });
   }
   var SITL = ["Ahh, comfy.", "This is nice. I could stay here all day.", "Just resting my legs for a second...", "I wonder what Ron is doing right now."];
+  function foodMesh(k) {
+    const g = new Group();
+    const M2 = (c, o) => mat(c, Object.assign({ roughness: 0.55 }, o || {}));
+    if (k === "apple") {
+      mesh(g, new SphereGeometry(0.045, 14, 10), M2(Math.random() < 0.5 ? 11542560 : 6987818, { roughness: 0.35 }), 0, 0, 0);
+      box(g, 6e-3, 0.025, 6e-3, M2(4860432), 0, 0.05, 0);
+    } else if (k === "cup" || k === "tea") {
+      const c = mesh(g, new CylinderGeometry(0.04, 0.034, 0.09, 14), M2(15789284, { roughness: 0.3 }), 0, 0, 0);
+      mesh(g, new CylinderGeometry(0.036, 0.036, 5e-3, 14), M2(k === "tea" ? 9067050 : 6961690), 0, 0.04, 0);
+      mesh(g, new TorusGeometry(0.025, 7e-3, 6, 12), M2(15789284), 0.045, 0, 0).rotation.y = Math.PI / 2;
+    } else if (k === "goblet") {
+      mesh(g, new CylinderGeometry(0.04, 0.02, 0.08, 14), M2(14200896, { metalness: 0.9, roughness: 0.2 }), 0, 0.03, 0);
+      mesh(g, new CylinderGeometry(8e-3, 8e-3, 0.05, 8), M2(14200896, { metalness: 0.9 }), 0, -0.03, 0);
+      mesh(g, new CylinderGeometry(0.03, 0.03, 6e-3, 10), M2(14187040), 0, 0.066, 0);
+    } else if (k === "cake") {
+      const w = mesh(g, new CylinderGeometry(0.07, 0.07, 0.06, 10, 1, false, 0, 0.7), M2(16179432), 0, 0, 0);
+      mesh(g, new CylinderGeometry(0.072, 0.072, 0.012, 10, 1, false, 0, 0.7), M2(13647984), 0, 0.034, 0);
+    } else if (k === "toast") {
+      box(g, 0.1, 0.1, 0.012, M2(13142586), 0, 0, 0);
+      box(g, 0.08, 0.08, 0.014, M2(14725216), 0, 0, 0);
+    } else if (k === "sausage") {
+      mesh(g, new CapsuleGeometry(0.016, 0.08, 4, 8), M2(10111530), 0, 0, 0).rotation.z = Math.PI / 2;
+    } else if (k === "icecream") {
+      mesh(g, new ConeGeometry(0.03, 0.1, 12), M2(14196816), 0, -0.04, 0).rotation.x = Math.PI;
+      mesh(g, new SphereGeometry(0.035, 12, 10), M2([16302288, 6961690, 16314576][Math.floor(Math.random() * 3)]), 0, 0.02, 0);
+    } else if (k === "frog") {
+      box(g, 0.07, 0.02, 0.06, M2(6957706), 0, 0, 0);
+      mesh(g, new SphereGeometry(0.025, 8, 6), M2(4860432), 0, 0.02, 0);
+    } else if (k === "book") {
+      box(g, 0.15, 0.02, 0.2, M2([8002074, 1718890, 2775594][Math.floor(Math.random() * 3)]), 0, 0, 0);
+      box(g, 0.14, 0.021, 0.19, M2(15788240), 5e-3, 0, 0);
+    } else if (k === "bottle") {
+      mesh(g, new CylinderGeometry(0.028, 0.032, 0.16, 12), new MeshStandardMaterial({ color: 5909008, roughness: 0.1, transparent: true, opacity: 0.85 }), 0, 0, 0);
+    } else if (k === "pizza") {
+      const m = mesh(g, new CylinderGeometry(0.1, 0.1, 0.012, 3, 1, false, 0, 0.7), M2(14721088), 0, 0, 0);
+      mesh(g, new CylinderGeometry(0.095, 0.095, 0.014, 3, 1, false, 0.02, 0.66), M2(12595232), 0, 2e-3, 0);
+    } else if (k === "milk") {
+      mesh(g, new CylinderGeometry(0.035, 0.04, 0.16, 12), M2(16316664, { roughness: 0.3 }), 0, 0, 0);
+      mesh(g, new CylinderGeometry(0.018, 0.018, 0.03, 8), M2(2779856), 0, 0.095, 0);
+    } else if (k === "jelly") {
+      mesh(g, new CylinderGeometry(0.05, 0.06, 0.07, 12), new MeshStandardMaterial({ color: 14688320, roughness: 0.1, transparent: true, opacity: 0.8 }), 0, 0, 0);
+    } else if (k === "cheese") {
+      mesh(g, new CylinderGeometry(0.07, 0.07, 0.05, 3, 1, false, 0, 1), M2(15779904), 0, 0, 0);
+    } else if (k === "pasty") {
+      const m = mesh(g, new SphereGeometry(0.06, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), M2(14196816), 0, 0, 0);
+      m.scale.set(1.3, 0.6, 0.8);
+    } else {
+      mesh(g, new SphereGeometry(0.03, 10, 8), M2([16740528, 7393535, 16769120, 9502608][Math.floor(Math.random() * 4)], { roughness: 0.2 }), 0, 0, 0);
+    }
+    return g;
+  }
+  function approach(p2, ox, oz, dist = 0.75) {
+    const dx = p2.x - ox, dz2 = p2.z - oz, d = Math.hypot(dx, dz2) || 1;
+    const steps = [];
+    if (d > dist + 0.35) {
+      const sx = ox + dx / d * dist, sz = oz + dz2 / d * dist;
+      steps.push({ go: [sx, sz] });
+    }
+    steps.push({ face: Math.atan2(ox - (d > dist + 0.35 ? ox + dx / d * dist : p2.x), oz - (d > dist + 0.35 ? oz + dz2 / d * dist : p2.z)), dur: 0.35 });
+    return steps;
+  }
+  var P3 = (x2, y, z) => new Vector3(x2, y, z);
+  function eatSteps(p2, kind, lines, secs = 2.6) {
+    const drink = /tea|cup|milk|goblet|bottle/.test(kind) && p2.acts.drink;
+    return [{ fn() {
+      if (p2.held && p2.heldLeft) {
+        const rh = handOf(p2);
+        if (rh) {
+          rh.add(p2.held);
+          p2.heldLeft = false;
+        }
+      }
+    }, dur: 0.05 }, { mouth: !drink, anim: drink ? "drink" : null, dur: drink ? Math.min(3.2, p2.acts.drink.getClip().duration) : secs, fn() {
+      if (kind === "cup" || kind === "tea" || kind === "goblet" || kind === "bottle") sfx("bubble");
+    } }, { fn() {
+      dropItem(p2);
+      if (lines) say2(p2, pickL(lines));
+    }, dur: 0.2 }];
+  }
   function nap(x2, z, face, o = {}) {
     const h = o.h ?? 0.5;
-    return fun({ x: x2, z, r: o.r || 1.3, label: o.label || "TAKE A NAP", use(p) {
-      if (p.pose) return;
+    return fun({ x: x2, z, r: o.r || 1.3, label: o.label || "TAKE A NAP", use(p2) {
+      if (p2.pose || p2.seq) return;
       sfx("pick");
-      p.pose = { x: x2, z, y: flr(x2, z) + h - SIT_DROP, face, anim: "sit", ox: p.x, oz: p.z, dur: 5.5, min: 5.4 };
-      const f = document.getElementById("fade");
-      setTimeout(() => {
-        f.classList.add("on");
-        toast("\u{1F4A4} Z z z . . .");
-      }, 900);
-      setTimeout(() => {
-        f.classList.remove("on");
-      }, 3600);
-      setTimeout(() => say2(p, pickL(o.lines || ["*yawn* What a lovely nap.", "I dreamt about flying on a broomstick!", "Was I snoring? I was NOT snoring."])), 4300);
+      act(p2, [...approach(p2, x2, z, 0.6), { fn() {
+        p2.pose = { x: x2, z, y: flr(x2, z) + h - (p2.acts.sleep ? 0.05 : SIT_DROP), face: p2.acts.sleep ? face + Math.PI / 2 : face, anim: p2.acts.sleep ? "sleep" : "sit", ox: p2.x, oz: p2.z, dur: 6, min: 5.9, end() {
+          if (p2.acts.getup) {
+            play(p2, "getup", { once: true, force: true, fade: 0.2, speed: 1.5 });
+            p2.act = "getup";
+            p2.actT = 1.2;
+          }
+        } };
+        const f = document.getElementById("fade");
+        setTimeout(() => {
+          f.classList.add("on");
+          toast("\u{1F4A4} Z z z . . .");
+        }, 1500);
+        setTimeout(() => {
+          f.classList.remove("on");
+        }, 4200);
+        setTimeout(() => say2(p2, pickL(o.lines || ["*yawn* What a lovely nap.", "I dreamt about flying on a broomstick!", "Was I snoring? I was NOT snoring."])), 5e3);
+      }, dur: 0.1 }]);
     } });
   }
   function eat(x2, z, o) {
-    return fun({ x: x2, z, r: o.r || 1.3, label: o.label || "EAT SOMETHING", y0: o.y0, cond: o.cond, use(p) {
-      play(p, "pick", { once: true, force: true, speed: 1.2 });
-      p.act = "pick";
-      p.actT = 1;
-      sfx("pick");
-      setTimeout(() => {
-        crunch();
-        say2(p, pickL(o.lines));
-      }, 500);
-      o.onUse && o.onUse(p);
+    return fun({ x: x2, z, r: o.r || 1.3, label: o.label || "EAT SOMETHING", y0: o.y0, cond: o.cond, use(p2) {
+      const ox = o.ox ?? x2, oz = o.oz ?? z, oy = (o.y0 ?? flr(ox, oz)) + (o.oy ?? 1);
+      const kind = Array.isArray(o.food) ? pickL(o.food) : o.food || "sweet";
+      act(p2, [...approach(p2, ox, oz, o.dist || 0.7), ...o.pay ? paySteps(p2) : [], { anim: oy - flr(ox, oz) < 0.6 ? "kneeldown" : "take", speed: 1.3, reach: P3(ox, oy, oz), dur: 1, fn() {
+        sfx("pick");
+      } }, { fn() {
+        holdItem(p2, foodMesh(kind));
+        o.onUse && o.onUse(p2);
+      }, reach: P3(ox, oy + 0.15, oz), dur: 0.35 }, ...eatSteps(p2, kind, o.lines, o.secs || 2.6)]);
     } });
   }
-  function crunch() {
-    try {
-      for (let i2 = 0; i2 < 3; i2++) setTimeout(() => sfx("step"), i2 * 170);
-    } catch (e) {
-    }
-  }
   function look(x2, z, o) {
-    return fun({ x: x2, z, r: o.r || 1.5, label: o.label || "LOOK", y0: o.y0, cond: o.cond, use(p) {
-      if (o.anim) {
-        play(p, o.anim, { once: true, force: true });
-        p.act = o.anim;
-        p.actT = 1.2;
-      }
-      if (o.sfx) sfx(o.sfx);
-      say2(p, pickL(o.lines));
-      o.onUse && o.onUse(p);
+    return fun({ x: x2, z, r: o.r || 1.5, label: o.label || "LOOK", y0: o.y0, cond: o.cond, use(p2) {
+      const ox = o.ox ?? x2, oz = o.oz ?? z;
+      const steps = [...approach(p2, ox, oz, o.dist || 1)];
+      const L0 = o.label || "";
+      if (o.steps) steps.push(...o.steps(p2));
+      else if (/KNOCK/.test(L0)) {
+        const oy = (o.y0 ?? flr(ox, oz)) + (o.reach ?? 1.1);
+        const T0 = { t: 0 };
+        steps.push({ reach: (q) => {
+          T0.t += 1 / 60;
+          return P3(ox, oy, oz).add(P3(Math.sin(q.face), 0, Math.cos(q.face)).multiplyScalar(-0.15 + 0.15 * Math.abs(Math.sin(performance.now() / 1e3 * 9))));
+        }, dur: 1.3, fn() {
+          for (const d of [250, 600, 950]) setTimeout(() => sfx("step"), d);
+        } });
+      } else if (/STROKE|PET/.test(L0) && o.reach == null) {
+        steps.push({ anim: "pet", dur: 2.2, fn() {
+          if (o.sfx) sfx(o.sfx);
+        } });
+      } else if (o.reach != null) {
+        const oy = (o.y0 ?? flr(ox, oz)) + o.reach;
+        steps.push({ anim: "take", speed: 1.2, reach: P3(ox, oy, oz), dur: 1.1, fn() {
+          if (o.sfx) sfx(o.sfx);
+        } });
+      } else if (o.anim) steps.push({ anim: o.anim, dur: o.dur || 1.6, fn() {
+        if (o.sfx) sfx(o.sfx);
+      } });
+      else steps.push({ anim: p2.acts.lookaround ? "lookaround" : "look", dur: o.dur || 2.2, speed: 1.2, fn() {
+        if (o.sfx) sfx(o.sfx);
+      } });
+      steps.push({ fn() {
+        say2(p2, pickL(o.lines));
+        o.onUse && o.onUse(p2);
+      }, dur: 0.1 });
+      act(p2, steps);
     } });
   }
   function read(x2, z, o) {
     let i2 = Math.floor(Math.random() * o.books.length);
-    return fun({ x: x2, z, r: o.r || 1.5, label: o.label || "READ A BOOK", y0: o.y0, use(p) {
+    return fun({ x: x2, z, r: o.r || 1.5, label: o.label || "READ A BOOK", y0: o.y0, use(p2) {
       const b = o.books[i2++ % o.books.length];
-      sfx("pick");
-      panel("<h2>\u{1F4D6} " + b[0] + '</h2><p style="font-size:19px;line-height:1.5">' + b[1] + "</p>");
+      const ox = o.ox ?? x2, oz = o.oz ?? z, oy = (o.y0 ?? flr(ox, oz)) + (o.oy ?? 1.3);
+      act(p2, [...approach(p2, ox, oz, o.dist || 0.8), { reach: P3(ox, oy, oz), dur: 0.9, fn() {
+        sfx("pick");
+      } }, { fn() {
+        holdItem(p2, foodMesh("book"));
+      }, reach: (q) => {
+        const hd = bonesOfHead(q);
+        return hd.add(P3(Math.sin(q.face) * 0.38, -0.3, Math.cos(q.face) * 0.38));
+      }, dur: 0.8 }, { fn() {
+        sfx("book");
+        panel("<h2>\u{1F4D6} " + b[0] + '</h2><p style="font-size:19px;line-height:1.5">' + b[1] + "</p>");
+      }, reach: (q) => bonesOfHead(q).add(P3(Math.sin(q.face) * 0.38, -0.3, Math.cos(q.face) * 0.38)), dur: 1.2 }, { reach: P3(ox, oy, oz), dur: 0.8, after() {
+        dropItem(p2);
+      } }]);
     } });
+  }
+  function bonesOfHead(p2) {
+    let h = null;
+    p2.model.traverse((q) => {
+      if (!h && q.isBone && /Head$/.test(q.name)) h = q;
+    });
+    return h ? h.getWorldPosition(new Vector3()) : new Vector3(p2.x, p2.y + 1.6, p2.z);
   }
   function lampSwitch(x2, z, light, shade) {
     let on = true;
     const I = light.intensity;
-    return fun({ x: x2, z, r: 1.2, label: "SWITCH THE LAMP", labelFn: () => on ? "SWITCH THE LAMP OFF" : "SWITCH THE LAMP ON", use(p) {
-      on = !on;
-      sfx("step");
-      light.intensity = on ? I : 0;
-      if (shade && shade.material) shade.material.emissiveIntensity = on ? 0.6 : 0;
-      if (light.userData.upd) light.userData.off = !on;
+    return fun({ x: x2, z, r: 1.3, label: "SWITCH THE LAMP", labelFn: () => on ? "SWITCH THE LAMP OFF" : "SWITCH THE LAMP ON", use(p2) {
+      act(p2, [...approach(p2, x2, z, 0.55), { anim: "button", speed: 1.4, reach: P3(x2, flr(x2, z) + 1.25, z), dur: 0.8 }, { fn() {
+        on = !on;
+        sfx("step");
+        light.intensity = on ? I : 0;
+        if (shade && shade.material) {
+          shade.material.emissiveIntensity = on ? 0.6 : 0;
+        }
+      }, reach: P3(x2, flr(x2, z) + 1.25, z), dur: 0.3 }]);
     } });
   }
   function ball(mesh0, o = {}) {
@@ -56313,12 +56802,13 @@ void main() {
       m.rotation.z -= b.v.x * dt / b.r;
       m.position.y = flr(m.position.x, m.position.z) + b.r;
     });
-    const t = fun({ x: mesh0.position.x, z: mesh0.position.z, r: 1.3, label: "KICK THE BALL", use(p) {
-      play(p, "push", { once: true, force: true, speed: 1.6 });
-      p.act = "push";
-      p.actT = 0.5;
-      sfx("step");
-      b.v.set(Math.sin(p.face) * 7, 0, Math.cos(p.face) * 7);
+    const t = fun({ x: mesh0.position.x, z: mesh0.position.z, r: 1.4, label: "KICK THE BALL", use(p2) {
+      const bx = b.m.position.x, bz = b.m.position.z;
+      const dx = bx - p2.x, dz2 = bz - p2.z, d = Math.hypot(dx, dz2) || 1;
+      act(p2, [{ go: [bx - dx / d * 0.55, bz - dz2 / d * 0.55] }, { face: Math.atan2(dx, dz2), dur: 0.25 }, { anim: p2.acts.kick ? "kick" : "push", dur: p2.acts.kick ? 0.75 : 0.45, speed: p2.acts.kick ? 1.3 : 1.8 }, { fn() {
+        sfx("step");
+        b.v.set(dx / d * 7.5, 0, dz2 / d * 7.5);
+      }, dur: 0.25 }]);
     } });
     W.upd.push(() => {
       t.x = b.m.position.x;
@@ -56328,9 +56818,9 @@ void main() {
   }
   function tv(x2, y, z, ry, w, h) {
     const cv = document.createElement("canvas");
-    cv.width = 128;
-    cv.height = 96;
-    const cx = cv.getContext("2d");
+    cv.width = 256;
+    cv.height = 192;
+    const c = cv.getContext("2d");
     const tex2 = new CanvasTexture(cv);
     tex2.colorSpace = SRGBColorSpace;
     const scr = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: 0 }));
@@ -56340,47 +56830,188 @@ void main() {
     const L = new PointLight(8429823, 0, 5, 1.6);
     L.position.set(x2 + Math.sin(ry) * 0.6, y, z + Math.cos(ry) * 0.6);
     W.root.add(L);
-    const SHOWS = [["#3a8ad0", "#f0d040", "WEATHER: RAIN"], ["#2a7a3a", "#ffffff", "FOOTBALL 2 - 1"], ["#a03050", "#fff0f0", "COOKING SHOW"], ["#203060", "#ffd080", "THE NEWS"]];
-    let on = false, ch = 0, k = 0;
+    const person2 = (px2, py2, s, shirt, hair) => {
+      c.fillStyle = shirt;
+      c.beginPath();
+      c.ellipse(px2, py2 + 40 * s, 32 * s, 30 * s, 0, Math.PI, 0);
+      c.fill();
+      c.fillRect(px2 - 32 * s, py2 + 40 * s, 64 * s, 40 * s);
+      c.fillStyle = "#e8b896";
+      c.beginPath();
+      c.arc(px2, py2, 20 * s, 0, 7);
+      c.fill();
+      c.fillStyle = hair;
+      c.beginPath();
+      c.arc(px2, py2 - 6 * s, 21 * s, Math.PI, 0);
+      c.fill();
+      c.fillStyle = "#222";
+      c.fillRect(px2 - 8 * s, py2 - 2 * s, 4 * s, 4 * s);
+      c.fillRect(px2 + 4 * s, py2 - 2 * s, 4 * s, 4 * s);
+    };
+    const SHOWS = [
+      { n: "THE NEWS", d(t) {
+        c.fillStyle = "#1a2a5a";
+        c.fillRect(0, 0, 256, 192);
+        c.fillStyle = "#2a3a7a";
+        c.fillRect(150, 20, 90, 70);
+        c.fillStyle = "#fff";
+        c.font = "bold 10px sans-serif";
+        c.fillText("OWLS SEEN", 158, 45);
+        c.fillText("ALL OVER", 158, 58);
+        c.fillText("BRITAIN!", 158, 71);
+        const ox = 160 + t * 30 % 70, oy = 80 - Math.abs(Math.sin(t * 6)) * 8;
+        c.fillStyle = "#8a6a3a";
+        c.beginPath();
+        c.ellipse(ox, oy, 6, 5, 0, 0, 7);
+        c.fill();
+        c.fillRect(ox - 10, oy - 2 + Math.sin(t * 20) * 3, 20, 3);
+        person2(80, 85, 1.4, "#20202a", "#3a2a1a");
+        c.fillStyle = "#4a3020";
+        c.fillRect(0, 150, 256, 42);
+        c.fillStyle = "#c02020";
+        c.fillRect(0, 165, 256, 22);
+        c.fillStyle = "#fff";
+        c.font = "bold 13px sans-serif";
+        const tk = "   BREAKING: Shooting stars over Kent... strange people in cloaks seen in the streets...   ";
+        c.fillText(tk, -(t * 40 % 600) + 256, 181);
+        c.fillStyle = "#8a3a3a";
+        c.fillRect(74, 94, 12, 2 + Math.abs(Math.sin(t * 9)) * 4);
+      } },
+      { n: "WEATHER", d(t) {
+        c.fillStyle = "#6ab0e8";
+        c.fillRect(0, 0, 256, 192);
+        c.fillStyle = "#4a9a4a";
+        c.beginPath();
+        c.moveTo(60, 30);
+        c.bezierCurveTo(120, 10, 170, 50, 150, 90);
+        c.bezierCurveTo(190, 120, 170, 170, 120, 175);
+        c.bezierCurveTo(70, 180, 50, 140, 70, 110);
+        c.bezierCurveTo(40, 80, 40, 40, 60, 30);
+        c.fill();
+        for (let i2 = 0; i2 < 4; i2++) {
+          const cx = (t * 18 + i2 * 70) % 320 - 40, cy = 40 + i2 * 30;
+          c.fillStyle = "rgba(255,255,255,.9)";
+          c.beginPath();
+          c.arc(cx, cy, 14, 0, 7);
+          c.arc(cx + 14, cy - 6, 16, 0, 7);
+          c.arc(cx + 28, cy, 13, 0, 7);
+          c.fill();
+          c.fillStyle = "#5a7ad0";
+          for (let r = 0; r < 4; r++) c.fillRect(cx + 4 + r * 7, cy + 14 + (t * 60 + r * 9) % 14, 2, 6);
+        }
+        c.fillStyle = "#ffd040";
+        c.beginPath();
+        c.arc(210, 40, 16, 0, 7);
+        c.fill();
+        c.fillStyle = "#fff";
+        c.font = "bold 22px sans-serif";
+        c.fillText("12\xB0", 196, 150);
+        person2(40, 130, 0.9, "#a02a4a", "#c08a3a");
+      } },
+      { n: "FOOTBALL", d(t) {
+        c.fillStyle = "#2a8a3a";
+        c.fillRect(0, 0, 256, 192);
+        c.strokeStyle = "#fff";
+        c.lineWidth = 2;
+        c.strokeRect(10, 20, 236, 150);
+        c.beginPath();
+        c.moveTo(128, 20);
+        c.lineTo(128, 170);
+        c.stroke();
+        c.beginPath();
+        c.arc(128, 95, 24, 0, 7);
+        c.stroke();
+        c.strokeRect(10, 65, 24, 60);
+        c.strokeRect(222, 65, 24, 60);
+        const bx2 = 128 + Math.sin(t * 0.9) * 90, by2 = 95 + Math.sin(t * 1.7) * 50;
+        for (let i2 = 0; i2 < 10; i2++) {
+          const tm = i2 < 5;
+          const px2 = (tm ? 80 : 170) + Math.sin(t * (1 + i2 * 0.13) + i2) * 40 + (bx2 - 128) * 0.4, py2 = 40 + i2 % 5 * 28 + Math.cos(t * (0.8 + i2 * 0.1) + i2) * 14;
+          c.fillStyle = tm ? "#d02020" : "#2050d0";
+          c.fillRect(px2 - 3, py2 - 8, 6, 9);
+          c.fillStyle = "#e8b896";
+          c.beginPath();
+          c.arc(px2, py2 - 11, 3, 0, 7);
+          c.fill();
+          c.fillStyle = "#111";
+          c.fillRect(px2 - 3, py2 + 1, 2, 4 + Math.sin(t * 12 + i2) * 2);
+          c.fillRect(px2 + 1, py2 + 1, 2, 4 - Math.sin(t * 12 + i2) * 2);
+        }
+        c.fillStyle = "#fff";
+        c.beginPath();
+        c.arc(bx2, by2, 4, 0, 7);
+        c.fill();
+        c.fillStyle = "rgba(0,0,0,.6)";
+        c.fillRect(0, 0, 110, 16);
+        c.fillStyle = "#fff";
+        c.font = "bold 11px sans-serif";
+        c.fillText("UNITED  2 - 1  CITY", 4, 12);
+      } },
+      { n: "COOKING", d(t) {
+        c.fillStyle = "#e8d8c0";
+        c.fillRect(0, 0, 256, 192);
+        c.fillStyle = "#8a6a4a";
+        c.fillRect(0, 130, 256, 62);
+        person2(170, 60, 1.1, "#ffffff", "#2a1a10");
+        c.fillStyle = "#fff";
+        c.fillRect(150, 28, 40, 14);
+        c.fillStyle = "#333";
+        c.fillRect(40, 120, 90, 10);
+        c.beginPath();
+        c.ellipse(85, 120, 40, 10, 0, 0, 7);
+        c.fill();
+        c.fillStyle = "#e0a040";
+        for (let i2 = 0; i2 < 5; i2++) {
+          c.beginPath();
+          c.arc(62 + i2 * 11, 116 - Math.abs(Math.sin(t * 5 + i2)) * 10, 5, 0, 7);
+          c.fill();
+        }
+        c.fillStyle = "rgba(255,255,255,.6)";
+        for (let i2 = 0; i2 < 4; i2++) {
+          c.beginPath();
+          c.arc(70 + i2 * 12 + Math.sin(t * 2 + i2) * 4, 100 - (t * 25 + i2 * 12) % 40, 5, 0, 7);
+          c.fill();
+        }
+        c.fillStyle = "#5a3a1a";
+        c.save();
+        c.translate(130, 105);
+        c.rotate(Math.sin(t * 4) * 0.4);
+        c.fillRect(0, -2, 40, 4);
+        c.restore();
+      } }
+    ];
+    let on = false, ch = 0, k = 0, tt = 0;
     W.upd.push((t, dt) => {
       if (!on) return;
+      tt += dt;
       k += dt;
-      if (k < 0.12) return;
+      if (k < 0.05) return;
       k = 0;
-      const S = SHOWS[ch];
-      cx.fillStyle = S[0];
-      cx.fillRect(0, 0, 128, 96);
-      cx.fillStyle = S[1];
-      for (let i2 = 0; i2 < 5; i2++) {
-        cx.globalAlpha = 0.25;
-        cx.fillRect(Math.random() * 128, Math.random() * 96, 20 + Math.random() * 30, 8 + Math.random() * 16);
-      }
-      cx.globalAlpha = 1;
-      cx.font = "bold 13px sans-serif";
-      cx.fillText(S[2], 6, 86);
-      if (Math.random() < 0.3) {
-        cx.fillStyle = "rgba(255,255,255,.08)";
-        for (let y2 = 0; y2 < 96; y2 += 3) cx.fillRect(0, y2, 128, 1);
-      }
+      SHOWS[ch].d(tt);
+      c.fillStyle = "rgba(255,255,255,.035)";
+      for (let y2 = 0; y2 < 192; y2 += 3) c.fillRect(0, y2, 256, 1);
       tex2.needsUpdate = true;
-      L.intensity = 1.6 + Math.random() * 0.8;
+      L.intensity = 1.6 + Math.sin(tt * 7) * 0.3;
     });
-    return fun({ x: x2 + Math.sin(ry) * 1.4, z: z + Math.cos(ry) * 1.4, r: 1.6, label: "TURN ON THE TV", labelFn: () => on ? "CHANGE THE CHANNEL" : "TURN ON THE TV", use(p) {
-      sfx("step");
-      if (!on) {
-        on = true;
-        scr.material = new MeshBasicMaterial({ map: tex2 });
-        say2(p, pickL(["Muggle television! No moving pictures in the newspaper here...", "Uncle Vernon only ever watches the news.", "Look - tiny people inside a box!"]));
-      } else {
-        ch++;
-        if (ch % (SHOWS.length + 1) === SHOWS.length) {
+    const bx = x2 + Math.sin(ry) * 0.3 + Math.cos(ry) * (w / 2 - 0.08), bz = z + Math.cos(ry) * 0.3 - Math.sin(ry) * (w / 2 - 0.08), by = y - h / 2 - 0.05;
+    const LINES2 = [["The news is all about owls... and people in cloaks!", "Uncle Vernon would switch this off right now."], ["Rain, rain and more rain. Typical.", "The weather lady looks worried about the owls."], ["GOAL! ...Quidditch is better.", "Football is fun, but nobody is flying."], ["A cooking show! Now I am hungry.", "Pancakes! Can we make pancakes?"]];
+    return fun({ x: x2 + Math.sin(ry) * 1.4, z: z + Math.cos(ry) * 1.4, r: 1.8, label: "TURN ON THE TV", labelFn: () => on ? ch === SHOWS.length - 1 ? "TURN OFF THE TV" : "CHANGE THE CHANNEL" : "TURN ON THE TV", use(p2) {
+      act(p2, [...approach(p2, bx, bz, 0.55), { anim: "button", speed: 1.3, reach: P3(bx, by, bz), dur: 0.8 }, { fn() {
+        sfx("step");
+        if (!on) {
+          on = true;
+          ch = 0;
+          scr.material = new MeshBasicMaterial({ map: tex2 });
+        } else if (ch < SHOWS.length - 1) {
+          ch++;
+        } else {
           on = false;
           scr.material = new MeshBasicMaterial({ color: 0 });
           L.intensity = 0;
-          ch = 0;
-          say2(p, "Off. Back to the adventure.");
         }
-      }
+      }, reach: P3(bx, by, bz), dur: 0.3 }, { go: [x2 + Math.sin(ry) * 1.9, z + Math.cos(ry) * 1.9] }, { face: ry + Math.PI, dur: 0.4 }, { anim: "look", speed: 0.8, dur: 2.2, fn() {
+        if (on) setTimeout(() => say2(p2, pickL(LINES2[ch])), 900);
+      } }]);
     } });
   }
   var BOOKS = {
@@ -56388,27 +57019,305 @@ void main() {
     magic: [["Hogwarts: A History", "Hogwarts was founded over a thousand years ago by the four greatest witches and wizards of the age: Godric Gryffindor, Helga Hufflepuff, Rowena Ravenclaw and Salazar Slytherin."], ["Fantastic Beasts and Where to Find Them", "The Niffler is a fluffy, black, long-snouted creature. It loves anything shiny. Never let one near your pockets!"], ["Quidditch Through the Ages", "A Quidditch team has seven players: three Chasers, two Beaters, one Keeper and the Seeker, who must catch the Golden Snitch."], ["The Standard Book of Spells, Grade 1", 'Lumos: a small light at the tip of the wand. Say it clearly - not "Loomos"!'], ["One Thousand Magical Herbs and Fungi", "Mandrake root is a powerful restorative. Always wear earmuffs: its cry can knock you out."], ["A Beginner's Guide to Transfiguration", "Turning a matchstick into a needle takes practice. Most first-years manage a slightly pointy matchstick."]],
     potions: [["Magical Drafts and Potions", "Always add the porcupine quills AFTER you take the cauldron off the fire. If not... well. Ask Neville."], ["Most Potente Potions", "This book is far too advanced for a first-year. Some pages are stuck together with something purple."]]
   };
+  var FOODN = { apple: "APPLE", tea: "TEA", cup: "DRINK", toast: "TOAST", cake: "CAKE", sausage: "SAUSAGE", pizza: "PIZZA", milk: "MILK", jelly: "JELLY", cheese: "CHEESE", goblet: "PUMPKIN JUICE", icecream: "ICE CREAM", frog: "CHOCOLATE FROG", sweet: "SWEET", pasty: "PASTY", bottle: "DRINK" };
+  var DRINKS = /tea|cup|milk|goblet|bottle/;
+  function heldFood() {
+    W.players.forEach((p2) => {
+      const t = fun({ x: p2.x, z: p2.z, r: 9, amb: true, label: "EAT IT", labelFn: (q) => (DRINKS.test(q.handKind || "") ? "DRINK THE " : "EAT THE ") + (FOODN[q.handKind] || "FOOD"), cond: (q) => q === p2 && !!p2.handKind && !p2.seq, use(q) {
+        const k = q.handKind;
+        const L = q.handLines;
+        act(q, eatSteps(q, k, L, DRINKS.test(k) ? 2.2 : 2.8));
+      } });
+      W.upd.push(() => {
+        t.x = p2.x;
+        t.z = p2.z;
+        t.y0 = p2.y;
+      });
+    });
+  }
+  var give = (p2, kind, lines, obj) => {
+    holdItem(p2, obj || foodMesh(kind));
+    p2.handKind = kind;
+    p2.handLines = lines;
+  };
   function houseFun(two) {
+    heldFood();
     tv(-4.5, 0.85, 5.24, Math.PI, 1.25, 0.75);
-    look(-8.1, 3, { label: "LOOK AT THE PHOTO", lines: ["Dudley, age 11. He is holding three ice creams.", "There are twelve photos of Dudley in this room. And zero of us."] });
-    eat(7.7, -4.6, { label: "GET A SNACK FROM THE FRIDGE", cond: () => !W.things.some((t) => t.label === "OPEN THE FRIDGE" && !t.off), lines: ["Cold sausages! Do not tell Uncle Vernon.", "Aunt Petunia's grapefruit... no thank you.", 'A big jelly with "DUDLEY" written on it. Better not.', "Milk straight from the bottle! Mmm."] });
-    eat(2.3, -4.9, { label: "MAKE A CUP OF TEA", lines: ["Perfect. Milk, two sugars.", "The kettle whistles - shh, do not wake anyone!"] });
-    eat(3.75, -4.9, { label: "MAKE SOME TOAST", lines: ["Toast with jam. Crunchy!", "Pop! Burnt... a little. Still good."] });
-    eat(1.1, -4.9, { label: "TAKE AN APPLE", lines: ["Crunch! A nice green apple.", "A shiny red apple. Snow White would not like this."] });
-    look(3.05, -4.9, { label: "WASH YOUR HANDS", sfx: "bubble", lines: ["Clean hands. Aunt Petunia would be proud.", "The water is freezing!"] });
-    look(5.55, -4.9, { label: "USE THE MICROWAVE", lines: ["Ping! Leftover pizza - all yours.", "It just goes round and round. Muggles are funny."] });
-    eat(4, -1.4, { label: "TAKE SOME BIRTHDAY CAKE", r: 1, lines: ["Just one tiny piece of Dudley's cake... delicious!", "Five candles... Dudley is eleven. Nobody can count in this house."] });
-    look(0.4, 2.9, { label: "LOOK IN THE MIRROR", lines: ["Looking good! Very wizard-y. Well... nearly.", "Is my hair always this messy?", "The mirror does not talk. Boring Muggle mirror."] });
-    look(2.15, 5, { label: "PICK UP THE PHONE", sfx: "pick", lines: ["Hello? ...It is just the beeping sound.", "I could call Hogwarts! ...Wizards do not have phones."] });
-    look(2.6, 0.9, { label: "TRY ON A COAT", lines: ["Uncle Vernon's coat. It is like a tent!", "Too big. Way, way too big."] });
-    look(8, 4.5, { label: "CLIMB THE STAIRS", lines: ["Dudley is snoring upstairs. Better not wake him...", "Creak... CREAK. Nope, too noisy."] });
-    look(-17.5, 4.2, { label: "PICK AN APPLE", anim: "pick", lines: ["A fresh apple, right off the tree!", "Crunch. Sweet and juicy."] });
-    look(-11.4, -5, { label: "RIDE DUDLEY'S BIKE", lines: ["It is far too big... and the tyres are flat. Dudley sat on it.", "Ding ding! The bell still works."] });
-    look(-17, -3.3, { label: "PEEK IN THE SHED", sfx: "door", lines: ["Spiders. LOTS of spiders. Close it, close it!", "Old paint, a lawnmower and a broken garden gnome."] });
-    look(-15, 1.5, { label: "FEEL THE WASHING", lines: ["Still damp. And that one is Uncle Vernon's giant underpants!"] });
-    look(-10.4, 6.4, { label: "LOOK AT THE MOON", lines: ["A full moon over Little Whinging.", "Is that an owl flying across the moon?"] });
+    look(-8.1, 3, { label: "LOOK AT THE PHOTO", ox: -8.75, oz: 3, dist: 0.9, lines: ["Dudley, age 11. He is holding three ice creams.", "There are twelve photos of Dudley in this room. And zero of us."] });
+    const F2 = W.fridgeG;
+    if (F2) {
+      const { fr, frd } = F2;
+      const fl2 = new PointLight(15791359, 0, 2.2, 1.5);
+      fl2.position.set(0, 1.4, 0.1);
+      fr.add(fl2);
+      for (const y of [0.55, 0.95, 1.35]) box(fr, 0.9, 0.02, 0.6, new MeshStandardMaterial({ color: 14544639, transparent: true, opacity: 0.5, roughness: 0.05 }), 0, y, 0);
+      const FOOD = [["sausage", -0.25, 0.98, ["Cold sausages! Do not tell Uncle Vernon.", "Mmm. Still good."]], ["pizza", 0.2, 0.98, ["Leftover pizza... it is better warm. Use the microwave?", "Cold pizza. Not bad!"]], ["milk", -0.28, 0.58, ["Milk straight from the bottle! Mmm.", "Aunt Petunia would faint if she saw this."]], ["jelly", 0.22, 0.58, ["A wobbly jelly. It says DUDLEY on it... oops.", "Strawberry jelly!"]], ["cheese", 0, 1.38, ["A big piece of cheese. Yum.", "Smelly cheese!"]]];
+      const items = FOOD.map(([k, x2, y, L]) => {
+        const m = foodMesh(k);
+        m.scale.setScalar(2.2);
+        m.position.set(x2, y + 0.09, 0.02);
+        fr.add(m);
+        return { k, x: x2, y, L, m, taken: false };
+      });
+      let open = false;
+      const stand = [8.05, -4.5];
+      const doorTo = (v) => ({ dur: 0.8, f(k) {
+        const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        frd.rotation.y = v ? -1.65 * e : -1.65 * (1 - e);
+      } });
+      fun({ x: 7.9, z: -4.6, r: 1.6, amb: false, label: "OPEN THE FRIDGE", cond: () => !open, use(p2) {
+        act(p2, [{ go: stand }, { face: Math.PI, dur: 0.3 }, { reach: P3(7.5, 1.15, -5.1), dur: 0.5 }, { anim: p2.acts.open ? "open" : null, tween: doorTo(true), reach: P3(7.7, 1.15, -4.6), dur: 0.9, fn() {
+          sfx("door");
+        } }, { fn() {
+          open = true;
+          fl2.intensity = 1.6;
+          W.onFridge && W.onFridge();
+        }, dur: 0.1 }]);
+      } });
+      fun({ x: 7.9, z: -4.6, r: 1.6, label: "CLOSE THE FRIDGE", cond: () => open, use(p2) {
+        act(p2, [{ go: stand }, { face: Math.PI, dur: 0.3 }, { reach: P3(7.2, 1.15, -4.6), dur: 0.4 }, { tween: doorTo(false), reach: P3(7.45, 1.15, -5.1), dur: 0.8, fn() {
+          sfx("door");
+        } }, { fn() {
+          open = false;
+          fl2.intensity = 0;
+        }, dur: 0.05 }]);
+      } });
+      fun({ x: 7.9, z: -4.6, r: 1.6, label: "LOOK INSIDE THE FRIDGE", cond: (p2) => open && !p2.handKind && items.some((i2) => !i2.taken), use(p2) {
+        act(p2, [{ go: stand }, { face: Math.PI, dur: 0.3 }, { anim: "look", speed: 1.5, dur: 0.8 }], { end() {
+          inspect({ title: "\u{1F9CA} Inside the fridge - what do you want?", pos: [7.9, 1.25, -4.45], look: [7.9, 1, -5.5], fov: 52, text: "Tap something to take it.", hots: () => items.filter((i2) => !i2.taken).map((i2) => ({ p: i2.m.getWorldPosition(new Vector3()).toArray(), t: "\u270B " + (FOODN[i2.k] || "").toLowerCase(), fn() {
+            closeInspect();
+            i2.taken = true;
+            const wp = new Vector3();
+            i2.m.getWorldPosition(wp);
+            act(p2, [{ anim: "take", speed: 1.3, reach: wp.clone(), dur: 0.9 }, { fn() {
+              i2.m.visible = false;
+              sfx("pick");
+              give(p2, i2.k, i2.L);
+              say2(p2, "Got it - " + (FOODN[i2.k] || "food").toLowerCase() + "!");
+            }, reach: wp.clone().add(P3(0, 0.1, 0.4)), dur: 0.4 }], { force: true });
+          } })) });
+        } });
+      } });
+    }
+    const MW = B.group(5.55, 0.97, -5.58);
+    if (W.mwOld) W.mwOld.visible = false;
+    box(MW, 0.55, 0.33, 0.38, mat(15790318, { roughness: 0.4 }), 0, 0.165, 0);
+    box(MW, 0.13, 0.28, 0.012, mat(2763306), 0.2, 0.17, 0.19);
+    const md = new Group();
+    md.position.set(-0.275, 0.17, 0.195);
+    MW.add(md);
+    box(md, 0.4, 0.28, 0.015, new MeshStandardMaterial({ color: 1712166, roughness: 0.1, transparent: true, opacity: 0.85 }), 0.2, 0, 0);
+    const mwL = new PointLight(16767120, 0, 1.2, 1.5);
+    mwL.position.set(-0.05, 0.2, 0);
+    MW.add(mwL);
+    const plate = cyl(MW, 0.13, 0.13, 0.01, mat(15263976, { roughness: 0.2 }), -0.05, 0.04, 0, 20);
+    const M2 = { open: false, food: null, hot: false, cook: false };
+    const mstand = [5.5, -4.7];
+    const mdoor = (v) => ({ dur: 0.6, f(k) {
+      md.rotation.y = v ? -1.7 * k : -1.7 * (1 - k);
+    } });
+    fun({ x: 5.55, z: -4.8, r: 1.5, label: "MICROWAVE", labelFn: (p2) => M2.cook ? "(cooking...)" : !M2.open ? M2.food && !M2.hot ? "START THE MICROWAVE" : "OPEN THE MICROWAVE" : p2.handKind && !M2.food && !DRINKS.test(p2.handKind) ? "PUT THE " + FOODN[p2.handKind] + " IN" : M2.food && M2.hot ? "TAKE OUT THE HOT " + FOODN[M2.food.k] : "CLOSE THE MICROWAVE", cond: () => !M2.cook, use(p2) {
+      const base = [{ go: mstand }, { face: Math.PI, dur: 0.3 }];
+      if (!M2.open && M2.food && !M2.hot) {
+        act(p2, [...base, { anim: "button", speed: 1.3, reach: P3(5.75, 1.15, -5.38), dur: 0.8 }, { fn() {
+          sfx("pick");
+          M2.cook = true;
+          mwL.intensity = 1.5;
+          let t = 0;
+          const hum = setInterval(() => sfx("step"), 700);
+          W.upd.push(function f(tt, dt) {
+            t += dt;
+            plate.rotation.y += dt * 1.5;
+            if (M2.food) M2.food.m.rotation.y += dt * 1.5;
+            if (t > 5) {
+              clearInterval(hum);
+              W.upd.splice(W.upd.indexOf(f), 1);
+              M2.cook = false;
+              M2.hot = true;
+              mwL.intensity = 0;
+              sfx("good");
+              toast("\u{1F514} PING!");
+              sparks(P3(5.5, 1.3, -5.4), 16777215, 8, 0.6);
+            }
+          });
+        }, dur: 0.1 }]);
+        return;
+      }
+      if (!M2.open) {
+        act(p2, [...base, { reach: P3(5.3, 1.12, -5.35), dur: 0.5 }, { tween: mdoor(true), reach: P3(5.15, 1.12, -5.05), dur: 0.6, fn() {
+          sfx("door");
+        } }, { fn() {
+          M2.open = true;
+        }, dur: 0.05 }]);
+        return;
+      }
+      if (p2.handKind && !M2.food && !DRINKS.test(p2.handKind)) {
+        const k = p2.handKind, L = p2.handLines;
+        act(p2, [...base, { reach: P3(5.5, 1.05, -5.55), dur: 0.7 }, { fn() {
+          dropItem(p2);
+          const m = foodMesh(k);
+          m.position.set(-0.05, 0.08, 0);
+          MW.add(m);
+          M2.food = { k, L, m };
+          M2.hot = false;
+          sfx("pick");
+        }, dur: 0.2 }]);
+        return;
+      }
+      if (M2.food && M2.hot) {
+        act(p2, [...base, { reach: P3(5.5, 1.05, -5.55), dur: 0.7 }, { fn() {
+          MW.remove(M2.food.m);
+          give(p2, M2.food.k, ["Ow, hot! ...Mmm, delicious.", "Warm and yummy!"]);
+          M2.food = null;
+          M2.hot = false;
+          sparks(P3(p2.x, p2.y + 1.4, p2.z), 16777215, 6, 0.5);
+        }, dur: 0.3 }]);
+        return;
+      }
+      act(p2, [...base, { reach: P3(5.15, 1.12, -5.05), dur: 0.4 }, { tween: mdoor(false), reach: P3(5.3, 1.12, -5.35), dur: 0.6, fn() {
+        sfx("door");
+      } }, { fn() {
+        M2.open = false;
+      }, dur: 0.05 }]);
+    } });
+    const kt = W.kettleG;
+    fun({ x: 2.3, z: -4.8, r: 1.3, label: "MAKE A CUP OF TEA", cond: (p2) => !p2.handKind, use(p2) {
+      act(p2, [...approach(p2, 2.3, -5.6, 0.75), { anim: "button", speed: 1.3, reach: P3(2.38, 1.1, -5.6), dur: 0.8, fn() {
+        sfx("pick");
+      } }, { dur: 3, fn() {
+        const iv = setInterval(() => sparks(P3(2.42, 1.25, -5.6), 16777215, 2, 0.5), 150);
+        setTimeout(() => clearInterval(iv), 3e3);
+        sfx("bubble");
+      }, say: "The kettle is boiling..." }, { reach: P3(2.3, 1.15, -5.55), dur: 0.5, fn() {
+        if (kt) kt.visible = false;
+        holdItem(p2, (() => {
+          const g = new Group();
+          cyl(g, 0.1, 0.13, 0.22, mat(14211294, { metalness: 0.85, roughness: 0.2 }), 0, 0, 0, 16);
+          return g;
+        })());
+      } }, { reach: P3(2.7, 1.1, -5.45), dur: 1.1, fn() {
+        sfx("bubble");
+      }, say: "Pouring..." }, { fn() {
+        dropItem(p2);
+        if (kt) kt.visible = true;
+        give(p2, "tea", ["Perfect. Milk, two sugars.", "Hot! ...but good."]);
+      }, dur: 0.2 }]);
+    } });
+    const tz = W.toasterG;
+    let toasting = false;
+    fun({ x: 3.75, z: -4.8, r: 1.2, label: "MAKE SOME TOAST", cond: (p2) => !toasting && !p2.handKind, use(p2) {
+      const sl = [];
+      act(p2, [...approach(p2, 3.75, -5.62, 0.75), { reach: P3(3.92, 1.12, -5.62), dur: 0.7, fn() {
+        sfx("pick");
+        for (const z of [-0.04, 0.04]) {
+          const t = box(W.root, 0.16, 0.12, 0.014, mat(14725216), 3.75, 1.2, -5.62 + z);
+          t.rotation.y = Math.PI / 2;
+          sl.push(t);
+        }
+      } }, { tween: { dur: 0.3, f(k) {
+        sl.forEach((t) => t.position.y = 1.2 - 0.09 * k);
+      } }, dur: 0.3 }, { dur: 3, fn() {
+        toasting = true;
+      }, say: "Waiting for the toast..." }, { fn() {
+        sfx("hit");
+        toast("POP!");
+        sl.forEach((t) => {
+          t.material = mat(11037226);
+        });
+      }, tween: { dur: 0.3, f(k) {
+        sl.forEach((t) => t.position.y = 1.11 + 0.14 * Math.sin(k * Math.PI) + 0.05 * k);
+      } }, dur: 0.5 }, { reach: P3(3.75, 1.2, -5.62), dur: 0.6 }, { fn() {
+        sl.forEach((t) => W.root.remove(t));
+        toasting = false;
+        give(p2, "toast", ["Toast with jam. Crunchy!", "A little burnt... still good."]);
+      }, dur: 0.2 }]);
+    } });
+    fun({ x: 1.1, z: -4.8, r: 1.2, label: "TAKE AN APPLE", cond: (p2) => !p2.handKind, use(p2) {
+      act(p2, [...approach(p2, 1.1, -5.55, 0.75), { anim: "take", speed: 1.3, reach: P3(1.1, 1.08, -5.55), dur: 1 }, { fn() {
+        sfx("pick");
+        give(p2, "apple", ["Crunch! A nice green apple.", "Juicy!"]);
+      }, dur: 0.2 }]);
+    } });
+    fun({ x: 3.05, z: -4.8, r: 1.2, label: "WASH YOUR HANDS", use(p2) {
+      let iv;
+      act(p2, [...approach(p2, 3.05, -5.6, 0.75), { reach: P3(3.05, 1.25, -5.75), dur: 0.5, fn() {
+        sfx("pick");
+      } }, { reach: P3(3, 1, -5.5), reach2: P3(3.12, 1, -5.5), dur: 2.4, fn() {
+        sfx("bubble");
+        iv = setInterval(() => sparks(P3(3.05, 1.05, -5.55), 10539263, 3, 0.4), 120);
+      } }, { fn() {
+        clearInterval(iv);
+        say2(p2, pickL(["Clean hands. Aunt Petunia would be proud.", "The water is freezing!"]));
+      }, reach: P3(3.05, 1.25, -5.75), dur: 0.5 }]);
+    } });
+    let slices = 4;
+    fun({ x: 4, z: -1.9, r: 1.1, label: "TAKE A SLICE OF CAKE", cond: (p2) => slices > 0 && !p2.handKind, use(p2) {
+      act(p2, [...approach(p2, 4, -2.6, 0.75), { anim: "take", speed: 1.3, reach: P3(4, 0.98, -2.45), dur: 1 }, { fn() {
+        slices--;
+        sfx("pick");
+        give(p2, "cake", ["Just one tiny piece of Dudley's cake... delicious!", "Chocolate sponge. Dudley would never share this."]);
+      }, dur: 0.2 }]);
+    } });
+    look(0.6, 5.1, { label: "LOOK IN THE MIRROR", ox: 0.16, oz: 5.1, dist: 0.8, lines: ["Looking good! Very wizard-y. Well... nearly.", "Is my hair always this messy?", "The mirror does not talk. Boring Muggle mirror."] });
+    const ph = W.phoneG;
+    fun({ x: 2.15, z: 5, r: 1.3, label: "PICK UP THE PHONE", use(p2) {
+      act(p2, [...approach(p2, 2.15, 5.6, 0.7), { reach: P3(2.15, 1, 5.6), dur: 0.7 }, { fn() {
+        if (ph) ph.visible = false;
+        holdItem(p2, (() => {
+          const g = new Group();
+          box(g, 0.05, 0.2, 0.05, mat(15261896), 0, 0, 0);
+          return g;
+        })());
+        sfx("pick");
+      } }, { anim: p2.acts.phone ? "phone" : null, reach: p2.acts.phone ? null : (q) => bonesOfHead(q).add(P3(Math.cos(q.face) * -0.1, -0.04, Math.sin(q.face) * 0.1)), dur: 2.8, say: "Beeeeep..." }, { reach: P3(2.15, 1, 5.6), dur: 0.7 }, { fn() {
+        dropItem(p2);
+        if (ph) ph.visible = true;
+        say2(p2, pickL(["Nobody there. Just the beeping.", "I could call Hogwarts! ...Wizards do not have phones."]));
+      }, dur: 0.1 }]);
+    } });
+    fun({ x: 2.6, z: 0.95, r: 1.2, label: "TRY ON UNCLE VERNON'S COAT", use(p2) {
+      act(p2, [...approach(p2, 2.6, 0.3, 0.7), { reach: P3(2.6, 1.7, 0.3), dur: 0.8 }, { fn() {
+        holdItem(p2, (() => {
+          const g = new Group();
+          box(g, 0.5, 0.8, 0.12, mat(2767450), 0, -0.35, 0);
+          return g;
+        })());
+      }, reach: P3(2.6, 1.5, 0.7), dur: 0.5 }, { reach: (q) => bonesOfHead(q).add(P3(0, -0.2, 0)), dur: 1.4, say: "It is like a tent!" }, { reach: P3(2.6, 1.7, 0.3), dur: 0.7 }, { fn() {
+        dropItem(p2);
+        say2(p2, "Way, way too big.");
+      }, dur: 0.1 }]);
+    } });
+    fun({ x: 8, z: 4.5, r: 1.3, label: "CLIMB THE STAIRS", use(p2) {
+      const sx = p2.x, sz = p2.z;
+      act(p2, [{ go: [8.2, 3.6] }, { anim: p2.acts.stairs ? "stairs" : null, dur: 1 }, { fn() {
+        sfx("door");
+        say2(p2, pickL(["Creak... CREAK. Too noisy - Dudley is asleep up there.", "Better not wake Uncle Vernon..."]));
+      }, dur: 0.6 }, { go: [8, 4.6] }]);
+    } });
+    fun({ x: -17.5, z: 4.2, r: 1.5, label: "PICK AN APPLE FROM THE TREE", cond: (p2) => !p2.handKind, use(p2) {
+      act(p2, [...approach(p2, -17.6, 4.6, 0.8), { anim: "take", reach: P3(-17.6, 2.15, 4.6), dur: 1.2 }, { fn() {
+        sfx("pick");
+        give(p2, "apple", ["A fresh apple, right off the tree!", "Sweet and juicy."]);
+      }, dur: 0.2 }]);
+    } });
+    look(-11.4, -5, { label: "RING THE BELL ON DUDLEY'S BIKE", reach: 1, sfx: "pick", lines: ["Ding ding! The tyres are flat - Dudley sat on it.", "Ding! It is far too big for me anyway."] });
+    look(-17, -3.3, { label: "PEEK IN THE SHED", reach: 1.2, sfx: "door", lines: ["Spiders. LOTS of spiders. Close it, close it!", "Old paint, a lawnmower and a broken garden gnome."] });
+    look(-15, 1.5, { label: "FEEL THE WASHING", reach: 1.6, lines: ["Still damp. And that one is Uncle Vernon's giant underpants!"] });
+    look(-10.4, 6.4, { label: "LOOK AT THE MOON", dur: 2.6, lines: ["A full moon over Little Whinging.", "Is that an owl flying across the moon?"] });
     const bm = W.root.children.find((m) => m.isMesh && m.geometry && m.geometry.type === "IcosahedronGeometry" && Math.abs(m.position.x + 12.2) < 0.1);
     if (bm) ball(bm);
+    fun({ x: -4.5, z: -0.4, r: 1.3, label: "LOOK UNDER THE SOFA", cond: (p2) => p2.crouch, use(p2) {
+      act(p2, [{ face: Math.PI, dur: 0.3 }, { anim: p2.acts.search ? "search" : null, dur: 2.2 }, { fn() {
+        if (!W.sofaCoin) {
+          W.sofaCoin = 1;
+          toast("\u{1FA99} A Galleon was hiding under the sofa!");
+          if (W.S) {
+            W.S.gold = (W.S.gold || 0) + 1;
+          }
+          sfx("pick");
+        } else say2(p2, "Just dust and an old sock.");
+      }, dur: 0.1 }]);
+    } });
   }
   var muggle = () => W.L && W.L.id === "letters";
   var AUTO = {
@@ -56450,7 +57359,7 @@ void main() {
       look(x2, z, { label: "LOOK OUT OF THE WINDOW", lines: muggle() ? ["Owls! Dozens of owls sitting on the garden wall!", "Mrs Figg's cats are watching the house. Strange...", "The street is dark and quiet... too quiet."] : ["What a view!", "I can see the Forbidden Forest from here.", "Is that Hagrid's hut down there?"] });
     },
     owl(x2, z, y0) {
-      look(x2, z, { label: "STROKE THE OWL", y0, sfx: "owl", lines: ["Hoo-hoo! Soft feathers.", "It nibbled my finger. I think that means it likes me.", "Good owl. Do you have a letter for me?"] });
+      look(x2, z, { label: "STROKE THE OWL", y0, reach: 0.9, sfx: "owl", lines: ["Hoo-hoo! Soft feathers.", "It nibbled my finger. I think that means it likes me.", "Good owl. Do you have a letter for me?"] });
     },
     cauldron(x2, z) {
       look(x2, z, { label: "PEEK INTO THE CAULDRON", sfx: "bubble", lines: ["Bubble bubble... it smells like old socks.", "Something green is swimming in there. Nope."] });
@@ -56516,6 +57425,101 @@ void main() {
       look(x2, z, { label: "LOOK IN THE CAGE", y0, sfx: "owl", lines: ["A tiny owl blinks at me.", "A rat! It looks like Scabbers."] });
       return;
     }
+  }
+  var fwd = (q, d, y = 0) => P3(q.x + Math.sin(q.face) * d, q.y + y, q.z + Math.cos(q.face) * d);
+  function stirSteps(cx, cy, cz, secs = 2.2) {
+    const T = { t: 0 };
+    return [{ dur: 0 }, { reach: (q) => {
+      T.t += 1 / 60;
+      const a = T.t * 5;
+      return P3(cx + Math.cos(a) * 0.18, cy, cz + Math.sin(a) * 0.18);
+    }, dur: secs, fn() {
+      sfx("bubble");
+      setTimeout(() => sfx("bubble"), 900);
+    } }];
+  }
+  function spoonSteps(p2, cx, cy, cz, secs = 2.2) {
+    const sp = new Group();
+    mesh(sp, new CylinderGeometry(0.015, 0.015, 0.5, 6), mat(6965802), 0, -0.15, 0);
+    return [{ fn() {
+      holdItem(p2, sp);
+    }, reach: P3(cx, cy + 0.2, cz), dur: 0.6 }, ...stirSteps(cx, cy, cz, secs).slice(1), { after() {
+      dropItem(p2);
+    }, dur: 0.2 }];
+  }
+  function pourSteps(cx, cy, cz) {
+    return [{ reach: P3(cx, cy + 0.35, cz), dur: 0.7 }, { reach: P3(cx, cy + 0.15, cz), dur: 0.5, fn() {
+      sfx("bubble");
+    } }];
+  }
+  function paySteps(p2) {
+    const c = new Group();
+    mesh(c, new CylinderGeometry(0.03, 0.03, 8e-3, 12), mat(16764992, { metalness: 0.9, roughness: 0.3 }), 0, 0, 0).rotation.x = Math.PI / 2;
+    return [{ fn() {
+      holdItem(p2, c);
+    }, reach: (q) => fwd(q, 0.55, 1.15), dur: 0.8 }, { fn() {
+      sfx("coin");
+      dropItem(p2);
+    }, reach: (q) => fwd(q, 0.6, 1.1), dur: 0.4 }];
+  }
+  function headSteps() {
+    const side = (q, s) => {
+      const hd = bonesOfHead(q);
+      return hd.add(P3(Math.cos(q.face) * 0.14 * s, 0, -Math.sin(q.face) * 0.14 * s));
+    };
+    return [{ reach: (q) => side(q, -1), reach2: (q) => side(q, 1), dur: 0.9 }];
+  }
+  function faceSteps(secs = 1.2) {
+    return [{ reach: (q) => bonesOfHead(q).add(P3(Math.sin(q.face) * 0.38, -0.3, Math.cos(q.face) * 0.38)), dur: secs }];
+  }
+  function sitSteps(p2, x2, z, y, face, o = {}) {
+    const fx = x2 + Math.sin(face) * 0.55, fz = z + Math.cos(face) * 0.55;
+    return [{ go: [fx, fz] }, { face, dur: 0.45 }, { fn() {
+      sfx("pick");
+      p2.pose = { x: x2, z, y: y - SIT_DROP, face, anim: "sit", ox: fx, oz: fz, end() {
+        if (p2.acts.standup) {
+          play(p2, "standup", { once: true, force: true, fade: 0.2, speed: 1.4 });
+          p2.act = "standup";
+          p2.actT = 0.9;
+        }
+        o.onEnd && o.onEnd(p2);
+      } };
+    }, dur: 0.6 }];
+  }
+  function hatOn(p2, col = 6967344) {
+    const hd = (() => {
+      let h = null;
+      p2.model.traverse((q) => {
+        if (!h && q.isBone && /Head$/.test(q.name)) h = q;
+      });
+      return h;
+    })();
+    if (!hd) return null;
+    const g = new Group();
+    const ws = hd.getWorldScale(new Vector3()).x || 1;
+    g.scale.setScalar(1 / ws);
+    g.position.set(0, 0.17 / ws, 0);
+    const m = mat(col, { roughness: 1 });
+    const b = mesh(g, new CylinderGeometry(0.24, 0.26, 0.03, 18), m, 0, 0, 0);
+    const c = mesh(g, new ConeGeometry(0.16, 0.45, 14), m, 0, 0.22, 0);
+    c.rotation.z = 0.25;
+    hd.add(g);
+    return g;
+  }
+  function under(id, x2, z, face, o = {}) {
+    return fun({ x: x2, z, r: o.r || 1.3, label: o.label || "LOOK UNDER IT", y0: o.y0, cond: (p2) => p2.crouch, use(p2) {
+      if (p2.seq) return;
+      act(p2, [{ face, dur: 0.3 }, { anim: p2.acts.search ? "search" : p2.acts.crouchlook ? "crouchlook" : null, dur: 2.2 }, { fn() {
+        const S = W.S || {};
+        S.under = S.under || [];
+        if (o.coin !== false && !S.under.includes(id)) {
+          S.under.push(id);
+          S.gold = (S.gold || 0) + 1;
+          toast("\u{1FA99} " + (o.find || "A Galleon was hiding under there!"));
+          sfx("coin");
+        } else say2(p2, pickL(o.lines || ["Just dust... and a sweet wrapper.", "Nothing. Just a spider. Hello, spider.", "An old sock. Not mine!"]));
+      }, dur: 0.1 }]);
+    } });
   }
 
   // src/decor.js
@@ -57015,7 +58019,216 @@ void main() {
     return g;
   }
 
+  // src/npc.js
+  var HK = Object.keys(HOUSES);
+  var WOMEN = /ch07|ch22|ch21|ch41|ch13|ch27|ch37|ch26|ch02/;
+  var LINES = {
+    muggle: ["Lovely weather... for owls, apparently.", "Have you seen all those owls today? Strange!", "Excuse me, I am late for the bus.", "Nice morning for a walk, isn't it?", "My cat keeps staring at nothing. Odd.", "Is there a fancy-dress party somewhere? I keep seeing people in cloaks."],
+    wizard: ["Off to Honeydukes - they have new Ice Mice!", "Mind the snow on the path, dear.", "Hogwarts students! Behave yourselves.", "Have you tried the Butterbeer? Best in the world!", "My owl brought me the wrong letter AGAIN.", "The Hog's Head? Not a nice place for children.", "Do you play Gobstones? I was champion in my day."],
+    student: ["Did you finish the Potions homework?", "Quidditch practice is after lunch!", "I heard the third floor is forbidden...", "Have you seen Peeves? He threw chalk at me!", "The library is SO quiet. Spooky.", "Nearly Headless Nick told me a joke. It was terrible.", "My Chocolate Frog jumped out of the window!", "Which house are you in? I wanted Ravenclaw."],
+    shopper: ["I need new quills - mine keep breaking.", "Look at that broom! I want it SO much.", "Gringotts first, then shopping.", "My mother says I can have an owl this year!", "Have you been to Ollivanders yet?"],
+    traveller: ["Platform nine... where is platform nine?", "Excuse me, I have a train to catch!", "Mind your trolley, young man.", "This station is SO busy today."],
+    fan: ["GO GO GO!", "Did you see that dive?!", "Catch the Snitch!", "Best match ever!"],
+    professor: ["Walk, do not run, in the corridors!", "Have you done your reading for my class?", "Ten points to your house for good manners.", "Curfew is at nine o'clock sharp.", "The library closes at eight. Do not be late."],
+    dark: ["...", "Keep walking, child. This alley is not for you.", "Lost, are we? Run along back to the light.", "*a cold laugh*"]
+  };
+  var NX = 0;
+  var pickModel = (kind, want) => {
+    const pool = A.npc.filter((k) => (k.name === "npc_ch39" ? kind === "wizard" : true) && (!want || (want === "w" ? WOMEN.test(k.name) : !WOMEN.test(k.name))));
+    return pool.length ? pool[NX++ % pool.length] : null;
+  };
+  var npcReady = () => A.npc && A.npc.length && A.npcClips && A.npcClips.walk;
+  var hatCols = [1315864, 1971760, 1450030, 2757652, 1714714];
+  function person(o) {
+    if (!npcReady()) return null;
+    const K2 = o.kind === "professor" && Math.random() < 0.5 ? A.npc.find((k2) => /ch01|ch39|ch33/.test(k2.name)) || pickModel(o.kind, o.gender) : pickModel(o.kind === "professor" || o.kind === "dark" ? "wizard" : o.kind, o.gender);
+    if (!K2) return null;
+    const own = K2.name === "npc_ch39";
+    const C2 = A.npcClips;
+    const g = o.g || ((x2, z) => {
+      try {
+        const f = W.floor(x2, z);
+        return isFinite(f) && f > -50 ? f : 0;
+      } catch (e) {
+        return 0;
+      }
+    });
+    const ob = cloneScene(K2.scene);
+    const b = new Box3().setFromObject(K2.scene);
+    const H = o.kind === "student" ? rnd(1.45, 1.58) : rnd(1.66, 1.84);
+    const k = H / Math.max(0.01, b.getSize(V()).y);
+    ob.scale.setScalar(k);
+    W.root.add(ob);
+    ob.traverse((m) => {
+      if (m.isMesh) {
+        m.material = m.material.clone();
+        if (o.kind !== "muggle" && Math.random() < 0.4 && /Shirt|Top|Hoodie|Sweater|Cloth/i.test(m.name + m.material.name)) m.material.color.setHSL(Math.random(), 0.2, 0.55);
+      }
+    });
+    const mx = new AnimationMixer(ob);
+    let cur = null;
+    const play2 = (c) => {
+      if (!c || cur === c) return;
+      const a = mx.clipAction(c);
+      a.reset().fadeIn(0.35).play();
+      a.time = Math.random() * c.duration;
+      if (cur) mx.clipAction(cur).fadeOut(0.35);
+      cur = c;
+    };
+    const robed = o.kind !== "muggle";
+    const house = o.house || HK[Math.floor(Math.random() * 4)];
+    const ROBE = { student: 1052692, professor: [1718826, 3807802, 1318970, 3811866, 2763306][Math.floor(rnd(0, 5))], wizard: [2759226, 1714746, 3811866, 1718826, 4856346, 2763306][Math.floor(rnd(0, 6))], keeper: 3811866, dark: 394760 }[o.kind] || 1052692;
+    if (robed) {
+      ob.updateMatrixWorld(true);
+      try {
+        if (!own) addRobe({ model: ob, house, robeCol: ROBE, robeH: o.kind === "student" ? null : { c: o.kind === "dark" ? 1710618 : 6969914, c2: 9075290 } });
+      } catch (e) {
+      }
+      if (o.kind === "dark") {
+        let hb2 = null;
+        ob.traverse((q) => {
+          if (!hb2 && q.isBone && /Head$/.test(q.name)) hb2 = q;
+        });
+        if (hb2) {
+          const ws = V();
+          hb2.getWorldScale(ws);
+          const hg = new Group();
+          hg.scale.setScalar(1 / ws.x * k);
+          const hm = mat(394760, { roughness: 0.9, side: DoubleSide });
+          const hd = mesh(hg, new SphereGeometry(0.16, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), hm, 0, 0.07, -0.02);
+          hd.scale.set(1.08, 1.25, 1.15);
+          hb2.add(hg);
+        }
+      }
+      let hb = null;
+      ob.traverse((q) => {
+        if (!hb && q.isBone && /Head$/.test(q.name)) hb = q;
+      });
+      if (hb && (o.kind === "wizard" || o.kind === "professor") && (own || o.kind === "professor" || Math.random() < 0.65)) {
+        const hg = new Group();
+        const hm = mat(hatCols[Math.floor(rnd(0, 5))], { roughness: 0.85 });
+        cyl(hg, 0.34, 0.34, 0.03, hm, 0, 0, 0, 20);
+        const cn = mesh(hg, new ConeGeometry(0.19, 0.55, 18), hm, 0, 0.29, 0);
+        cn.rotation.z = rnd(-0.2, 0.2);
+        const ws = V();
+        hb.getWorldScale(ws);
+        hg.scale.setScalar(1 / ws.x * k);
+        hg.position.y = 0.19 / ws.y * k;
+        hb.add(hg);
+      }
+    }
+    const st = { x: o.x, z: o.z, wait: rnd(0, 4), face: o.face ?? rnd(0, TAU), talk: 0, t: null };
+    const mode2 = o.mode || "walk";
+    const R0 = o.r || 10;
+    const pick3 = () => {
+      for (let t = 0; t < 12; t++) {
+        const a = rnd(0, TAU), d = rnd(2, R0);
+        const x2 = o.x + Math.cos(a) * d, z = o.z + Math.sin(a) * d;
+        if (!W.boxes.some((B2) => B2.top > g(x2, z) + 0.5 && Math.abs(x2 - B2.x) < B2.hw + 0.6 && Math.abs(z - B2.z) < B2.hd + 0.6)) return [x2, z];
+      }
+      return [o.x, o.z];
+    };
+    if (mode2 === "walk") st.t = pick3();
+    const C = { x: st.x, z: st.z, r: 0.4 };
+    if (mode2 !== "sit") W.circles.push(C);
+    const gw = WOMEN.test(K2.name);
+    const who3 = o.label || (o.kind === "muggle" ? gw ? "A MUGGLE LADY" : "A MUGGLE MAN" : o.kind === "student" ? "A " + HOUSES[house].n + " STUDENT" : o.kind === "keeper" ? "THE SHOPKEEPER" : o.kind === "professor" ? gw ? "A PROFESSOR (WITCH)" : "A PROFESSOR" : o.kind === "dark" ? "A HOODED STRANGER" : gw ? "A WITCH" : own ? "AN OLD WIZARD" : "A WIZARD");
+    const lines = o.lines || LINES[o.kind === "keeper" ? "shopper" : o.kind] || LINES.wizard;
+    let T = null;
+    if (o.talk !== false) T = fun({ x: st.x, z: st.z, r: 1.8, label: "TALK TO " + who3, use(p2) {
+      act(p2, [...approach(p2, st.x, st.z, 1.2), { anim: p2.acts.talk2 ? "talk2" : "talk", dur: 1.6 }]);
+      st.wait = Math.max(st.wait, 4);
+      st.talk = 3.5;
+      if (mode2 !== "sit") st.face = Math.atan2(p2.x - st.x, p2.z - st.z);
+      const nm2 = who3.replace(/^(A|AN|THE) /, "").toLowerCase().replace(/^./, (c) => c.toUpperCase());
+      toast("\u{1F4AC} " + nm2 + ": " + lines[Math.floor(Math.random() * lines.length)]);
+      sfx("pick");
+    } });
+    const seatY = () => (o.y0 ?? g(st.x, st.z)) + (o.h || 0.45) - 0.34 * (H / 1.72);
+    let far = 0;
+    W.upd.push((t, dt) => {
+      const p0 = W.players[0];
+      const dd = p0 ? Math.min(...W.players.map((q) => Math.hypot(q.x - st.x, q.z - st.z))) : 0;
+      ob.visible = dd < (o.view || 140);
+      if (!ob.visible) return;
+      if (dd > 45) {
+        far += dt;
+        if (far < 0.4) return;
+        dt = far;
+        far = 0;
+      }
+      mx.update(dt);
+      if (mode2 === "sit") {
+        play2(st.talk > 0 && C2.talk && false ? C2.talk : C2.sit || C2.idle);
+        if (st.talk > 0) st.talk -= dt;
+        ob.position.set(st.x, seatY(), st.z);
+        ob.rotation.y = st.face;
+        return;
+      }
+      if (mode2 === "cheer") {
+        play2(Math.sin(t * 0.7 + o.x) > 0.2 ? C2.cheer || C2.happy : C2.idle);
+        ob.position.set(st.x, g(st.x, st.z) + (o.lift || 0), st.z);
+        ob.rotation.y = st.face;
+        return;
+      }
+      if (st.talk > 0) {
+        st.talk -= dt;
+        play2(C2.talk || C2.idle);
+      }
+      if (mode2 === "stand" || st.wait > 0) {
+        if (st.wait > 0) st.wait -= dt;
+        if (st.talk <= 0) {
+          const nearP = W.players.some((q) => Math.hypot(q.x - st.x, q.z - st.z) < 3);
+          play2(nearP && C2.wave && !o.noWave ? C2.wave : o.chat && C2.talk ? C2.talk : C2.idle);
+        }
+        if (mode2 === "walk" && st.wait <= 0) st.t = pick3();
+      } else {
+        const dx = st.t[0] - st.x, dz2 = st.t[1] - st.z, d = Math.hypot(dx, dz2);
+        for (const p2 of W.players) {
+          const ex = st.x - p2.x, ez = st.z - p2.z, ed = Math.hypot(ex, ez);
+          if (ed < 1.2 && ed > 0.01) {
+            st.wait = 2;
+            st.face = Math.atan2(-ex, -ez);
+          }
+        }
+        if (d < 0.4) {
+          st.wait = rnd(2, 7);
+        } else {
+          play2(C2.walk);
+          const v = Math.min(d, 1.25 * dt);
+          const nx = st.x + dx / d * v, nz = st.z + dz2 / d * v;
+          if (W.boxes.some((B2) => B2.top > g(nx, nz) + 0.5 && Math.abs(nx - B2.x) < B2.hw + 0.3 && Math.abs(nz - B2.z) < B2.hd + 0.3)) {
+            st.t = pick3();
+            st.wait = 0.5;
+          } else {
+            st.x = nx;
+            st.z = nz;
+          }
+          const f = Math.atan2(dx, dz2);
+          st.face += Math.atan2(Math.sin(f - st.face), Math.cos(f - st.face)) * Math.min(1, dt * 5);
+        }
+      }
+      if (mode2 === "stand" && o.face != null && st.talk <= 0) {
+        st.face += Math.atan2(Math.sin(o.face - st.face), Math.cos(o.face - st.face)) * Math.min(1, dt * 2);
+      }
+      ob.position.set(st.x, o.y0 ?? g(st.x, st.z), st.z);
+      ob.rotation.y = st.face;
+      C.x = st.x;
+      C.z = st.z;
+      if (T) {
+        T.x = st.x;
+        T.z = st.z;
+        T.y0 = ob.position.y;
+      }
+    });
+    return { ob, st };
+  }
+  function crowd(x2, z, r, n, kind, extra = {}) {
+    for (let i2 = 0; i2 < n; i2++) person(Object.assign({ x: x2 + rnd(-r * 0.5, r * 0.5), z: z + rnd(-r * 0.5, r * 0.5), r, kind, mode: "walk" }, extra));
+  }
+
   // src/world_decor.js
+  var P32 = (x2, y, z) => new Vector3(x2, y, z);
   function decorWorld(PL, landH2, ROADS2) {
     const R = W.root;
     const g = (x2, z) => landH2(x2, z);
@@ -57142,8 +58355,19 @@ void main() {
         if (mx) mx.update(dt);
       });
     }
-    look(L.x + 20, L.z + 10.6, { label: "MAKE A PHONE CALL", y0: g(L.x + 20, L.z + 10.6), lines: ["6... 2... 4... 4... 2. Nothing happens. Wrong phone box, I think.", '"Welcome to London." The phone is just beeping.'] });
-    look(L.x - 30, L.z + 10.8, { label: "POST A LETTER", y0: g(L.x - 30, L.z + 10.8), sfx: "pick", lines: ["A letter to Grandma. Muggle post is SO slow - owls are faster.", "Plop! Gone."] });
+    look(L.x + 20, L.z + 10.6, { label: "MAKE A PHONE CALL", y0: g(L.x + 20, L.z + 10.6), dist: 0.6, steps: (p2) => [{ anim: p2.acts.take ? "take" : null, speed: 1.4, reach: (q) => fwd(q, 0.35, 1.5), dur: 0.7, fn() {
+      sfx("pick");
+    } }, { anim: p2.acts.phone ? "phone" : "talk", dur: 3.2 }], lines: ["6... 2... 4... 4... 2. Nothing happens. Wrong phone box, I think.", '"Welcome to London." The phone is just beeping.'] });
+    look(L.x - 30, L.z + 10.8, { label: "POST A LETTER", y0: g(L.x - 30, L.z + 10.8), dist: 0.6, steps: (p2) => {
+      const lt = new Group();
+      mesh(lt, new BoxGeometry(0.2, 0.01, 0.13), mat(16051416, { roughness: 1 }), 0, 0, 0);
+      return [{ fn(q) {
+        holdItem(q, lt);
+      }, reach: (q) => fwd(q, 0.35, 1.1), dur: 0.6 }, { reach: (q) => fwd(q, 0.5, 1.25), dur: 0.7 }, { fn(q) {
+        dropItem(q);
+        sfx("pick");
+      }, dur: 0.4 }];
+    }, lines: ["A letter to Grandma. Muggle post is SO slow - owls are faster.", "Plop! Gone."] });
     const SHOPS2 = [["HONEYDUKES", "EAT SOME SWEETS", ["Chocolate Frog! It almost jumped out of my hand.", "A Sugar Quill and a bag of Fizzing Whizzbees. Best shop ever!", "Ice Mice - my teeth are chattering!"]], ["ZONKO'S JOKE SHOP", "LOOK AT THE JOKES", ["Dungbombs! Fred and George would buy all of these.", "A nose-biting teacup. Ouch!"]], ["THE THREE BROOMSTICKS", "DRINK A BUTTERBEER", ["Butterbeer! Warm and sweet - and I have a foam moustache.", "Madam Rosmerta says hello!"]], ["SCRIVENSHAFT'S", "LOOK AT THE QUILLS", ["A quill that writes by itself... and spells everything wrong.", "Peacock feather quills. Fancy!"]], ["DERVISH & BANGES", "LOOK AT THE MAGIC THINGS", ["A Sneakoscope! It spins when someone is lying.", "Omnioculars - for watching Quidditch up close!"]], ["THE HOG'S HEAD", "PEEK INSIDE", ["It smells like goats in there...", "A grumpy barman is wiping a very dirty glass."]]];
     SHOPS2.forEach((S, i2) => {
       const a = i2 * 2 / 12 * Math.PI * 2, r = 34;
@@ -57152,14 +58376,39 @@ void main() {
       B.sign(H.x + Math.cos(a) * (r - 3.6), y + 3.2, H.z + Math.sin(a) * (r - 3.6), Math.atan2(-Math.cos(a), -Math.sin(a)), [S[0]], { w: 3.4, bg: "#2a1a0a", col: "#f0c860", fs: 44, glow: 0.4 });
       (i2 === 0 || i2 === 2 ? eat : look)(x2, z, { label: S[1], r: 2.4, y0: y, lines: S[2] });
     });
-    look(Dk.x, Dk.z - 3, { label: "SKIM A STONE", y0: g(Dk.x, Dk.z - 3), anim: "push", sfx: "whoosh", lines: ["Plip... plip... plip... FOUR skips!", "Plop. Straight down. Again!", "Something big moved under the water... the giant squid?"] });
+    look(Dk.x, Dk.z - 3, { label: "SKIM A STONE", y0: g(Dk.x, Dk.z - 3), steps: (p2) => {
+      const st = new Group();
+      mesh(st, new SphereGeometry(0.04, 8, 6), mat(8026738), 0, 0, 0).scale.y = 0.4;
+      return [{ anim: p2.acts.kneeldown ? "kneeldown" : "take", speed: 1.4, reach: (q) => fwd(q, 0.4, 0.05), dur: 1 }, { fn(q) {
+        holdItem(q, st);
+      }, dur: 0.1 }, { anim: p2.acts.throw ? "throw" : null, dur: 1.2, fn(q) {
+        setTimeout(() => {
+          dropItem(q);
+          sfx("whoosh");
+        }, 500);
+      } }];
+    }, lines: ["Plip... plip... plip... FOUR skips!", "Plop. Straight down. Again!", "Something big moved under the water... the giant squid?"] });
     {
       const a = 4 / 12 * Math.PI * 2;
       const x2 = H.x + Math.cos(a) * 24, z = H.z + Math.sin(a) * 24;
-      fun({ x: x2, z, y0: g(x2, z), r: 2, label: "PLAY EXPLODING SNAP", use() {
-        snapGame(W.S || {}, () => {
-        });
-      } });
+      {
+        const cx = x2, cz = z;
+        const cy = g(x2, z);
+        const pile = new Group();
+        pile.position.set(cx, cy, cz);
+        W.root.add(pile);
+        for (let i2 = 0; i2 < 5; i2++) {
+          const c = box(pile, 0.09, 4e-3, 0.13, mat(i2 % 2 ? 12595232 : 2113696), Math.sin(i2 * 2.1) * 0.12, 4e-3 * i2 + 3e-3, Math.cos(i2 * 1.7) * 0.1);
+          c.rotation.y = i2 * 0.7;
+        }
+        fun({ x: cx, z: cz, y0: cy, r: 2, label: "PLAY EXPLODING SNAP", use(p2) {
+          if (p2.seq) return;
+          act(p2, [...approach(p2, cx, cz, 0.7), { anim: p2.acts.kneeldown ? "kneeldown" : null, speed: 1.2, dur: 1 }, { reach: V(cx, cy + 0.05, cz), dur: 0.8, fn() {
+            sfx("pick");
+          } }], { end: () => snapGame(W.S || {}, () => {
+          }) });
+        } });
+      }
     }
     const GH = [["THE GRYFFINDOR GHOST", -70, -395, '"Good evening! Do mind my head - it is only hanging on by a little bit of skin."'], ["THE HUFFLEPUFF GHOST", 60, -372, '"Welcome, welcome! Have you eaten? You must eat! The feast is wonderful."'], ["THE RAVENCLAW GHOST", -104, -440, '"Shhh... I am looking for something my mother lost, a long, long time ago."'], ["THE SLYTHERIN GHOST", 96, -450, '"..." The silent ghost stares at you. His chains rattle. Brrr!']];
     GH.forEach(([n, x2, z, line], i2) => {
@@ -57178,7 +58427,7 @@ void main() {
         gg.position.y = y + 0.5 + Math.sin(t * 1.3 + i2) * 0.3;
         gg.rotation.y = Math.sin(t * 0.4 + i2);
       });
-      fun({ x: x2, z, y0: y, r: 3, label: "TALK TO " + n, use(p) {
+      fun({ x: x2, z, y0: y, r: 3, label: "TALK TO " + n, use(p2) {
         const S = W.S || {};
         S.ghosts = S.ghosts || [];
         toast("\u{1F47B} " + line);
@@ -57217,9 +58466,9 @@ void main() {
         pl(C2.idle);
         let wave = 0;
         W.upd.push((t, dt) => {
-          const p = W.players[0];
-          if (!p) return;
-          const d = Math.hypot(p.x - x2, p.z - z);
+          const p2 = W.players[0];
+          if (!p2) return;
+          const d = Math.hypot(p2.x - x2, p2.z - z);
           if (d > 60) return;
           mx.update(dt);
           if (wave > 0) {
@@ -57227,17 +58476,24 @@ void main() {
             pl(C2.wave);
             if (wave <= 0) pl(C2.idle);
           }
-          const want = d < 8 ? Math.atan2(p.x - x2, p.z - z) : ry;
+          const want = d < 8 ? Math.atan2(p2.x - x2, p2.z - z) : ry;
           o.rotation.y += Math.atan2(Math.sin(want - o.rotation.y), Math.cos(want - o.rotation.y)) * Math.min(1, dt * 1.5);
         });
-        fun({ x: x2, z, y0: y, r: 2.2, label: "KNOCK ON THE ARMOUR", use(p) {
-          wave = 2.6;
-          sfx("step");
-          toast(['\u{1F4AC} Clank! "Halt! Who goes there? ...Oh, a first-year. Carry on."', '\u{1F4AC} The helmet creaks: "Mind the moving staircases, young one!"', "\u{1F4AC} Clank clank. The knight waves his metal glove at you.", '\u{1F4AC} "I have guarded this castle for five hundred years. My knees are very rusty."'][i2]);
+        fun({ x: x2, z, y0: y, r: 2.2, label: "KNOCK ON THE ARMOUR", use(p2) {
+          act(p2, [...approach(p2, x2, z, 0.9), { reach: () => P32(x2, y + 1.4, z).add(P32(Math.sin(p2.face), 0, Math.cos(p2.face)).multiplyScalar(-0.15 + 0.15 * Math.abs(Math.sin(performance.now() / 1e3 * 9)))), dur: 1.3, fn() {
+            for (const d of [250, 600, 950]) setTimeout(() => sfx("step"), d);
+          } }], { end() {
+            wave = 2.6;
+            toast(['\u{1F4AC} Clank! "Halt! Who goes there? ...Oh, a first-year. Carry on."', '\u{1F4AC} The helmet creaks: "Mind the moving staircases, young one!"', "\u{1F4AC} Clank clank. The knight waves his metal glove at you.", '\u{1F4AC} "I have guarded this castle for five hundred years. My knees are very rusty."'][i2]);
+          } });
         } });
       });
     }
-    people([[H.x, H.z, 28, 8, "wizard"], [Cs.x, Cs.z + 12, 30, 8, "student"], [L.x, L.z + 5, 45, 6, "muggle"], [T.x, T.z, 40, 5, "muggle"]], g);
+    crowd(H.x, H.z, 28, 9, "wizard", { g });
+    crowd(Cs.x, Cs.z + 12, 30, 10, "student", { g });
+    for (let i2 = 0; i2 < 2; i2++) person({ x: Cs.x + (i2 ? 12 : -12), z: Cs.z + 14, r: 16, kind: "professor", mode: "walk", g });
+    crowd(L.x, L.z + 5, 45, 8, "muggle", { g });
+    crowd(T.x, T.z, 40, 6, "muggle", { g });
     return {};
   }
   function animalScale(n, F2) {
@@ -57259,22 +58515,25 @@ void main() {
       const cl = F2.clips || [];
       const find = (re) => cl.find((c) => re.test(c.name));
       const walk = find(/walk/i), idle = find(/idle|eat/i) || cl[0];
-      let act = null;
+      let act2 = null;
       const play2 = (c) => {
-        if (!c || act === c) return;
+        if (!c || act2 === c) return;
         const a = mx.clipAction(c);
         a.reset().fadeIn(0.4).play();
-        if (act) mx.clipAction(act).fadeOut(0.4);
-        act = c;
+        if (act2) mx.clipAction(act2).fadeOut(0.4);
+        act2 = c;
       };
       const st = { x: x2, z, tx: x2, tz: z, wait: rnd(1, 5), face: rnd(0, TAU) };
       const C = { x: x2, z, r: 0.9 * s };
       W.circles.push(C);
       const SND = { Horse: ["Neeeigh! It nuzzles my hand.", "Soft nose. It wants an apple!"], Sheep: ["Baaa! So fluffy.", "It just ate my sleeve!"], Pig: ["Oink oink! Muddy, but cute."], Cow: ["Moooo. Big gentle eyes."], Pug: ["Woof! It is licking my face!", "Good dog! Who is a good dog?"] }[n] || ["It likes me!"];
-      const T = fun({ x: x2, z, r: 1.9 * s, label: "PET THE " + n.toUpperCase(), use(p) {
-        sfx("pick");
-        say2(p, SND[Math.floor(Math.random() * SND.length)]);
-        st.wait = Math.max(st.wait, 3);
+      const T = fun({ x: x2, z, r: 1.9 * s, label: "PET THE " + n.toUpperCase(), use(p2) {
+        st.wait = Math.max(st.wait, 6);
+        act2(p2, [...approach(p2, st.x, st.z, 0.9 * s + 0.3), { anim: "pet", dur: 2.4, fn() {
+          sfx("pick");
+        } }, { fn() {
+          say2(p2, SND[Math.floor(Math.random() * SND.length)]);
+        }, dur: 0.1 }]);
       } });
       W.upd.push((t, dt) => {
         mx.update(dt);
@@ -57308,152 +58567,351 @@ void main() {
       });
     }
   }
-  var MUGGLE_L = ["Lovely weather... for owls, apparently.", "Have you seen all those owls today? Strange!", "Excuse me, I am late for the bus.", "Nice morning for a walk, isn't it?", "My cat keeps staring at nothing. Odd."];
-  var WIZ_L = ["Off to Honeydukes - they have new Ice Mice!", "Mind the snow on the path, dear.", "Hogwarts students! Behave yourselves.", "Have you tried the Butterbeer? Best in the world!", "My owl brought me the wrong letter AGAIN.", "The Hog's Head? Not a nice place for children."];
-  var STU_L = ["Did you finish the Potions homework?", "Quidditch practice is after lunch!", "I heard the third floor is forbidden...", "Have you seen Peeves? He threw chalk at me!", "The library is SO quiet. Spooky.", "Nearly Headless Nick told me a joke. It was terrible."];
-  function people(zones, g) {
-    if (!A.npc || !A.npc.length || !A.npcClips || !A.npcClips.walk) return;
-    const C2 = A.npcClips;
-    let n = 0;
-    const robeCols = [1315864, 1971760, 1450030, 2757652, 1714714];
-    for (const [cx, cz, r, cnt, kind] of zones) {
-      const pool = A.npc.filter((k) => k.name === "npc_ch39" ? kind === "wizard" : true);
-      for (let i2 = 0; i2 < cnt; i2++) {
-        const K2 = pool[n++ % pool.length];
-        const own = K2.name === "npc_ch39";
-        const o = cloneScene(K2.scene);
-        const b = new Box3().setFromObject(K2.scene);
-        const k = (kind === "student" ? 1.5 : 1.72 + rnd(-0.06, 0.06)) / Math.max(0.01, b.getSize(V()).y);
-        o.scale.setScalar(k);
-        W.root.add(o);
-        o.traverse((m) => {
-          if (m.isMesh) {
-            m.material = m.material.clone();
-            if (Math.random() < 0.5 && /Top|Shirt|Suit|Bottom|Pants/i.test(m.name + m.material.name)) m.material.color.setHSL(Math.random(), 0.25, 0.6);
-          }
-        });
-        const mx = new AnimationMixer(o);
-        let cur = null;
-        const play2 = (c) => {
-          if (!c || cur === c) return;
-          const a = mx.clipAction(c);
-          a.reset().fadeIn(0.35).play();
-          if (cur) mx.clipAction(cur).fadeOut(0.35);
-          cur = c;
-        };
-        const pick3 = () => {
-          for (let t = 0; t < 12; t++) {
-            const a = rnd(0, TAU), d = rnd(3, r);
-            const x2 = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
-            if (!W.boxes.some((B2) => B2.top > g(x2, z) + 0.5 && Math.abs(x2 - B2.x) < B2.hw + 0.6 && Math.abs(z - B2.z) < B2.hd + 0.6)) return [x2, z];
-          }
-          return [cx, cz];
-        };
-        let [px2, pz2] = pick3();
-        const st = { x: px2, z: pz2, t: pick3(), wait: rnd(0, 4), face: rnd(0, TAU), talk: 0 };
-        const C = { x: px2, z: pz2, r: 0.4 };
-        W.circles.push(C);
-        if (kind !== "muggle") {
-          o.updateMatrixWorld(true);
-          const fake = { model: o };
-          try {
-            if (!own) addRobe(fake);
-            (fake.robeParts || []).forEach((p) => p.traverse((m) => {
-              if (m.isMesh && m.material && /101014|141418/.test(m.material.color.getHexString())) {
-              }
-            }));
-          } catch (e) {
-          }
-          let hb = null;
-          o.traverse((q) => {
-            if (!hb && q.isBone && /Head$/.test(q.name)) hb = q;
-          });
-          if (hb && kind === "wizard" && (own || Math.random() < 0.7)) {
-            const hg = new Group();
-            const hm = mat(robeCols[i2 % 5], { roughness: 0.85 });
-            cyl(hg, 0.34, 0.34, 0.03, hm, 0, 0, 0, 20);
-            const cn = mesh(hg, new ConeGeometry(0.19, 0.55, 18), hm, 0, 0.29, 0);
-            cn.rotation.z = rnd(-0.2, 0.2);
-            const ws = V();
-            hb.getWorldScale(ws);
-            hg.scale.setScalar(1 / ws.x * k);
-            hg.position.y = 0.19 / ws.y * k;
-            hb.add(hg);
-          }
-        }
-        const lines = kind === "muggle" ? MUGGLE_L : kind === "student" ? STU_L : WIZ_L;
-        const who3 = kind === "muggle" ? /ch07|ch22|ch21/.test(K2.name) ? "A MUGGLE LADY" : K2.name === "npc_ch06" ? "A MUGGLE TEENAGER" : "A MUGGLE MAN" : kind === "student" ? "A STUDENT" : /ch07|ch22|ch21/.test(K2.name) ? "A WITCH" : own ? "AN OLD WIZARD" : "A WIZARD";
-        const T = fun({ x: st.x, z: st.z, r: 1.8, label: "TALK TO " + who3, use(p) {
-          st.wait = 4;
-          st.talk = 3.5;
-          st.face = Math.atan2(p.x - st.x, p.z - st.z);
-          toast("\u{1F4AC} " + who3.replace(/^A /, "").toLowerCase().replace(/^./, (c) => c.toUpperCase()) + ": " + lines[Math.floor(Math.random() * lines.length)]);
-          sfx("pick");
-        } });
-        let far = 0;
-        W.upd.push((t, dt) => {
-          const p0 = W.players[0];
-          const dd = p0 ? Math.hypot(p0.x - st.x, p0.z - st.z) : 0;
-          o.visible = dd < 140;
-          if (dd > 90) {
-            far += dt;
-            if (far < 0.5) return;
-            dt = far;
-            far = 0;
-          }
-          mx.update(dt);
-          if (st.talk > 0) {
-            st.talk -= dt;
-            play2(Math.random() < 0.5 && C2.talk ? C2.talk : C2.talk || C2.idle);
-          }
-          if (st.wait > 0) {
-            st.wait -= dt;
-            if (st.talk <= 0) {
-              const nearP = W.players.some((q) => Math.hypot(q.x - st.x, q.z - st.z) < 3);
-              play2(nearP && C2.wave ? C2.wave : C2.idle);
-            }
-            if (st.wait <= 0) st.t = pick3();
-          } else {
-            const dx = st.t[0] - st.x, dz2 = st.t[1] - st.z, d = Math.hypot(dx, dz2);
-            for (const p of W.players) {
-              const ex = st.x - p.x, ez = st.z - p.z, ed = Math.hypot(ex, ez);
-              if (ed < 1.2 && ed > 0.01) {
-                st.wait = 2;
-                st.face = Math.atan2(-ex, -ez);
-              }
-            }
-            if (d < 0.4) {
-              st.wait = rnd(2, 7);
-            } else {
-              play2(C2.walk);
-              const v = Math.min(d, 1.25 * dt);
-              const nx = st.x + dx / d * v, nz = st.z + dz2 / d * v;
-              if (W.boxes.some((B2) => B2.top > g(nx, nz) + 0.5 && Math.abs(nx - B2.x) < B2.hw + 0.3 && Math.abs(nz - B2.z) < B2.hd + 0.3)) {
-                st.t = pick3();
-                st.wait = 0.5;
-              } else {
-                st.x = nx;
-                st.z = nz;
-              }
-              const f = Math.atan2(dx, dz2);
-              st.face += Math.atan2(Math.sin(f - st.face), Math.cos(f - st.face)) * Math.min(1, dt * 5);
-            }
-          }
-          o.position.set(st.x, g(st.x, st.z), st.z);
-          o.rotation.y = st.face;
-          C.x = st.x;
-          C.z = st.z;
-          T.x = st.x;
-          T.z = st.z;
-          T.y0 = o.position.y;
-        });
-      }
+
+  // src/magic2.js
+  var JINX = {
+    tail: { n: "Caudaflora", ico: "\u{1F412}", col: 13668448, d: "Jinx! Cast it at your friend - they grow a long wiggly tail." },
+    rictus: { n: "Rictusempra", ico: "\u{1F923}", col: 16769120, d: "Jinx! Tickles your friend until they cannot stop laughing." },
+    taran: { n: "Tarantallegra", ico: "\u{1F483}", col: 16736448, d: "Jinx! Your friend's legs start dancing all by themselves." },
+    engorgio: { n: "Engorgio", ico: "\u2B06\uFE0F", col: 8454016, d: "Makes your friend grow BIG." },
+    reducio: { n: "Reducio", ico: "\u2B07\uFE0F", col: 8438015, d: "Shrinks your friend to a tiny size." },
+    levicorpus: { n: "Levicorpus", ico: "\u{1F643}", col: 12615935, d: "Jinx! Hangs your friend upside down in the air." },
+    finite: { n: "Finite", ico: "\u270B", col: 16777215, d: "Ends every jinx - cast it at your friend, or it ends the jinxes on you." }
+  };
+  Object.assign(SPELLS, JINX);
+  var ON_FRIEND = ["tail", "rictus", "taran", "engorgio", "reducio", "levicorpus", "finite", "expelliarmus", "stupefy"];
+  var nm = (p2) => W.two ? p2.i ? "Rotem" : "Shaked" : W.solo ? "Rotem" : "Shaked";
+  var TEACH = { tail: "Herbology (repot all the Mandrakes)", rictus: "Defence Against the Dark Arts (stun 12 dummies)", taran: "a library book", engorgio: "Potions Club (discover the Growing potion)", reducio: "Potions Club (discover the Shrinking potion)", levicorpus: "a book in the Restricted Section", finite: "Charms class (float 5 things)" };
+  function learnJ(id, who3) {
+    if (W.spells.includes(id)) return;
+    learn(id);
+    setTimeout(() => toast((who3 ? who3 + ": " : "") + "Now you know " + JINX[id].n + "! Choose it with the SPELL button and cast it at your friend."), 3600);
+  }
+  function bone(p2, re) {
+    let b = null;
+    p2.model.traverse((q) => {
+      if (!b && q.isBone && re.test(q.name)) b = q;
+    });
+    return b;
+  }
+  function clearAll(p2, quiet) {
+    const J = p2.jx || {};
+    if (J.tail) {
+      J.tail.parent && J.tail.parent.remove(J.tail);
+    }
+    if (J.size) p2.root.scale.setScalar(1);
+    if (J.hang || J.dance || J.tick) {
+      p2.seq = null;
+      p2.model.rotation.set(0, 0, 0);
+      p2.model.position.set(0, 0, 0);
+    }
+    p2.jx = {};
+    if (!quiet) {
+      sparks(V(p2.x, p2.y + 1.2, p2.z), 16777215, 20, 2);
+      toast("\u270B FINITE! " + nm(p2) + " is back to normal.");
     }
   }
+  function tail(p2) {
+    const hb = bone(p2, /Hips$/);
+    if (!hb) return null;
+    const ws = hb.getWorldScale(V()).x || 1;
+    const g = new Group();
+    g.scale.setScalar(1 / ws);
+    g.position.set(0, -0.02 / ws, -0.1 / ws);
+    const m = mat(9067066, { roughness: 0.9 });
+    const segs = [];
+    let par = g;
+    for (let i2 = 0; i2 < 9; i2++) {
+      const s = new Group();
+      s.position.set(0, 0, i2 ? -0.09 : 0);
+      par.add(s);
+      {
+        const c = mesh(s, new CylinderGeometry(0.034 - i2 * 28e-4, 0.038 - i2 * 28e-4, 0.1, 8), m, 0, 0, -0.045);
+        c.rotation.x = Math.PI / 2;
+        mesh(s, new SphereGeometry(0.036 - i2 * 28e-4, 8, 6), m, 0, 0, -0.09);
+      }
+      segs.push(s);
+      par = s;
+    }
+    const tip = mesh(par, new SphereGeometry(0.06, 8, 6), mat(3809808, { roughness: 1 }), 0, 0, -0.1);
+    hb.add(g);
+    g.userData.segs = segs;
+    return g;
+  }
+  function hit(p2, id, c) {
+    if (!W.two && id !== "finite") return;
+    p2.jx = p2.jx || {};
+    const J = p2.jx;
+    const who3 = nm(p2), by = nm(c);
+    if (id === "finite") {
+      clearAll(p2);
+      return;
+    }
+    if (J.shield || p2.shield > 0) {
+      toast("\u{1F6E1}\uFE0F " + who3 + " blocked it with Protego!");
+      sfx("hit");
+      return;
+    }
+    if (id === "tail") {
+      if (J.tail) J.tail.parent && J.tail.parent.remove(J.tail);
+      J.tail = tail(p2);
+      J.tailT = W.t + 30;
+      sfx("whoosh");
+      toast("\u{1F412} " + by + " gave " + who3 + " a TAIL!");
+      return;
+    }
+    if (id === "engorgio" || id === "reducio") {
+      const to = id === "engorgio" ? J.size === "s" ? 1 : 1.6 : J.size === "b" ? 1 : 0.5;
+      J.size = to === 1 ? null : to > 1 ? "b" : "s";
+      J.sizeT = W.t + 25;
+      const s0 = p2.root.scale.x;
+      let k = 0;
+      W.upd.push(function f(t, dt) {
+        k = Math.min(1, k + dt * 1.8);
+        p2.root.scale.setScalar(s0 + (to - s0) * k + Math.sin(k * Math.PI * 3) * 0.06 * (1 - k));
+        if (k >= 1) W.upd.splice(W.upd.indexOf(f), 1);
+      });
+      sfx(to > 1 ? "good" : "spark");
+      toast(to > 1 ? "\u2B06\uFE0F " + who3 + " is GIANT!" : to < 1 ? "\u2B07\uFE0F " + who3 + " is tiny!" : who3 + " is normal size again.");
+      return;
+    }
+    if (id === "rictus") {
+      J.tick = 1;
+      sfx("spark");
+      toast("\u{1F923} " + who3 + ' is being tickled! "Ha ha ha - STOP IT!"');
+      act(p2, [{ anim: p2.acts.laugh ? "laugh" : "happy", loop: true, dur: 4.5 }], { force: true, end: () => {
+        J.tick = 0;
+      } });
+      return;
+    }
+    if (id === "taran") {
+      J.dance = 1;
+      sfx("note3");
+      toast("\u{1F483} " + who3 + "'s legs are dancing by themselves!");
+      const an = p2.acts.dance2 && Math.random() < 0.5 ? "dance2" : "dance";
+      act(p2, [{ anim: p2.acts[an] ? an : "happy", loop: true, dur: 6 }], { force: true, end: () => {
+        J.dance = 0;
+      } });
+      return;
+    }
+    if (id === "levicorpus") {
+      J.hang = 1;
+      sfx("whoosh");
+      toast("\u{1F643} " + who3 + " is hanging upside down by the ankle!");
+      const up = 2.55;
+      act(p2, [{ anim: p2.acts.hang ? "hang" : null, loop: true, dur: 0.9, tween: { dur: 0.9, f: (k) => {
+        p2.model.rotation.x = k * Math.PI;
+        p2.model.position.y = k * up;
+        p2.model.position.z = 0;
+      } } }, { anim: p2.acts.hang ? "hang" : null, loop: true, dur: 4.5, tween: { dur: 4.5, f: (k) => {
+        p2.model.rotation.x = Math.PI;
+        p2.model.position.y = up + Math.sin(k * 20) * 0.05;
+        p2.model.rotation.z = Math.sin(k * 9) * 0.12;
+      } } }, { dur: 0.7, tween: { dur: 0.7, f: (k) => {
+        p2.model.rotation.x = (1 - k) * Math.PI;
+        p2.model.rotation.z = 0;
+        p2.model.position.y = (1 - k) * up;
+      } } }, { anim: p2.acts.getup ? "getup" : null, dur: 1, speed: 1.4 }], { force: true, end: () => {
+        J.hang = 0;
+        p2.model.rotation.set(0, 0, 0);
+        p2.model.position.set(0, 0, 0);
+      } });
+      return;
+    }
+    if (id === "stupefy") {
+      sfx("hit");
+      toast("\u{1F4AB} " + who3 + " is stunned!");
+      act(p2, [{ anim: p2.acts.knocked ? "knocked" : p2.acts.fall ? "fall" : null, dur: 1.4 }, { dur: 1.2 }, { anim: p2.acts.getup ? "getup" : null, dur: 1.1, speed: 1.4 }], { force: true });
+      return;
+    }
+    if (id === "expelliarmus") {
+      if (p2.noWand) return;
+      p2.noWand = true;
+      if (p2.wand) p2.wand.visible = false;
+      dropItem(p2);
+      sfx("hit");
+      toast("\u26A1 " + who3 + "'s wand flies out of their hand!");
+      const a = Math.atan2(p2.x - c.x, p2.z - c.z), wx = p2.x + Math.sin(a) * 2.4, wz = p2.z + Math.cos(a) * 2.4;
+      let gy = p2.y;
+      try {
+        const f = W.floor(wx, wz);
+        if (isFinite(f) && Math.abs(f - p2.y) < 2) gy = f;
+      } catch (e) {
+      }
+      const wd = new Group();
+      cyl(wd, 0.012, 0.018, 0.36, mat(5913114), 0, 0, 0, 6).rotation.z = Math.PI / 2;
+      W.root.add(wd);
+      const s0 = V(p2.x, p2.y + 1.3, p2.z), s1 = V(wx, gy + 0.03, wz);
+      let k = 0;
+      W.upd.push(function f(t, dt) {
+        k = Math.min(1, k + dt * 1.4);
+        wd.position.lerpVectors(s0, s1, k);
+        wd.position.y += Math.sin(k * Math.PI) * 1.2;
+        wd.rotation.y += dt * 14;
+        if (k >= 1) W.upd.splice(W.upd.indexOf(f), 1);
+      });
+      const T = B.thing({ x: wx, z: wz, y0: gy, r: 1.3, label: "PICK UP YOUR WAND", cond: (q) => q === p2, use(q, t) {
+        act(q, [{ anim: q.acts.kneeldown ? "kneeldown" : "take", speed: 1.4, reach: s1.clone(), dur: 1 }, { fn() {
+          t.off = true;
+          W.root.remove(wd);
+          q.noWand = false;
+          sfx("pick");
+          toast(nm(q) + " has the wand back!");
+        }, dur: 0.2 }]);
+      } });
+      T.raw = true;
+      return;
+    }
+  }
+  W.magicUpd = (t, dt) => {
+    for (const p2 of W.players) {
+      if (!p2.tg || !W.targets.includes(p2.tg)) {
+        p2.tg = B.target({ x: p2.x, z: p2.z, y: 1, r: 0.6, range: 16, player: p2, spells: ON_FRIEND, onSpell: (id, c) => {
+          if (c && c !== p2) hit(p2, id, c);
+        } });
+      }
+      p2.tg.x = p2.x;
+      p2.tg.z = p2.z;
+      p2.tg.base = p2.y;
+      p2.tg.off = !W.two;
+      const J = p2.jx;
+      if (!J) continue;
+      if (J.tail) {
+        if (W.t > J.tailT) {
+          J.tail.parent && J.tail.parent.remove(J.tail);
+          J.tail = null;
+          toast("The tail on " + nm(p2) + " disappears.");
+        } else {
+          const sg = J.tail.userData.segs;
+          const sp = (p2.spd || 0) > 0.5 ? 14 : 5;
+          sg.forEach((s, i2) => {
+            s.rotation.y = Math.sin(t * sp - i2 * 0.6) * 0.35;
+            s.rotation.x = i2 === 0 ? 0.8 : -0.16;
+          });
+        }
+      }
+      if (J.size && W.t > J.sizeT) {
+        J.size = null;
+        p2.root.scale.setScalar(1);
+        toast(nm(p2) + " is back to normal size.");
+      }
+    }
+  };
+  W.onCast = (p2, id) => {
+    if (id === "finite") {
+      const o = W.players.find((q) => q !== p2);
+      const front = o && (() => {
+        const dx = o.x - p2.x, dz2 = o.z - p2.z, d = Math.hypot(dx, dz2);
+        return d < 16 && (dx * Math.sin(p2.face) + dz2 * Math.cos(p2.face)) / Math.max(d, 0.01) > 0.8;
+      })();
+      if (!front && p2.jx && Object.keys(p2.jx).some((k) => p2.jx[k])) clearAll(p2);
+    }
+    if (p2.noWand) {
+      toast("Your wand is on the ground! Pick it up first.");
+      return false;
+    }
+  };
+  var BOULDERS = [[-119, -313], [69, -390], [-169, 99], [29, -396], [-55, -390]];
+  function placeBoulders(S, addGold2) {
+    const fl2 = (x2, z) => {
+      try {
+        return W.floor(x2, z);
+      } catch (e) {
+        return 0;
+      }
+    };
+    S.boulders = S.boulders || [];
+    BOULDERS.forEach(([x2, z], i2) => {
+      if (S.boulders.includes(i2)) return;
+      const y = fl2(x2, z);
+      const g = new Group();
+      g.position.set(x2, y, z);
+      W.root.add(g);
+      const r = mesh(g, new DodecahedronGeometry(1.4, 1), mat(8025710, { roughness: 0.95, flatShading: true }), 0, 1.05, 0);
+      r.scale.set(1.15, 0.85, 1);
+      r.rotation.set(0.3, i2, 0.2);
+      const moss = mesh(g, new DodecahedronGeometry(1.42, 1), mat(4876842, { roughness: 1, flatShading: true, transparent: true, opacity: 0.35 }), 0, 1.2, 0);
+      moss.scale.set(1.1, 0.6, 0.95);
+      const C = { x: x2, z, r: 1.6 };
+      W.circles.push(C);
+      const hitAt = {};
+      let gone = false;
+      const lift = () => {
+        gone = true;
+        W.circles.splice(W.circles.indexOf(C), 1);
+        S.boulders.push(i2);
+        sfx("whoosh");
+        banner2("\u{1FAB6}\u{1FAB6} TWIN LEVIOSA!", "Two wands together lifted the boulder!", 3);
+        let k = 0;
+        const y0 = g.position.y;
+        W.upd.push(function f(t, dt) {
+          k = Math.min(1, k + dt * 0.5);
+          g.position.y = y0 + Math.sin(k * Math.PI * 0.5) * 3.2;
+          g.position.x = x2 + k * 3.4;
+          g.rotation.y += dt * 0.6;
+          if (k >= 1) {
+            W.upd.splice(W.upd.indexOf(f), 1);
+            g.position.y = y0;
+            g.rotation.set(0, 0, 0);
+          }
+        });
+        const ch = B.group(x2, y, z);
+        mesh(ch, new BoxGeometry(0.8, 0.5, 0.5), mat(6964258, { roughness: 0.8 }), 0, 0.25, 0);
+        const lid = new Group();
+        lid.position.set(0, 0.5, -0.25);
+        ch.add(lid);
+        mesh(lid, new BoxGeometry(0.82, 0.12, 0.52), mat(8016946), 0, 0.06, 0.25);
+        const gl = new PointLight(16765024, 3, 4);
+        gl.position.y = 0.7;
+        ch.add(gl);
+        setTimeout(() => {
+          const T2 = B.thing({ x: x2, z: z + 0.9, y0: y, r: 1.6, label: "OPEN THE HIDDEN CHEST", use(p2, t) {
+            t.off = true;
+            act(p2, [{ anim: p2.acts.kneeldown ? "kneeldown" : null, dur: 0.8, speed: 1.2 }, { reach: V(x2, y + 0.55, z), dur: 0.9, tween: { dur: 0.9, f: (k2) => {
+              lid.rotation.x = -k2 * 1.9;
+            } }, fn() {
+              sfx("door");
+            } }, { fn() {
+              sparks(V(x2, y + 0.8, z), 16765024, 30, 2);
+              sfx("coin");
+              addGold2(S, 6, "hidden treasure");
+              try {
+                saveProg();
+              } catch (e) {
+              }
+            }, dur: 0.4 }]);
+          } });
+          T2.raw = true;
+        }, 2200);
+      };
+      const T = B.target({ x: x2, z, y: 1.2, r: 1.6, range: 20, spells: ["leviosa"], onSpell(id, p2) {
+        if (gone) return;
+        hitAt[p2.i] = W.t;
+        sparks(V(x2, y + 2, z), 10148095, 12, 1.5);
+        if (!S.twin) {
+          toast("The boulder wobbles... far too heavy. Maybe a library book explains how to lift heavy things?");
+          return;
+        }
+        if (!W.two) {
+          toast("Far too heavy for one wand. Twin Leviosa needs TWO wizards casting together (2-player game).");
+          return;
+        }
+        const o = hitAt[1 - p2.i];
+        if (o != null && Math.abs(W.t - o) < 1.6) {
+          lift();
+          T.off = true;
+        } else toast("It lifts a little... then drops. BOTH of you - cast Leviosa at the SAME moment!");
+      } });
+      B.thing({ x: x2, z: z + 2.2, y0: y, r: 2.2, label: "A HUGE BOULDER", cond: () => !gone, use(p2) {
+        toast(S.twin ? W.two ? "Cast Wingardium Leviosa at it - both of you, at the same time!" : "Too heavy for one wizard. Come back with a friend (2-player game)." : "Something glints underneath... but it is far too heavy to push.");
+      } });
+    });
+  }
+  window.__magic = { hit, clearAll };
 
   // src/activities.js
   var sc = () => W.scene;
-  var HK = Object.keys(HOUSES);
+  var HK2 = Object.keys(HOUSES);
   var pickL2 = (a) => a[Math.floor(Math.random() * a.length)];
   function addGold(S, n, why) {
     S.gold = (S.gold || 0) + n;
@@ -57479,21 +58937,21 @@ void main() {
       W.looksUpd = true;
     }
     const fx = S.fx && S.fx.until > Date.now() ? S.fx.id : null;
-    for (const p of P0) {
-      p.root.scale.setScalar(fx === "shrink" ? 0.55 : fx === "grow" ? 1.45 : 1);
-      p.slow = fx === "speed" ? 1.7 : fx === "grow" ? 0.85 : 1;
-      p.jumpK = fx === "bounce" ? 1.75 : fx === "grow" ? 1.2 : 1;
+    for (const p2 of P0) {
+      p2.root.scale.setScalar(fx === "shrink" ? 0.55 : fx === "grow" ? 1.45 : 1);
+      p2.slow = fx === "speed" ? 1.7 : fx === "grow" ? 0.85 : 1;
+      p2.jumpK = fx === "bounce" ? 1.75 : fx === "grow" ? 1.2 : 1;
       if (fx === "glow") {
         const l = new PointLight(16771232, 5, 9, 1.6);
         l.position.y = 1.4;
-        p.root.add(l);
+        p2.root.add(l);
         W.looks.push(l);
         const g = glow(16771232, 1.6, 0.5);
         g.position.y = 1.1;
-        p.root.add(g);
+        p2.root.add(g);
         W.looks.push(g);
       }
-      p.model.traverse((o) => {
+      p2.model.traverse((o) => {
         if (o.isMesh && o.material && o.material.color && !o.userData.c0) {
           o.userData.c0 = o.material.color.clone();
         }
@@ -57503,10 +58961,10 @@ void main() {
           if (fx === "soot") o.material.color.multiplyScalar(0.35);
         }
       });
-      if (S.wandCol && p.tipGlow) {
-        p.tipGlow.material.color.set(S.wandCol);
+      if (S.wandCol && p2.tipGlow) {
+        p2.tipGlow.material.color.set(S.wandCol);
       }
-      if (S.hat) addHat(p, S.hat);
+      if (S.hat) addHat(p2, S.hat);
     }
     let k = 0;
     W.upd.push(function f(t, dt) {
@@ -57521,28 +58979,28 @@ void main() {
       k += dt;
       if (fx === "smoke" && k > 0.25) {
         k = 0;
-        for (const p of W.players) sparks(V(p.x, p.y + 1.8 * p.root.scale.y, p.z), 13421772, 2, 0.6);
+        for (const p2 of W.players) sparks(V(p2.x, p2.y + 1.8 * p2.root.scale.y, p2.z), 13421772, 2, 0.6);
       }
       if (fx === "bubbles" && k > 0.4) {
         k = 0;
-        for (const p of W.players) sparks(V(p.x, p.y + 1.6 * p.root.scale.y, p.z), 6332671, 2, 0.8);
+        for (const p2 of W.players) sparks(V(p2.x, p2.y + 1.6 * p2.root.scale.y, p2.z), 6332671, 2, 0.8);
       }
       if (fx === "soot" && k > 0.5) {
         k = 0;
-        for (const p of W.players) sparks(V(p.x, p.y + 1.7, p.z), 3355443, 1, 0.3);
+        for (const p2 of W.players) sparks(V(p2.x, p2.y + 1.7, p2.z), 3355443, 1, 0.3);
       }
     });
     if (S.pet) addPet(S.pet);
   }
-  function headOf(p) {
+  function headOf(p2) {
     let h = null;
-    p.model.traverse((o) => {
+    p2.model.traverse((o) => {
       if (!h && /Head$/i.test(o.name) && o.isBone) h = o;
     });
     return h;
   }
-  function addHat(p, col) {
-    const h = headOf(p);
+  function addHat(p2, col) {
+    const h = headOf(p2);
     if (!h) return;
     const g = new Group();
     const m = mat(col === "blue" ? 1714794 : col === "purple" ? 4856426 : 1710626, { roughness: 0.8 });
@@ -57552,8 +59010,8 @@ void main() {
     const band = cyl(g, 0.205, 0.205, 0.06, mat(14200896, { metalness: 0.8 }), 0, 0.06, 0, 20);
     const ws = new Vector3();
     h.getWorldScale(ws);
-    g.scale.setScalar(1 / Math.max(1e-4, ws.x) * p.root.scale.x);
-    g.position.set(0, 0.2 / Math.max(1e-4, ws.y) * p.root.scale.x, 0);
+    g.scale.setScalar(1 / Math.max(1e-4, ws.x) * p2.root.scale.x);
+    g.position.set(0, 0.2 / Math.max(1e-4, ws.y) * p2.root.scale.x, 0);
     h.add(g);
     W.looks.push(g);
   }
@@ -57602,32 +59060,35 @@ void main() {
     const st = { x: p0.x, z: p0.z, y: p0.y, hop: 0 };
     const air = kind === "owl" || kind === "dragon";
     W.upd.push((t, dt) => {
-      const p = W.players[0];
-      if (!p) return;
-      const fx = p.x - Math.sin(p.face) * 1.2 + Math.cos(p.face) * 0.9, fz = p.z - Math.cos(p.face) * 1.2 - Math.sin(p.face) * 0.9;
+      const p2 = W.players[0];
+      if (!p2) return;
+      const fx = p2.x - Math.sin(p2.face) * 1.2 + Math.cos(p2.face) * 0.9, fz = p2.z - Math.cos(p2.face) * 1.2 - Math.sin(p2.face) * 0.9;
       const d = Math.hypot(fx - st.x, fz - st.z);
       const k = Math.min(1, dt * (d > 6 ? 6 : 2.5));
       st.x += (fx - st.x) * k;
       st.z += (fz - st.z) * k;
       if (air) {
-        st.y += (p.y + (kind === "dragon" ? 1.6 : 2.3) + Math.sin(t * 2) * 0.2 - st.y) * Math.min(1, dt * 3);
+        st.y += (p2.y + (kind === "dragon" ? 1.6 : 2.3) + Math.sin(t * 2) * 0.2 - st.y) * Math.min(1, dt * 3);
         o.position.set(st.x, st.y, st.z);
-        o.rotation.y = p.face;
+        o.rotation.y = p2.face;
       } else {
-        let g = p.y;
+        let g = p2.y;
         try {
           g = W.floor(st.x, st.z);
-          if (!isFinite(g) || g < p.y - 3) g = p.y;
+          if (!isFinite(g) || g < p2.y - 3) g = p2.y;
         } catch (e) {
         }
         st.hop += dt * (d > 0.4 ? 9 : 2.5);
         o.position.set(st.x, g + Math.abs(Math.sin(st.hop)) * (kind === "toad" ? 0.35 : 0.12), st.z);
-        o.rotation.y = Math.atan2(p.x - st.x, p.z - st.z);
+        o.rotation.y = Math.atan2(p2.x - st.x, p2.z - st.z);
       }
     });
-    const T = fun({ x: st.x, z: st.z, r: 1.4, label: "PET YOUR " + { owl: "OWL", puff: "PYGMY PUFF", toad: "TOAD", dragon: "BABY DRAGON" }[kind], use(p) {
+    const T = fun({ x: st.x, z: st.z, r: 1.4, label: "PET YOUR " + { owl: "OWL", puff: "PYGMY PUFF", toad: "TOAD", dragon: "BABY DRAGON" }[kind], use(p2) {
+      if (p2.seq) return;
+      const hi = air;
+      act(p2, [{ face: Math.atan2(st.x - p2.x, st.z - p2.z), dur: 0.3 }, hi ? { anim: "pet", reach: () => V(st.x, o.position.y, st.z), dur: 1.8 } : { anim: p2.acts.kneeldown ? "kneeldown" : "pet", dur: 0.9, speed: 1.3 }, ...hi ? [] : [{ anim: "pet", reach: () => V(st.x, o.position.y + 0.15, st.z), dur: 1.6 }]]);
       sfx(kind === "owl" ? "owl" : "pick");
-      say2(p, pickL2({ owl: ["Hoot! She nibbles my ear.", "Good owl! Want to carry a letter?"], puff: ["It is humming! Pygmy Puffs hum when they are happy.", "So fluffy... it rolled into my hand!"], toad: ["Ribbit! Slimy... but cute.", "Do not hop away again, Trevor-style!"], dragon: ["Ouch! He sneezed a tiny flame at me.", "Good Norbert! Do not set the castle on fire..."] }[kind]));
+      say2(p2, pickL2({ owl: ["Hoot! She nibbles my ear.", "Good owl! Want to carry a letter?"], puff: ["It is humming! Pygmy Puffs hum when they are happy.", "So fluffy... it rolled into my hand!"], toad: ["Ribbit! Slimy... but cute.", "Do not hop away again, Trevor-style!"], dragon: ["Ouch! He sneezed a tiny flame at me.", "Good Norbert! Do not set the castle on fire..."] }[kind]));
     } });
     W.upd.push(() => {
       T.x = st.x;
@@ -57647,35 +59108,35 @@ void main() {
     return g;
   }
   function flyCtl(o) {
-    return (p, I, dt, press) => {
-      if (!p.br) {
-        p.br = P.broom(W.root, 0, 0, 0);
-        p.spd = 8;
-        p.pitch = 0;
-        p.y = Math.max(p.y, 2.5);
+    return (p2, I, dt, press) => {
+      if (!p2.br) {
+        p2.br = P.broom(W.root, 0, 0, 0);
+        p2.spd = 8;
+        p2.pitch = 0;
+        p2.y = Math.max(p2.y, 2.5);
       }
-      if (p.stun > 0) p.stun -= dt;
+      if (p2.stun > 0) p2.stun -= dt;
       const boost = I.run ? 1.55 : 1;
       const top = o.sp * (o.S && o.S.broom === 2 ? 1.25 : 1);
-      p.spd += ((I.y >= -0.3 ? top : top * 0.45) * boost - p.spd) * Math.min(1, dt * 1.2);
-      p.face -= I.x * 1.9 * dt;
-      p.pitch += ((I.ry || 0) * 0.8 + (I.jump ? 0.5 : 0) - (I.y < -0.3 ? 0.6 : 0) - p.pitch) * Math.min(1, dt * 3);
-      p.x += Math.sin(p.face) * p.spd * dt * Math.cos(p.pitch);
-      p.z += Math.cos(p.face) * p.spd * dt * Math.cos(p.pitch);
-      p.y = Math.max(1.2, Math.min(o.maxH || 45, p.y + Math.sin(p.pitch) * p.spd * dt + (I.jump ? 5 * dt : 0)));
-      const r = Math.hypot(p.x / o.rx, p.z / o.rz);
+      p2.spd += ((I.y >= -0.3 ? top : top * 0.45) * boost - p2.spd) * Math.min(1, dt * 1.2);
+      p2.face -= I.x * 1.9 * dt;
+      p2.pitch += ((I.ry || 0) * 0.8 + (I.jump ? 0.5 : 0) - (I.y < -0.3 ? 0.6 : 0) - p2.pitch) * Math.min(1, dt * 3);
+      p2.x += Math.sin(p2.face) * p2.spd * dt * Math.cos(p2.pitch);
+      p2.z += Math.cos(p2.face) * p2.spd * dt * Math.cos(p2.pitch);
+      p2.y = Math.max(1.2, Math.min(o.maxH || 45, p2.y + Math.sin(p2.pitch) * p2.spd * dt + (I.jump ? 5 * dt : 0)));
+      const r = Math.hypot(p2.x / o.rx, p2.z / o.rz);
       if (r > 1) {
-        p.x /= r;
-        p.z /= r;
-        p.face += Math.PI * dt * 2;
+        p2.x /= r;
+        p2.z /= r;
+        p2.face += Math.PI * dt * 2;
       }
-      p.br.position.set(p.x, p.y + 0.75, p.z);
-      p.br.rotation.set(0, p.face + Math.PI / 2, 0);
-      p.br.rotateZ(-p.pitch);
-      p.br.scale.setScalar(1.5);
-      play(p, p.acts.fly ? "fly" : "air");
-      p.model.rotation.x = -p.pitch * 0.6;
-      o.after && o.after(p, I, dt, press);
+      p2.br.position.set(p2.x, p2.y + 0.75, p2.z);
+      p2.br.rotation.set(0, p2.face + Math.PI / 2, 0);
+      p2.br.rotateZ(-p2.pitch);
+      p2.br.scale.setScalar(1.5);
+      play(p2, p2.acts.fly ? "fly" : "air");
+      p2.model.rotation.x = -p2.pitch * 0.6;
+      o.after && o.after(p2, I, dt, press);
     };
   }
   function outdoor() {
@@ -57726,10 +59187,10 @@ void main() {
       let next = 0, t02 = null;
       goal("rings", "Fly through the rings", N);
       const S = ctx2.S;
-      const fly = flyCtl({ sp: 13, rx: 200, rz: 200, maxH: 50, S, after(p) {
+      const fly = flyCtl({ sp: 13, rx: 200, rz: 200, maxH: 50, S, after(p2) {
         const r = R[next];
         if (!r) return;
-        if (Math.hypot(p.x - r.x, p.y + 1 - r.y, p.z - r.z) < 3.1) {
+        if (Math.hypot(p2.x - r.x, p2.y + 1 - r.y, p2.z - r.z) < 3.1) {
           if (t02 === null) t02 = W2.t;
           sfx("good");
           sparks(V(r.x, r.y, r.z), 16769152, 20, 3);
@@ -57742,14 +59203,15 @@ void main() {
         }
       } });
       R[0].gl.material.opacity = 0.8;
-      W2.players.forEach((p, i2) => {
-        p.fly = fly;
-        p.x = i2 ? 84 : 80;
-        p.z = -12;
-        p.y = 3;
-        p.face = Math.PI;
+      for (let i2 = 0; i2 < 4; i2++) person({ x: 86 + i2 * 1.6, z: -16, kind: "student", mode: "cheer", face: Math.PI, talk: false, view: 200 });
+      W2.players.forEach((p2, i2) => {
+        p2.fly = fly;
+        p2.x = i2 ? 84 : 80;
+        p2.z = -12;
+        p2.y = 3;
+        p2.face = Math.PI;
       });
-      W2.spawn = W2.players.map((p) => V(p.x, 3, p.z));
+      W2.spawn = W2.players.map((p2) => V(p2.x, 3, p2.z));
       W2.upd.push(() => {
         if (t02 !== null && next < R.length) document.getElementById("lvname").textContent = "Flying Lessons  \u23F1 " + (W2.t - t02).toFixed(1) + "s";
       });
@@ -57785,7 +59247,7 @@ void main() {
       const S = ctx2.S;
       S.cup = S.cup || [];
       const mine = W2.house || "gryffindor";
-      const opp = HK.filter((k) => k !== mine && !S.cup.includes(k))[0] || HK.filter((k) => k !== mine)[Math.floor(Math.random() * 3)];
+      const opp = HK2.filter((k) => k !== mine && !S.cup.includes(k))[0] || HK2.filter((k) => k !== mine)[Math.floor(Math.random() * 3)];
       const OH = HOUSES[opp], MH = HOUSES[mine];
       banner2(MH.ico + " " + MH.n + "  vs  " + OH.n + " " + OH.ico, "Quidditch Cup match " + (S.cup.length + 1) + " of 3", 4);
       const gr = mesh(W2.root, new CircleGeometry(160, 48), M("grass", { rep: [40, 40] }), 0, 0, 0, 0, false);
@@ -57793,12 +59255,18 @@ void main() {
       for (let i2 = 0; i2 < 16; i2++) {
         const a = i2 / 16 * TAU;
         const x2 = Math.cos(a) * 48, z = Math.sin(a) * 92;
-        const H = HOUSES[HK[i2 % 4]];
+        const H = HOUSES[HK2[i2 % 4]];
         const g = B.group(x2, 0, z, -a + Math.PI / 2);
         box(g, 14, 10, 6, mat(6969930), 0, 5, 0);
         box(g, 14, 4, 0.3, mat(H.c), 0, 11, -2.9);
         mesh(g, new ConeGeometry(4, 5, 4), mat(H.c), 0, 15, 0, Math.PI / 4);
         P.banner(0, 14, -3.1, 0, H.c, H.ico, 3, 5);
+      }
+      for (let i2 = 0; i2 < 16; i2++) {
+        const a2 = i2 / 16 * TAU;
+        if (Math.sin(a2) < 0.2) continue;
+        const x2 = Math.cos(a2) * 44, z = Math.sin(a2) * 85;
+        for (const d of [-2.5, 2.5]) person({ x: x2 + Math.cos(-a2 + Math.PI / 2) * d * 0 + Math.sin(a2) * d * 0.3, z: z - Math.cos(a2) * d * 0.3, kind: "student", house: HK2[i2 % 4], mode: "cheer", y0: 10, face: Math.atan2(-x2, -z), talk: false, view: 220 });
       }
       const hoops = [];
       for (const s of [-1, 1]) for (let k = -1; k <= 1; k++) {
@@ -57817,30 +59285,30 @@ void main() {
       const keeper = flyer(OH.c);
       const seeker = { g: flyer(OH.c), x: 0, y: 20, z: -20 };
       const mk = flyer(MH.c);
-      function throwBall(p) {
+      function throwBall(p2) {
         holder = null;
-        p.ball = 0;
-        qv.set(Math.sin(p.face) * 30 * Math.cos(p.pitch || 0), Math.sin(p.pitch || 0) * 30 + 3, Math.cos(p.face) * 30 * Math.cos(p.pitch || 0));
+        p2.ball = 0;
+        qv.set(Math.sin(p2.face) * 30 * Math.cos(p2.pitch || 0), Math.sin(p2.pitch || 0) * 30 + 3, Math.cos(p2.face) * 30 * Math.cos(p2.pitch || 0));
         sfx("whoosh");
       }
-      const fly = flyCtl({ sp: 14, rx: 52, rz: 100, S, after(p, I, dt, press) {
-        if (press("cast") && p.ball) throwBall(p);
-        for (const f of foes) if (f.ball && Math.hypot(p.x - f.x, p.y + 1 - f.y, p.z - f.z) < 2) {
+      const fly = flyCtl({ sp: 14, rx: 52, rz: 100, S, after(p2, I, dt, press) {
+        if (press("cast") && p2.ball) throwBall(p2);
+        for (const f of foes) if (f.ball && Math.hypot(p2.x - f.x, p2.y + 1 - f.y, p2.z - f.z) < 2) {
           f.ball = false;
-          holder = p;
-          p.ball = 1;
+          holder = p2;
+          p2.ball = 1;
           sfx("pick");
           toast("You stole the Quaffle!");
         }
       } });
-      W2.players.forEach((p, i2) => {
-        p.fly = fly;
-        p.x = i2 ? 4 : -4;
-        p.z = 60;
-        p.y = 3;
-        p.face = Math.PI;
+      W2.players.forEach((p2, i2) => {
+        p2.fly = fly;
+        p2.x = i2 ? 4 : -4;
+        p2.z = 60;
+        p2.y = 3;
+        p2.face = Math.PI;
       });
-      W2.spawn = W2.players.map((p) => V(p.x, 3, p.z));
+      W2.spawn = W2.players.map((p2) => V(p2.x, 3, p2.z));
       const bl = [0, 1].map((i2) => ({ m: mesh(W2.root, new SphereGeometry(0.35, 14, 10), mat(1710618, { metalness: 0.6, roughness: 0.4 }), i2 ? 20 : -20, 8, 0), v: V(), cd: 3 }));
       let snitch = null;
       goal("match", "Win the match");
@@ -57861,9 +59329,9 @@ void main() {
             qv.multiplyScalar(0.6);
             qv.y = Math.abs(qv.y) * 0.5;
           }
-          for (const p of W2.players) if (p.stun <= 0 && p.br && qf.position.distanceTo(V(p.x, p.y + 1, p.z)) < 1.8 && qv.length() < 25) {
-            holder = p;
-            p.ball = 1;
+          for (const p2 of W2.players) if (p2.stun <= 0 && p2.br && qf.position.distanceTo(V(p2.x, p2.y + 1, p2.z)) < 1.8 && qv.length() < 25) {
+            holder = p2;
+            p2.ball = 1;
             sfx("pick");
           }
           for (const h of hoops) if (Math.hypot(qf.position.x - h.x, qf.position.y - h.y) < 2 && Math.abs(qf.position.z - h.z) < 0.9) {
@@ -57941,8 +59409,8 @@ void main() {
         }
         for (const b of bl) {
           b.cd -= dt;
-          const p = W2.players[Math.floor(t / 7) % W2.players.length];
-          const d = V(p.x, p.y + 1, p.z).sub(b.m.position);
+          const p2 = W2.players[Math.floor(t / 7) % W2.players.length];
+          const d = V(p2.x, p2.y + 1, p2.z).sub(b.m.position);
           b.v.addScaledVector(d.normalize(), dt * (b.cd > 0 ? 4 : 16));
           b.v.multiplyScalar(0.985);
           b.m.position.addScaledVector(b.v, dt);
@@ -57977,7 +59445,7 @@ void main() {
             Sn.t = 0;
             Sn.tgt.set(rnd(-40, 40), rnd(3, 30), rnd(-85, 85));
           }
-          const near = W2.players.reduce((m, p) => Math.min(m, Sn.s.position.distanceTo(V(p.x, p.y + 1, p.z))), 99);
+          const near = W2.players.reduce((m, p2) => Math.min(m, Sn.s.position.distanceTo(V(p2.x, p2.y + 1, p2.z))), 99);
           const d = Sn.tgt.clone().sub(Sn.s.position);
           Sn.v.lerp(d.normalize().multiplyScalar(near < 6 ? 12.5 : 9), Math.min(1, dt * 3));
           Sn.s.position.addScaledVector(Sn.v, dt);
@@ -58059,16 +59527,16 @@ void main() {
         g.position.set(x2, 0.3, z);
         W2.root.add(g);
         const o = { g, held: null };
-        o.t = B.target({ x: x2, z, y: 0.3, r: 0.7, range: 16, spells: ["leviosa"], onSpell(sp, p) {
-          if (W2.lev[p.i] === o) {
-            W2.lev[p.i] = null;
+        o.t = B.target({ x: x2, z, y: 0.3, r: 0.7, range: 16, spells: ["leviosa"], onSpell(sp, p2) {
+          if (W2.lev[p2.i] === o) {
+            W2.lev[p2.i] = null;
             o.held = null;
             return;
           }
           if (o.held || o.done) return;
-          if (W2.lev[p.i]) W2.lev[p.i].held = null;
-          W2.lev[p.i] = o;
-          o.held = p;
+          if (W2.lev[p2.i]) W2.lev[p2.i].held = null;
+          W2.lev[p2.i] = o;
+          o.held = p2;
           sfx("spark");
           if (t02 === null) t02 = W2.t;
         } });
@@ -58076,6 +59544,7 @@ void main() {
       };
       W2.lev = {};
       for (let i2 = 0; i2 < 8; i2++) mk();
+      for (let i2 = 0; i2 < 5; i2++) person({ x: -6 + i2 * 3, z: 6.2, kind: "student", mode: "stand", face: Math.PI, talk: false, noWave: true });
       W2.upd.push((t, dt) => {
         if (t02 !== null && !W2.done) {
           left = 60 - (W2.t - t02);
@@ -58084,9 +59553,9 @@ void main() {
         }
         for (const o of objs) {
           if (o.done) continue;
-          const p = o.held;
-          if (p) {
-            const want = V(p.x + Math.sin(p.face) * 2.2, p.y + 1.8 + (p.lastI && p.lastI.run ? 1.4 : 0), p.z + Math.cos(p.face) * 2.2);
+          const p2 = o.held;
+          if (p2) {
+            const want = V(p2.x + Math.sin(p2.face) * 2.2, p2.y + 1.8 + (p2.lastI && p2.lastI.run ? 1.4 : 0), p2.z + Math.cos(p2.face) * 2.2);
             o.g.position.lerp(want, Math.min(1, dt * 4));
             o.g.rotation.y += dt * 2;
           } else if (o.g.position.y > 0.3) o.g.position.y = Math.max(0.3, o.g.position.y - dt * 3);
@@ -58116,6 +59585,7 @@ void main() {
         banner2("\u{1FAB6} " + n + " things floated!", n > best ? "NEW RECORD!" : "Record: " + best, 4);
         addGold(S, g, "Charms class");
         ctx2.save();
+        if (n >= 5) setTimeout(() => learnJ("finite", "Professor Flitwick"), 4200);
         talk([["flit", n >= 8 ? "Marvellous! Ten points to your house!" : "Very good! Swish and flick - and practise!"]], () => finish());
       }
       W2.spawn = [V(-1, 0, 5), V(1, 0, 5)];
@@ -58157,7 +59627,7 @@ void main() {
           mesh(g, new SphereGeometry(0.25, 12, 10), mat(10518608), 0, 1.8, 0);
         }
         const d = { g, x: x2, z, up: false, k: 0, live: 0 };
-        d.t = B.target({ x: x2, z, y: 1.2, r: 0.8, range: 20, spells: ["stupefy", "expelliarmus"], onSpell(sp, p) {
+        d.t = B.target({ x: x2, z, y: 1.2, r: 0.8, range: 20, spells: ["stupefy", "expelliarmus"], onSpell(sp, p2) {
           if (!d.up) return;
           d.up = false;
           score++;
@@ -58170,6 +59640,7 @@ void main() {
       }
       goal("dum", "Dummies stunned");
       let nx = 1.5;
+      for (let i2 = 0; i2 < 4; i2++) person({ x: -6 + i2 * 4, z: 8, kind: "student", mode: "stand", face: Math.PI, talk: false, noWave: true });
       W2.upd.push((t, dt) => {
         if (W2.done) return;
         nx -= dt;
@@ -58210,6 +59681,7 @@ void main() {
         banner2("\u26A1 " + score + " dummies stunned!", score > best ? "NEW RECORD!" : "Record: " + best, 4);
         addGold(S, g, "Defence class");
         ctx2.save();
+        if (score >= 12) setTimeout(() => learnJ("rictus"), 4200);
         setTimeout(() => finish(), 1500);
       }
       W2.spawn = [V(-1, 0, 6), V(1, 0, 6)];
@@ -58250,7 +59722,9 @@ void main() {
       P.table(0, -4.6, 8.6, 0.6, 0.9, mat(3810324));
       let made = 0;
       const tried = new Set(S.potions || []);
-      B.thing({ x: 0, z: -1, r: 2, label: "BREW A POTION", use(p) {
+      for (const [x2, z, f] of [[-5, 2, Math.PI / 2], [5, 2, -Math.PI / 2], [-5, -2.5, Math.PI / 2]]) person({ x: x2, z, kind: "student", mode: "stand", face: f, noWave: true, lines: ["Mine went purple. Is that bad?", "Do NOT add the fire salt first!"] });
+      B.thing({ x: 0, z: -1, r: 2, label: "BREW A POTION", raw: true, use(p2) {
+        if (p2.seq) return;
         let pick3 = [];
         const draw = () => panel("<h2>\u{1F9EA} Choose 3 ingredients</h2><p>" + (pick3.length ? pick3.map((i2) => ING[i2][0] + " " + ING[i2][1]).join("  +  ") : "Pick three...") + '</p><div class="opts">' + ING.map((g, i2) => '<button class="pbtn" data-i="' + i2 + '" ' + (pick3.includes(i2) ? 'disabled style="opacity:.4"' : "") + ">" + g[0] + "<br><small>" + g[1] + "</small></button>").join("") + "</div>" + (pick3.length === 3 ? '<p><button class="pbtn" data-go>\u{1F944} STIR AND BREW!</button></p>' : ""), (el) => {
           el.querySelectorAll("[data-i]").forEach((b) => b.onclick = () => {
@@ -58263,12 +59737,32 @@ void main() {
           const go = el.querySelector("[data-go]");
           if (go) go.onclick = () => {
             closePanel();
-            brew(p, pick3);
+            brew(p2, pick3);
           };
         });
-        draw();
+        act(p2, [...approach(p2, 0, -1, 1.05), { anim: p2.acts.lookaround ? "lookaround" : "look", speed: 1.3, dur: 1.2 }], { end: draw });
       } });
-      function brew(p, pick3) {
+      function brew(p2, pick3) {
+        const st = [];
+        pick3.forEach((i2) => {
+          const jx = -3.5 + i2;
+          st.push(...approach(p2, jx, -4.6, 0.75), { anim: p2.acts.take ? "take" : null, speed: 1.3, reach: V(jx, 1.15, -4.6), dur: 0.9, fn() {
+            sfx("pick");
+          } }, { fn(q) {
+            holdItem(q, foodMesh("bottle"));
+          }, dur: 0.1 }, ...approach({ x: jx, z: -4 }, 0, -1, 1.05), ...pourSteps(0, 1.05, -1), { fn(q) {
+            dropItem(q);
+            sparks(V(0, 1.2, -1), 8454016, 8, 1);
+          }, dur: 0.2 });
+        });
+        st.push(...spoonSteps(p2, 0, 1, -1, 2.6), { fn(q) {
+          holdItem(q, foodMesh("cup"));
+        }, reach: V(0, 1.05, -1), dur: 0.6 }, ...eatSteps(p2, "cup", null, 1.6), { after(q) {
+          dropItem(q);
+        }, dur: 0.1 });
+        act(p2, st, { end: () => brewFx(p2, pick3) });
+      }
+      function brewFx(p2, pick3) {
         const k = [...pick3].sort().join(",");
         let id = "soot";
         for (const r in RECIPES) if ([...RECIPES[r]].sort().join(",") === k) id = r;
@@ -58288,6 +59782,8 @@ void main() {
             if (nw) {
               addGold(S, 4, "new potion discovered");
             }
+            if (id === "grow") setTimeout(() => learnJ("engorgio"), 3e3);
+            if (id === "shrink") setTimeout(() => learnJ("reducio"), 3e3);
             toast("\u{1F4D6} Potions found: " + tried.size + " of " + Object.keys(RECIPES).length);
           }
           giveFx(S, id, id === "soot" ? 30 : 90);
@@ -58327,32 +59823,45 @@ void main() {
       }
       P.table(-3, -3, 5, 1.2, 0.9);
       P.table(3, 2, 5, 1.2, 0.9);
+      for (const [x2, z] of [[-3, -1.8], [3, 3.2]]) person({ x: x2, z, kind: "student", mode: "stand", face: x2 < 0 ? Math.PI : 0, noWave: true, lines: ["Earmuffs ON! Always!", "My Mandrake bit me..."] });
       const muffs = {};
       let got = 0, t02 = null;
       goal("mand", "Mandrakes repotted", 6);
       const em = B.group(-6.6, 0, 0);
       box(em, 0.1, 1.6, 0.1, mat(5913122), 0, 0.8, 0);
-      B.thing({ x: -6, z: 0, r: 1.6, label: "PUT ON THE EARMUFFS", labelFn: (p) => muffs[p.i] ? "TAKE OFF THE EARMUFFS" : "PUT ON THE EARMUFFS", use(p) {
-        muffs[p.i] = !muffs[p.i];
+      B.thing({ x: -6, z: 0, r: 1.6, label: "PUT ON THE EARMUFFS", raw: true, labelFn: (p2) => muffs[p2.i] ? "TAKE OFF THE EARMUFFS" : "PUT ON THE EARMUFFS", use(p2) {
+        if (p2.seq) return;
+        const on = !muffs[p2.i];
+        const mf = new Group();
+        for (const s of [-1, 1]) mesh(mf, new SphereGeometry(0.09, 12, 10), mat(16740528, { roughness: 1 }), s * 0.11, 0, 0);
+        act(p2, [...approach(p2, -6, 0, 0.8), ...on ? [{ anim: p2.acts.take ? "take" : null, speed: 1.3, reach: V(-6, 1.1, 0), dur: 0.9 }, { fn(q) {
+          holdItem(q, mf);
+        }, dur: 0.1 }] : [], ...headSteps(), { fn(q) {
+          dropItem(q);
+          doMuff(q);
+        }, dur: 0.1 }]);
+      } });
+      function doMuff(p2) {
+        muffs[p2.i] = !muffs[p2.i];
         sfx("pick");
-        toast(muffs[p.i] ? "\u{1F3A7} Earmuffs on. Everything sounds quiet..." : "Earmuffs off.");
+        toast(muffs[p2.i] ? "\u{1F3A7} Earmuffs on. Everything sounds quiet..." : "Earmuffs off.");
         let h = null;
-        p.model.traverse((o) => {
+        p2.model.traverse((o) => {
           if (!h && /Head$/.test(o.name) && o.isBone) h = o;
         });
-        if (muffs[p.i] && h) {
+        if (muffs[p2.i] && h) {
           const g = new Group();
           const ws = new Vector3();
           h.getWorldScale(ws);
           g.scale.setScalar(1 / ws.x);
           for (const s of [-1, 1]) mesh(g, new SphereGeometry(0.09, 12, 10), mat(16740528, { roughness: 1 }), s * 0.11, 0.08, 0);
           h.add(g);
-          p.muff = g;
-        } else if (p.muff) {
-          p.muff.parent.remove(p.muff);
-          p.muff = null;
+          p2.muff = g;
+        } else if (p2.muff) {
+          p2.muff.parent.remove(p2.muff);
+          p2.muff = null;
         }
-      } });
+      }
       for (let i2 = 0; i2 < 6; i2++) {
         const x2 = -5 + i2 * 1, z = -3;
         const pot = cyl(W2.root, 0.2, 0.15, 0.3, mat(10508848), x2, 1.05, z, 12);
@@ -58373,13 +59882,14 @@ void main() {
           g.add(leaf);
           leaf.position.set(0, 0.15, 0);
           return g;
-        })(), h: 0.1, label: "PULL UP THE MANDRAKE", onPick(t, p) {
-          if (!muffs[p.i]) {
+        })(), h: 0.1, label: "PULL UP THE MANDRAKE", onPick(t, p2) {
+          if (!muffs[p2.i]) {
             sfx("bad");
-            p.stun = 2.2;
+            p2.stun = 2.6;
+            if (p2.acts.fall) act(p2, [{ anim: "fall", dur: 1.4, speed: 1.2 }, { anim: p2.acts.getup ? "getup" : null, dur: 1.2, speed: 1.3 }], { force: true });
             toast("AAAAAAH! The Mandrake SCREAMS! You fall over...");
-            sparks(V(p.x, p.y + 1.6, p.z), 16777215, 20, 3);
-            p.carry = null;
+            sparks(V(p2.x, p2.y + 1.6, p2.z), 16777215, 20, 3);
+            p2.carry = null;
             t.held = null;
             t.obj.position.set(x2, 1.2, z);
             return;
@@ -58393,7 +59903,7 @@ void main() {
         const x2 = 1 + i2 * 0.8, z = 2;
         const big = cyl(W2.root, 0.32, 0.24, 0.45, mat(8014378), x2, 1.12, z, 14);
         let full = false;
-        B.thing({ x: x2, z, r: 1, label: "NEW POT", accept: (c) => !full && /MANDRAKE/.test(c.label), put(c, p) {
+        B.thing({ x: x2, z, r: 1, label: "NEW POT", accept: (c) => !full && /MANDRAKE/.test(c.label), put(c, p2) {
           full = true;
           c.off = true;
           c.obj.position.set(x2, 1.4, z);
@@ -58412,6 +59922,10 @@ void main() {
         banner2(mi + " All Mandrakes repotted!", tm.toFixed(0) + " seconds", 4);
         addGold(S, g, "Herbology");
         ctx2.save();
+        if (!W2.spells.includes("tail")) setTimeout(() => {
+          talk([["narr", 'Professor Sprout smiles: "Well done! Here is a little secret from the greenhouse - the Caudaflora jinx. It makes a tail grow, just like a Mandrake root. Use it kindly!"']]);
+          learnJ("tail");
+        }, 1500);
         setTimeout(() => finish(), 2e3);
       }
       W2.spawn = [V(-1, 0, 4), V(1, 0, 4)];
@@ -58436,7 +59950,9 @@ void main() {
     ["Breakfast Spells", 'A spell to butter toast: wave, tap, "Butyro!" A spell to un-burn toast: none. Sorry.'],
     ["The Tales of the Three Brothers", "Three brothers met Death on a bridge. Each asked for a gift. Only the youngest was wise enough to ask for a way to hide."],
     ["Invisible Book of Invisibility", "...The pages are completely empty. Or are they?"],
-    ["Fun with Transfiguration", "Turning a teacup into a tortoise is easy. Turning it back - while it is walking away - is harder."]
+    ["Fun with Transfiguration", "Turning a teacup into a tortoise is easy. Turning it back - while it is walking away - is harder."],
+    ["Jinxes for the Jinxed", "Chapter 3: The Dancing Feet Jinx. Point your wand at a friend's feet, give a little twirl, and say TARANTALLEGRA! They will dance until it wears off - or until someone says FINITE.", "taran"],
+    ["Partner Charms - Magic for Two", "Some things are too heavy for one wand. But when two witches or wizards cast Wingardium Leviosa at the very same moment, the charm becomes ten times stronger. Look for huge boulders: wizards love hiding treasure under them.", "twin"]
   ];
   var RESTRICTED = [
     ["\u{1F512} The Screaming Book", "You open it... and it SCREAMS! A horrible scream that echoes through the dark. Close it, close it!"],
@@ -58444,7 +59960,8 @@ void main() {
     ["\u{1F512} Basilisks and Other Monsters", '"The King of Serpents can live for hundreds of years. Its look alone can freeze you." Someone has drawn a mirror in the margin.'],
     ["\u{1F512} Nicolas Flamel - A Life", "Nicolas Flamel, the only known maker of the Philosopher's Stone, celebrated his six hundred and sixty-fifth birthday last year!"],
     ["\u{1F512} Hidden Rooms of Hogwarts", "There is a room that only appears when you really, really need it. Walk past it three times..."],
-    ["\u{1F512} Potions of Great Power", "Felix Felicis - liquid luck. One sip and everything goes right... for a while."]
+    ["\u{1F512} Potions of Great Power", "Felix Felicis - liquid luck. One sip and everything goes right... for a while."],
+    ["\u{1F512} Hexes of the Half-Forgotten", "In the margin, in tiny handwriting: LEVICORPUS - lifts your enemy by the ankle and hangs them upside down. (Not to be used on brothers. Probably.)", "levicorpus"]
   ];
   var LIB = {
     id: "a_library",
@@ -58486,7 +60003,7 @@ void main() {
       const place = (list, inR) => list.forEach((b, i2) => {
         const sh = inR ? [[-10, RZ - 3.5, 0], [-5, RZ - 3.5, 0], [5, RZ - 3.5, 0], [10, RZ - 3.5, 0]][i2 % 4] : shelves[i2 * 5 % shelves.length];
         const ry = sh[2];
-        const lx = rnd(-1.2, 1.2), ly = 0.4 + Math.floor(rnd(0, 5)) * 0.65;
+        const lx = rnd(-1.2, 1.2), ly = 0.35 + Math.floor(rnd(0, 3)) * 0.6;
         const wx = sh[0] + Math.cos(ry) * lx + Math.sin(ry) * 0.35, wz = sh[1] - Math.sin(ry) * lx + Math.cos(ry) * 0.35;
         const id = (inR ? "r" : "b") + i2;
         const have = S.books.includes(id);
@@ -58496,7 +60013,29 @@ void main() {
         gl.position.copy(bm.position);
         W2.root.add(gl);
         const fx = sh[0] + Math.sin(ry) * 1.3, fz = sh[1] + Math.cos(ry) * 1.3;
-        fun({ x: wx + Math.sin(ry) * 1, z: wz + Math.cos(ry) * 1, r: 1.5, label: inR ? "TAKE THE FORBIDDEN BOOK" : "TAKE THE GLOWING BOOK", amb: false, use(p) {
+        fun({ x: wx + Math.sin(ry) * 1, z: wz + Math.cos(ry) * 1, r: 1.5, label: inR ? "TAKE THE FORBIDDEN BOOK" : "TAKE THE GLOWING BOOK", amb: false, use(p2) {
+          if (p2.seq) return;
+          const bp = bm.position.clone(), low = bp.y < 0.8;
+          const bk = foodMesh("book");
+          act(p2, [...approach(p2, bp.x, bp.z, 0.6), { anim: low ? p2.acts.kneeldown ? "kneeldown" : null : p2.acts.take ? "take" : null, speed: 1.3, reach: bp, dur: 1 }, { fn(q) {
+            bm.visible = false;
+            holdItem(q, bk);
+            sfx("pick");
+          }, dur: 0.1 }, ...faceSteps(0.9)], { end: () => {
+            readIt(p2);
+            act(p2, [...faceSteps(2.5), { reach: bp, dur: 0.9 }, { fn(q) {
+              dropItem(q);
+              bm.visible = true;
+            }, dur: 0.1 }], { force: true });
+          } });
+        }, _r: 0 });
+        function readIt(p2) {
+          if (b[2] === "twin") {
+            if (!S.twin) {
+              S.twin = 1;
+              setTimeout(() => banner2("\u{1FAB6}\u{1FAB6} YOU LEARNED TWIN LEVIOSA!", "Cast Wingardium Leviosa at the SAME moment as your friend to lift huge boulders.", 5), 600);
+            }
+          } else if (b[2]) setTimeout(() => learnJ(b[2]), 600);
           const nw = !S.books.includes(id);
           if (nw) {
             S.books.push(id);
@@ -58506,7 +60045,7 @@ void main() {
           }
           if (inR && /Screaming/.test(b[0])) {
             sfx("bad");
-            p.stun = 1;
+            p2.stun = 1;
           }
           panel("<h2>\u{1F4D6} " + b[0] + '</h2><p style="font-size:19px;line-height:1.5">' + b[1] + "</p><p><small>\u{1F4DA} Books found: " + S.books.length + " of " + (LIBRARY.length + RESTRICTED.length) + "</small></p>");
           if (nw) {
@@ -58517,7 +60056,7 @@ void main() {
             }
             ctx2.save();
           }
-        } });
+        }
       });
       place(LIBRARY, false);
       place(RESTRICTED, true);
@@ -58536,13 +60075,13 @@ void main() {
         const a = t * 0.25;
         lamp.position.set(Math.sin(a) * 9, 0, RZ - 1.5 + Math.cos(a * 1.3) * 1.2);
         warn2 -= dt;
-        for (const p of W2.players) {
-          if (p.z < RZ + 1 && !W2.cloakOn && Math.hypot(p.x - lamp.position.x, p.z - lamp.position.z) < 3 && warn2 <= 0) {
+        for (const p2 of W2.players) {
+          if (p2.z < RZ + 1 && !W2.cloakOn && Math.hypot(p2.x - lamp.position.x, p2.z - lamp.position.z) < (p2.crouch ? 1.5 : 3) && warn2 <= 0) {
             warn2 = 4;
             sfx("bad");
             toast('\u{1F3EE} "Who is there?!" Mr Filch is coming - hide in the dark!');
-            p.x = 0;
-            p.z = RZ + 4;
+            p2.x = 0;
+            p2.z = RZ + 4;
           }
         }
       });
@@ -58551,9 +60090,11 @@ void main() {
       fun({ x: 0, z: 4, r: 2, label: "LEAVE THE LIBRARY", use() {
         finish();
       } });
+      person({ x: 3.5, z: 2.5, kind: "professor", gender: "w", mode: "stand", face: Math.PI, label: "THE LIBRARIAN", lines: ["Shhh! This is a library!", "No food, no drink, no noise.", "Books must be returned in two weeks. Two!"], noWave: true });
+      for (let i2 = 0; i2 < 3; i2++) person({ x: 1.3, z: -4 - i2 * 5, kind: "student", mode: "stand", face: -Math.PI / 2, noWave: true, lines: ["Shh... I am studying.", "Have you found the book about dragons?", "The Restricted Section is SO creepy."] });
       W2.spawn = [V(-1, 0, 4), V(1, 0, 4)];
       W2.spawnFace = Math.PI;
-      W2.hints = ["Look for books that glow on the shelves. Press USE near one to read it.", "The red glowing books are in the dark Restricted Section at the back. Use Lumos and keep away from Mr Filch's lamp (or wear the Invisibility Cloak!)."];
+      W2.hints = ["Look for books that glow on the shelves. Press USE near one to read it.", "The red glowing books are in the dark Restricted Section at the back. Use Lumos and keep away from Mr Filch's lamp - crouch down to sneak (or wear the Invisibility Cloak!)."];
     }
   };
   function shopWindow(k, gx, z, s) {
@@ -58586,7 +60127,7 @@ void main() {
     robes: { n: "MADAM MALKIN'S", items: [["hat_black", "\u{1F3A9} Black wizard hat", 6, "Very classic"], ["hat_blue", "\u{1F3A9} Starry blue hat", 8, "For stargazing"], ["hat_purple", "\u{1F3A9} Purple hat", 8, "Very magical"], ["hat_off", "\u{1F645} No hat", 0, "Take your hat off"]] },
     wands: { n: "OLLIVANDERS", items: [["w_gold", "\u2728 Phoenix-feather sparks (gold)", 10, "Your wand glows gold"], ["w_red", "\u{1F525} Dragon-heartstring sparks (red)", 10, "Your wand glows red"], ["w_blue", "\u2744\uFE0F Unicorn-hair sparks (silver-blue)", 10, "Your wand glows silver-blue"]] }
   };
-  function buy(S, id, p) {
+  function buy(S, id, p2) {
     if (id === "frog") {
       const got = S.cards || [];
       const free = [...Array(20).keys()].filter((i2) => !got.includes(i2));
@@ -58599,7 +60140,7 @@ void main() {
       return;
     }
     if (id === "beans") {
-      say2(p, pickL2(["Toffee! Lucky!", "Sprouts... bleurgh.", "EARWAX!", "Cherry! Yum.", "Grass?! Who makes grass flavour?"]));
+      say2(p2, pickL2(["Toffee! Lucky!", "Sprouts... bleurgh.", "EARWAX!", "Cherry! Yum.", "Grass?! Who makes grass flavour?"]));
       return;
     }
     const fx = { bee: "bounce", imp: "smoke", gum: "bubbles", p_shrink: "shrink", p_grow: "grow", p_glow: "glow", p_speed: "speed" }[id];
@@ -58630,7 +60171,7 @@ void main() {
       return;
     }
   }
-  function shopPanel(S, key2, p, save) {
+  function shopPanel(S, key2, p2, save) {
     const Sh = SHOP[key2];
     const draw = () => panel("<h2>" + Sh.n + "</h2><p>\u{1FA99} You have <b>" + (S.gold || 0) + '</b> Galleons</p><div class="opts">' + Sh.items.map(([id, n, pr, d]) => {
       const own = id === "nimbus" && S.broom === 2 || id.startsWith("pet_") && S.pet === id.slice(4);
@@ -58640,10 +60181,17 @@ void main() {
         const it = Sh.items.find((i2) => i2[0] === b.dataset.b);
         if ((S.gold || 0) < it[2]) return;
         S.gold -= it[2];
-        sfx("pick");
         closePanel();
-        buy(S, it[0], p);
-        save();
+        if (p2 && p2.model) act(p2, [...paySteps(p2), { dur: 0.4 }, { anim: p2.acts.take ? "take" : null, speed: 1.4, reach: (q) => fwd(q, 0.6, 1.05), dur: 0.8, fn() {
+          sfx("pick");
+        } }], { force: true, end: () => {
+          buy(S, it[0], p2);
+          save();
+        } });
+        else {
+          buy(S, it[0], p2);
+          save();
+        }
       });
     });
     draw();
@@ -58688,14 +60236,24 @@ void main() {
         const cx = s * 5.4;
         box(W2.root, 1, 1, 2.2, mat(5913122), cx + s * 0.3, 0.5, z);
         B.solid(cx + s * 0.3, z, 1, 2.2, 1);
-        B.thing({ x: cx - s * 0.8, z, r: 2, label: "SHOP: " + SHOP[k].n, use(p) {
-          shopPanel(S, k, p, ctx2.save);
+        B.thing({ x: cx - s * 0.8, z, r: 2, label: "SHOP: " + SHOP[k].n, raw: true, use(p2) {
+          if (p2.seq) return;
+          act(p2, [...approach(p2, cx + s * 0.3, z, 0.95), { anim: p2.acts.talk2 ? "talk2" : "talk", dur: 1 }], { end: () => shopPanel(S, k, p2, ctx2.save) });
         } });
       });
+      keys.forEach((k, i2) => {
+        const s = i2 % 2 ? 1 : -1, z = -4 - Math.floor(i2 / 2) * 12;
+        person({ x: s * 6.25, z, kind: "keeper", mode: "stand", face: s > 0 ? -Math.PI / 2 : Math.PI / 2, talk: false });
+      });
+      crowd(0, -16, 12, 8, "wizard", { lines: LINES.shopper });
+      for (let i2 = 0; i2 < 3; i2++) person({ x: rnd(-2, 2), z: -8 - i2 * 9, r: 10, kind: "student", mode: "walk", lines: LINES.shopper });
+      B.sign(-6.6, 3, -36, Math.PI / 2, ["KNOCKTURN ALLEY"], { w: 3, bg: "#0a0a0a", col: "#8a8a6a", fs: 40 });
+      box(W2.root, 0.3, 6, 3, mat(1709586), -6.9, 3, -36);
+      for (const z of [-35, -37.2]) person({ x: -5.9, z, kind: "dark", mode: "stand", face: Math.PI / 2, noWave: true });
       B.sign(0, 4.4, -41.6, 0, ["GRINGOTTS", "Wizarding Bank"], { w: 5, bg: "#f0ece0", col: "#3a2a10", fs: 50 });
       box(W2.root, 14, 9, 2, mat(15262420, { roughness: 0.6 }), 0, 4.5, -43);
       B.solid(0, -43, 14, 2, 9);
-      B.thing({ x: 0, z: -40, r: 2.5, label: "VISIT GRINGOTTS", use(p) {
+      B.thing({ x: 0, z: -40, r: 2.5, label: "VISIT GRINGOTTS", use(p2) {
         const day = (/* @__PURE__ */ new Date()).toDateString();
         if (S.bankDay === day) {
           toast('\u{1F47A} "You already had your gold today. Come back tomorrow!"');
@@ -58745,10 +60303,10 @@ void main() {
         m.userData.off = s;
       }
       const rail = (off) => {
-        const pp = cur.getSpacedPoints(600).map((p, i2, a) => {
+        const pp = cur.getSpacedPoints(600).map((p2, i2, a) => {
           const t = cur.getTangentAt(i2 / 600);
           const side = V().crossVectors(t, V(0, 1, 0)).normalize();
-          return p.clone().addScaledVector(side, off);
+          return p2.clone().addScaledVector(side, off);
         });
         return new CatmullRomCurve3(pp, true);
       };
@@ -58759,28 +60317,28 @@ void main() {
       const rockM = M("rock", { rep: [2, 2] });
       for (let i2 = 0; i2 < 160; i2++) {
         const t = i2 / 160;
-        const p = cur.getPointAt(t);
+        const p2 = cur.getPointAt(t);
         const tn = cur.getTangentAt(t);
         const side = V().crossVectors(tn, V(0, 1, 0)).normalize();
         for (const s of [-1, 1]) {
-          const r = mesh(W2.root, new DodecahedronGeometry(rnd(2, 5), 0), rockM, p.x + side.x * s * rnd(5, 9), p.y + rnd(-4, 6), p.z + side.z * s * rnd(5, 9), rnd(0, 3), false);
+          const r = mesh(W2.root, new DodecahedronGeometry(rnd(2, 5), 0), rockM, p2.x + side.x * s * rnd(5, 9), p2.y + rnd(-4, 6), p2.z + side.z * s * rnd(5, 9), rnd(0, 3), false);
           r.rotation.set(rnd(0, 3), rnd(0, 3), 0);
         }
         if (i2 % 8 === 0) {
-          const l = B.light(p.x, p.y + 3, p.z, 16752704, 6, 16);
+          const l = B.light(p2.x, p2.y + 3, p2.z, 16752704, 6, 16);
           const fl2 = glow(16752704, 1.4, 0.9);
-          fl2.position.set(p.x, p.y + 3, p.z);
+          fl2.position.set(p2.x, p2.y + 3, p2.z);
           W2.root.add(fl2);
         }
       }
       const coins = [];
       for (let i2 = 0; i2 < 40; i2++) {
         const t = (i2 + 1.5) / 42;
-        const p = cur.getPointAt(t);
+        const p2 = cur.getPointAt(t);
         const tn = cur.getTangentAt(t);
         const side = V().crossVectors(tn, V(0, 1, 0)).normalize();
         const lane = Math.floor(rnd(-1, 2));
-        const c = mesh(W2.root, new CylinderGeometry(0.35, 0.35, 0.08, 16), mat(16764992, { metalness: 1, roughness: 0.2, emissive: 5914624 }), p.x + side.x * lane * 1.6, p.y + 1.6, p.z + side.z * lane * 1.6);
+        const c = mesh(W2.root, new CylinderGeometry(0.35, 0.35, 0.08, 16), mat(16764992, { metalness: 1, roughness: 0.2, emissive: 5914624 }), p2.x + side.x * lane * 1.6, p2.y + 1.6, p2.z + side.z * lane * 1.6);
         c.rotation.x = Math.PI / 2;
         coins.push({ c, t, lane, got: false });
       }
@@ -58789,57 +60347,57 @@ void main() {
       });
       let got = 0, done2 = false;
       goal("coins", "Gold coins grabbed");
-      const ride = (p, I, dt, press) => {
-        if (!p.cart) {
-          p.cart = new Group();
-          box(p.cart, 1.6, 0.7, 2.2, mat(5914672, { metalness: 0.5, roughness: 0.5 }), 0, 0.35, 0);
-          for (const sx of [-0.7, 0.7]) for (const sz of [-0.8, 0.8]) cyl(p.cart, 0.22, 0.22, 0.1, mat(2763306, { metalness: 0.8 }), sx, 0, sz, 10).rotation.z = Math.PI / 2;
-          W2.root.add(p.cart);
-          p.u = p.i ? 0.012 : 0;
-          p.lean = 0;
-          p.vel = 14;
+      const ride = (p2, I, dt, press) => {
+        if (!p2.cart) {
+          p2.cart = new Group();
+          box(p2.cart, 1.6, 0.7, 2.2, mat(5914672, { metalness: 0.5, roughness: 0.5 }), 0, 0.35, 0);
+          for (const sx of [-0.7, 0.7]) for (const sz of [-0.8, 0.8]) cyl(p2.cart, 0.22, 0.22, 0.1, mat(2763306, { metalness: 0.8 }), sx, 0, sz, 10).rotation.z = Math.PI / 2;
+          W2.root.add(p2.cart);
+          p2.u = p2.i ? 0.012 : 0;
+          p2.lean = 0;
+          p2.vel = 14;
         }
-        const tn = cur.getTangentAt(p.u);
-        p.vel = Math.max(10, Math.min(30, p.vel - tn.y * dt * 30 + (I.run ? dt * 4 : 0)));
-        if (!done2) p.u = p.u + p.vel * dt / L;
-        if (p.u >= 1 && !done2) {
+        const tn = cur.getTangentAt(p2.u);
+        p2.vel = Math.max(10, Math.min(30, p2.vel - tn.y * dt * 30 + (I.run ? dt * 4 : 0)));
+        if (!done2) p2.u = p2.u + p2.vel * dt / L;
+        if (p2.u >= 1 && !done2) {
           done2 = true;
           end();
         }
-        p.u = Math.min(p.u, 0.9999);
-        p.lean += (Math.max(-1, Math.min(1, -I.x)) - p.lean) * Math.min(1, dt * 6);
-        const pos = cur.getPointAt(p.u);
+        p2.u = Math.min(p2.u, 0.9999);
+        p2.lean += (Math.max(-1, Math.min(1, -I.x)) - p2.lean) * Math.min(1, dt * 6);
+        const pos = cur.getPointAt(p2.u);
         const side = V().crossVectors(tn, V(0, 1, 0)).normalize();
-        p.x = pos.x + side.x * p.lean * 0.4;
-        p.y = pos.y + 0.4;
-        p.z = pos.z + side.z * p.lean * 0.4;
-        p.face = Math.atan2(tn.x, tn.z);
-        p.pitch = Math.asin(Math.max(-1, Math.min(1, tn.y)));
-        p.cart.position.set(pos.x, pos.y, pos.z);
-        p.cart.rotation.set(0, p.face, 0);
-        p.cart.rotateX(-p.pitch);
-        p.cart.rotateZ(-p.lean * 0.25);
-        play(p, "idle");
-        p.model.rotation.z = -p.lean * 0.3;
+        p2.x = pos.x + side.x * p2.lean * 0.4;
+        p2.y = pos.y + 0.4;
+        p2.z = pos.z + side.z * p2.lean * 0.4;
+        p2.face = Math.atan2(tn.x, tn.z);
+        p2.pitch = Math.asin(Math.max(-1, Math.min(1, tn.y)));
+        p2.cart.position.set(pos.x, pos.y, pos.z);
+        p2.cart.rotation.set(0, p2.face, 0);
+        p2.cart.rotateX(-p2.pitch);
+        p2.cart.rotateZ(-p2.lean * 0.25);
+        play(p2, "idle");
+        p2.model.rotation.z = -p2.lean * 0.3;
         for (const k of coins) {
           if (k.got) continue;
-          if (Math.abs(k.t - p.u) < 6e-3) {
+          if (Math.abs(k.t - p2.u) < 6e-3) {
             const want = k.lane;
-            const have = p.lean > 0.45 ? -1 : p.lean < -0.45 ? 1 : 0;
+            const have = p2.lean > 0.45 ? -1 : p2.lean < -0.45 ? 1 : 0;
             if (want === -have || want === 0 && have === 0) {
               k.got = true;
               W2.root.remove(k.c);
               got++;
               prog("coins", got);
               sfx("pick");
-              sparks(V(p.x, p.y + 1.6, p.z), 16764992, 8, 2);
+              sparks(V(p2.x, p2.y + 1.6, p2.z), 16764992, 8, 2);
             }
           }
         }
         if (Math.random() < dt * 20) sparks(V(pos.x, pos.y, pos.z), 16752704, 1, 0.6);
       };
-      W2.players.forEach((p) => {
-        p.fly = ride;
+      W2.players.forEach((p2) => {
+        p2.fly = ride;
       });
       W2.spawn = W2.players.map(() => V(0, 0, 0));
       function end() {
@@ -58918,7 +60476,11 @@ void main() {
       }
       showStars();
       goal("stars", "Constellations found (" + S.stars.length + " of " + CONST.length + ")");
-      B.thing({ x: 0, z: -1.6, r: 2, label: "LOOK THROUGH THE TELESCOPE", use() {
+      B.thing({ x: 0, z: -1.6, r: 2, label: "LOOK THROUGH THE TELESCOPE", raw: true, use(p2) {
+        if (p2.seq) return;
+        act(p2, [{ go: [0, -1.75] }, { face: Math.PI, dur: 0.3 }, { anim: p2.acts.crouchlook ? "crouchlook" : p2.acts.kneeldown ? "kneeldown" : null, speed: 1.2, reach: V(0.05, 1, -2.4), reach2: V(-0.05, 1.15, -2.7), dur: 1.1 }], { end: () => tele() });
+      } });
+      function tele() {
         sky();
         inspect({ title: "\u{1F52D} " + CONST[ci][0] + " - tap the stars in order", pos: [0, 4, -6], look: [C0.x, C0.y + 4, C0.z], fov: 60, text: "Start at one end and join the stars one by one.", hots: () => CONST[ci][1].map((_, k) => ({ p: starPos(ci, k), t: picked.includes(k) ? "\u2B50" : "\u2726", fn() {
           if (picked.includes(k)) return;
@@ -58941,12 +60503,12 @@ void main() {
             lines.push(ln);
           }
           if (picked.length === CONST[ci][1].length) {
-            const nm = CONST[ci][0];
+            const nm2 = CONST[ci][0];
             closeInspect();
-            banner2("\u2728 " + nm.toUpperCase() + "!", "You found a constellation!", 3);
+            banner2("\u2728 " + nm2.toUpperCase() + "!", "You found a constellation!", 3);
             sfx("win");
-            if (!S.stars.includes(nm)) {
-              S.stars.push(nm);
+            if (!S.stars.includes(nm2)) {
+              S.stars.push(nm2);
               addGold(S, 4, "stargazing");
             }
             ctx2.save();
@@ -58961,7 +60523,8 @@ void main() {
             }
           }
         } })) });
-      } });
+      }
+      ;
       look(6, 0, { label: "LOOK DOWN AT THE GROUNDS", r: 2.5, lines: ["Hagrid's hut has a light on. He is probably feeding something dangerous.", "The lake is so still tonight. Is that the giant squid?", "The Forbidden Forest looks very dark from up here."] });
       fun({ x: -6, z: 0, r: 2.5, label: "GO BACK DOWN", use() {
         finish();
@@ -59063,13 +60626,23 @@ void main() {
           if (c) mx.clipAction(c).play();
           W2.upd.push((t, dt) => mx.update(dt));
           W2.circles.push({ x: x2, z, r: 0.9 });
+          cyl(W2.root, 0.2, 0.16, 0.32, mat(6974058, { metalness: 0.5, roughness: 0.5 }), x2 + 0.6, 0.16, z - 1.3, 12);
+          {
+            const f = foodMesh(n === "Horse" ? "apple" : "cheese");
+            f.position.set(x2 + 0.6, 0.34, z - 1.3);
+            W2.root.add(f);
+          }
           let fed = false;
-          fun({ x: x2, z: z - 1.5, r: 2, label: "FEED THE " + n.toUpperCase(), use(p) {
-            sfx("pick");
-            play(p, "pick", { once: true, force: true });
-            p.act = "pick";
-            p.actT = 1;
-            say2(p, { Horse: "Crunch crunch - it loves the apple!", Sheep: "Baaa! It ate the hay out of my hand.", Pig: "OINK! The pig ate the whole bucket.", Cow: "Moooo. Big slobbery tongue!" }[n]);
+          fun({ x: x2, z: z - 1.5, r: 2, label: "FEED THE " + n.toUpperCase(), use(p2) {
+            if (p2.seq) return;
+            const fd2 = foodMesh(n === "Horse" ? "apple" : "cheese");
+            act(p2, [...approach(p2, x2, z - 0.2, 1), { anim: p2.acts.kneeldown ? "kneeldown" : "take", speed: 1.4, reach: V(x2 + 0.6, 0.5, z - 1.3), dur: 1 }, { fn(q) {
+              holdItem(q, fd2);
+              sfx("pick");
+            }, dur: 0.1 }, { reach: V(x2, 1, z - 0.4), dur: 1.4 }, { fn(q) {
+              dropItem(q);
+              sfx("bubble");
+            }, dur: 0.3 }, { anim: "pet", dur: 1.6 }], { end: () => say2(p2, { Horse: "Crunch crunch - it loves the apple!", Sheep: "Baaa! It ate the hay out of my hand.", Pig: "OINK! The pig ate the whole bucket.", Cow: "Moooo. Big slobbery tongue!" }[n]) });
             if (!fed) {
               fed = true;
               addGold(S, 1, "animal fed");
@@ -59153,7 +60726,7 @@ void main() {
       W.upd.push((t) => {
         pil.material.opacity = open ? 0.16 + 0.08 * Math.sin(t * 2 + x2) : 0;
       });
-      B.thing({ x: x2, z, y0: y, r: 2.6, label: open ? label : "\u{1F512} " + label + " (later in the story)", use(p) {
+      B.thing({ x: x2, z, y0: y, r: 2.6, label: open ? label : "\u{1F512} " + label + " (later in the story)", use(p2) {
         if (!open) {
           toast("Not yet... keep going with your quests!");
           sfx("bad");
@@ -59178,23 +60751,51 @@ void main() {
       const s = i2 % 2 ? 1 : -1, z = -6 - Math.floor(i2 / 2) * 11;
       look(s * 2.9, z, { label: "LOOK IN THE WINDOW", r: 2.2, lines: SH[i2][1] });
     }
-    for (const [x2, z] of [[-5, 6.5], [5.4, 6.8]]) look(x2, z, { label: "LIFT THE BIN LID", sfx: "step", lines: ["A cat jumps out! MEOW!", "Just old Daily Prophets and banana peels.", "Pee-yew! Close it!"] });
-    eat(-3.6, -20, { label: "BUY AN ICE CREAM", r: 1.8, lines: ["Florean Fortescue's chocolate and raspberry - with chopped nuts!", "Strawberry and peanut butter. Weird... but good!"] });
+    for (const [x2, z] of [[-5, 6.5], [5.4, 6.8]]) {
+      cyl(W.root, 0.3, 0.26, 0.8, mat(3820090, { metalness: 0.5, roughness: 0.5 }), x2, 0.4, z, 14);
+      B.solid(x2, z, 0.6, 0.6, 0.8);
+      const lid = new Group();
+      lid.position.set(x2 - 0.3, 0.82, z);
+      W.root.add(lid);
+      cyl(lid, 0.32, 0.32, 0.05, mat(4872778, { metalness: 0.5, roughness: 0.5 }), 0.3, 0, 0, 14);
+      look(x2, z, { label: "LIFT THE BIN LID", dist: 0.7, steps: (p2) => [{ reach: V(x2 + 0.2, 0.9, z), dur: 0.7 }, { reach: V(x2 - 0.1, 1.4, z), dur: 0.8, tween: { dur: 0.8, f: (k) => {
+        lid.rotation.z = k * 1.6;
+      } }, fn() {
+        sfx("step");
+      } }, { anim: p2.acts.lookaround ? "lookaround" : "look", dur: 1.6 }, { reach: V(x2 + 0.2, 0.95, z), dur: 0.7, tween: { dur: 0.7, f: (k) => {
+        lid.rotation.z = (1 - k) * 1.6;
+      } } }], lines: ["A cat jumps out! MEOW!", "Just old Daily Prophets and banana peels.", "Pee-yew! Close it!"] });
+    }
+    eat(-3.6, -20, { label: "BUY AN ICE CREAM", r: 1.8, food: "icecream", pay: true, lines: ["Florean Fortescue's chocolate and raspberry - with chopped nuts!", "Strawberry and peanut butter. Weird... but good!"] });
     const ic = put("fprops", "Stall_Empty", -3.9, 0, -20.6, Math.PI / 2, 1, { noFun: true, solid: 0.9 });
+    under("diag_stall", -2.9, -20.6, -Math.PI / 2, { label: "LOOK UNDER THE STALL", find: "A Galleon rolled under the ice cream stall!" });
+    crowd(0, -14, 14, 9, "wizard", { lines: LINES.shopper });
+    for (let i2 = 0; i2 < 3; i2++) person({ x: rnd(-2, 2), z: -6 - i2 * 9, r: 10, kind: "student", mode: "walk", lines: LINES.shopper });
     B.sign(-3.4, 2.7, -20.6, Math.PI / 2, ["FLOREAN FORTESCUE", "Ice Cream"], { w: 1.8, bg: "#f0e0f0", col: "#8a2a6a", fs: 40 });
   }
   function stationFun() {
     for (const [x2, ry] of [[-5.4, Math.PI], [5.4, Math.PI]]) put("fprops", "Bench", x2, 0, 12.6, ry, 1.1);
     B.sign(3, 3.2, 13.7, Math.PI, ["DEPARTURES", "10:45  Edinburgh", "11:00  ???", "11:15  Cambridge"], { w: 2.4, bg: "#101820", col: "#ffd040", fs: 34 });
     look(3, 12.6, { label: "READ THE DEPARTURE BOARD", lines: ["The 11:00 train has no platform number... interesting.", "Edinburgh, Cambridge... no Hogwarts. Of course not."] });
-    look(-5.6, 9.6, { label: "BUY A NEWSPAPER", sfx: "pick", lines: ["The Muggle newspaper. The pictures do not even move!", '"Strange owl sightings all over Britain" - ha!'] });
+    look(-5.6, 9.6, { label: "BUY A NEWSPAPER", dist: 0.95, steps: (p2) => {
+      const np = new Group();
+      mesh(np, new BoxGeometry(0.32, 0.42, 0.01), mat(15262936, { roughness: 1 }), 0, 0.15, 0);
+      return [...paySteps(p2), { anim: p2.acts.take ? "take" : null, speed: 1.4, reach: V(-5.6, 1.25, 10.3), dur: 0.8, fn() {
+        sfx("pick");
+      } }, { fn(q) {
+        holdItem(q, np);
+      }, dur: 0.1 }, ...faceSteps(2.6), { after(q) {
+        dropItem(q);
+      }, dur: 0.1 }];
+    }, lines: ["The Muggle newspaper. The pictures do not even move!", '"Strange owl sightings all over Britain" - ha!'] });
     box(W.root, 1, 1.2, 0.6, mat(2771498), -5.6, 0.6, 10.5);
     B.solid(-5.6, 10.5, 1, 0.6, 1.2);
+    crowd(0, 9, 9, 7, "muggle", { lines: LINES.traveller });
     look(0, 12.4, { label: "LOOK AT THE BIG CLOCK", lines: ["Ten forty-five. Fifteen minutes until the train leaves!", "Tick... tock... hurry!"] });
   }
   function trainFun() {
-    eat(1.8, -83.6, { label: "OPEN A BOX OF BEANS", r: 1.4, lines: ["Bertie Bott's Every Flavour Beans... TOFFEE! Lucky.", "Bertie Bott's... SPROUT. Bleurgh.", "This one is... dirt? Who makes dirt flavour?!", "Cherry! Yes!"] });
-    eat(-1.8, -76.4, { label: "EAT A PUMPKIN PASTY", r: 1.4, lines: ["Warm and sweet. Better than Aunt Petunia's cooking!", "Crumbs everywhere. Oops."] });
+    eat(1.8, -83.6, { label: "OPEN A BOX OF BEANS", r: 1.4, food: "sweet", lines: ["Bertie Bott's Every Flavour Beans... TOFFEE! Lucky.", "Bertie Bott's... SPROUT. Bleurgh.", "This one is... dirt? Who makes dirt flavour?!", "Cherry! Yes!"] });
+    eat(-1.8, -76.4, { label: "EAT A PUMPKIN PASTY", r: 1.4, food: "pasty", lines: ["Warm and sweet. Better than Aunt Petunia's cooking!", "Crumbs everywhere. Oops."] });
   }
   function hallFun() {
     const FEAST = ["Roast chicken, potatoes and gravy... the best food EVER!", "Treacle tart! Harry's favourite.", "Sausages, peas and Yorkshire pudding. Mmm!", "Pumpkin juice - sweet and cold.", "A jelly that wobbles all by itself!", "Chocolate gateau... just one more slice.", "Peppermint humbugs. Are these for pudding?"];
@@ -59205,24 +60806,28 @@ void main() {
         const z = -11 + j * 5;
         put("fprops", kinds[(i2 + j) % kinds.length], x2 + (j % 2 ? 0.2 : -0.2), 0.84, z, 0, 0.7, { noFun: true, cast: false });
       }
-      for (let j = 0; j < 4; j++) {
-        const z = -9 + j * 7.5;
-        eat(x2 + 1.3, z, { label: "HAVE SOME FEAST", r: 1.4, lines: FEAST });
-        eat(x2 - 1.3, z + 3, { label: "HAVE SOME FEAST", r: 1.4, lines: FEAST });
-      }
+      const FD = ["sausage", "cake", "goblet", "apple", "jelly", "toast"];
+      for (const z of [-3.5, 5, 10.2]) eat(x2 + 1.3, z, { ox: x2 + 0.55, label: "HAVE SOME FEAST", r: 1.2, oy: 0.9, food: FD, lines: FEAST });
+      for (const z of [-10, -1.8, 7.2, 12]) eat(x2 - 1.3, z, { ox: x2 - 0.55, label: "HAVE SOME FEAST", r: 1.2, oy: 0.9, food: FD, lines: FEAST });
       for (let j = 0; j < 3; j++) {
         const z = -6 + j * 9;
         seat(x2 + 1.05, z, -Math.PI / 2, { h: 0.45, r: 1, label: "SIT AT THE TABLE", lines: ["The ceiling looks just like the night sky!", "The ghosts are floating through the tables!", "Everyone is talking at once."] });
         seat(x2 - 1.05, z + 2, Math.PI / 2, { h: 0.45, r: 1, label: "SIT AT THE TABLE", lines: ["The candles are just floating... no strings!", "I could eat all night."] });
       }
     }
+    for (let i2 = 0; i2 < 4; i2++) under("hall" + i2, -8.4 + i2 * 5.6 + 0.95, -13.5, -Math.PI / 2, { label: "LOOK UNDER THE TABLE", find: "Someone dropped a Galleon under the table!" });
     look(0, -14, { label: "LOOK AT THE TEACHERS", r: 2, lines: ["Professor Dumbledore is smiling at everyone.", "Professor Snape is staring at us... why?", "Hagrid waves - his goblet is the size of a bucket!"] });
     look(-11, 15, { label: "WAVE AT A GHOST", r: 2.2, anim: "wave", lines: ["Nearly Headless Nick bows... and his head wobbles!", "The Fat Friar waves back. Friendly ghost!"] });
   }
   function potionsFun() {
-    look(6.4, -5.6, { label: "SNIFF THE POTION FUMES", lines: ["Achoo! It smells like burnt hair.", "My eyes are watering!"] });
+    for (const [x2, z, f] of [[-6.4, -1.5, Math.PI / 2], [-6.4, 2.5, Math.PI / 2], [6.4, 1, -Math.PI / 2], [6.4, 4, -Math.PI / 2]]) person({ x: x2, z, kind: "student", mode: "stand", face: f, noWave: true, lines: ["Is mine supposed to smell like feet?", "Snape is watching... act normal.", "Three times clockwise. Or was it four?"] });
+    look(6.4, -5.6, { label: "SNIFF THE POTION FUMES", dist: 0.9, steps: (p2) => [{ anim: p2.acts.crouchlook ? "crouchlook" : "look", speed: 1.2, dur: 1.6 }, { anim: p2.acts.knocked ? "knocked" : p2.acts.nervous ? "nervous" : null, speed: 1.6, dur: 1, fn() {
+      sfx("bad");
+      sparks(V(p2.x, p2.y + 1.6, p2.z), 12648384, 10, 1);
+    } }], lines: ["Achoo! It smells like burnt hair.", "My eyes are watering!"] });
   }
   function charmsFun() {
+    for (const [x2, z, f] of [[-8.2, -3, Math.PI / 2], [-8.2, 2, Math.PI / 2], [8.2, -1, -Math.PI / 2], [8.2, 4, -Math.PI / 2]]) person({ x: x2, z, kind: "student", mode: "stand", face: f, noWave: true, lines: ["Swish and flick! ...My feather just sneezed.", "It's LeviOsa, not LevioSA!", "Mine floated! Well... for one second."] });
     look(5, -4.2, { label: "LOOK AT THE BOOK PILE", lines: ["Professor Flitwick stands on these books to see over his desk!", "It wobbles... careful!"] });
   }
   function towerFun() {
@@ -59230,14 +60835,45 @@ void main() {
     box(ch, 1, 0.7, 1, mat(4861464), 0, 0.35, 0);
     for (let i2 = 0; i2 < 8; i2++) for (let j = 0; j < 8; j++) box(ch, 0.1, 0.01, 0.1, mat((i2 + j) % 2 ? 1710618 : 15261904), -0.35 + i2 * 0.1, 0.71, -0.35 + j * 0.1);
     B.solid(-4.6, -3.6, 1, 1, 0.7);
-    look(-4.6, -2.6, { label: "PLAY WIZARD CHESS", r: 1.5, lines: ["Knight to E5! ...The pieces are arguing with me.", "My bishop smashed your rook! Ha!", "Checkmate! ...No wait, that was MY king."] });
-    fun({ x: -2.6, z: 4.6, r: 1.6, label: "PLAY EXPLODING SNAP", use() {
-      snapGame(W.S || {}, () => {
-      });
-    } });
+    const pcs = [];
+    for (let i2 = 0; i2 < 6; i2++) {
+      const pc = cyl(W.root, 0.035, 0.045, 0.12, mat(i2 < 3 ? 15788248 : 1710618), -4.85 + i2 * 0.1, 0.77, -3.6 + (i2 < 3 ? 0.3 : -0.3), 8);
+      pcs.push(pc);
+    }
+    look(-3.7, -3.6, { ox: -4.6, oz: -3.6, label: "PLAY WIZARD CHESS", r: 1.5, dist: 0.95, steps: (p2) => {
+      const pc = pcs[Math.floor(Math.random() * 3)];
+      const a = pc.position.clone(), b = a.clone().add(V(0, 0, -0.2));
+      return [{ anim: p2.acts.kneeldown ? "kneeldown" : null, speed: 1.2, dur: 0.9 }, { reach: a.clone().add(V(0, 0.08, 0)), dur: 0.7 }, { reach: () => pc.position.clone().add(V(0, 0.08, 0)), dur: 0.8, tween: { dur: 0.8, f: (k) => {
+        pc.position.lerpVectors(a, b, k);
+        pc.position.y = a.y + Math.sin(k * Math.PI) * 0.12;
+      } }, fn() {
+        sfx("step");
+      } }, { anim: p2.acts.sittalk ? "sittalk" : null, dur: 1 }];
+    }, lines: ["Knight to E5! ...The pieces are arguing with me.", "My bishop smashed your rook! Ha!", "Checkmate! ...No wait, that was MY king."] });
+    {
+      const cx = -2.6, cz = 4.6;
+      const cy = 0;
+      const pile = new Group();
+      pile.position.set(cx, cy, cz);
+      W.root.add(pile);
+      for (let i2 = 0; i2 < 5; i2++) {
+        const c = box(pile, 0.09, 4e-3, 0.13, mat(i2 % 2 ? 12595232 : 2113696), Math.sin(i2 * 2.1) * 0.12, 4e-3 * i2 + 3e-3, Math.cos(i2 * 1.7) * 0.1);
+        c.rotation.y = i2 * 0.7;
+      }
+      fun({ x: cx, z: cz, y0: cy, r: 2, label: "PLAY EXPLODING SNAP", use(p2) {
+        if (p2.seq) return;
+        act(p2, [...approach(p2, cx, cz, 0.7), { anim: p2.acts.kneeldown ? "kneeldown" : null, speed: 1.2, dur: 1 }, { reach: V(cx, cy + 0.05, cz), dur: 0.8, fn() {
+          sfx("pick");
+        } }], { end: () => snapGame(W.S || {}, () => {
+        }) });
+      } });
+    }
+    for (const [x2, z, f] of [[-4.6, -2.4, Math.PI], [-4.6, -4.8, 0]]) person({ x: x2, z, kind: "student", house: W.house, mode: "stand", face: f, chat: true, lines: ["Your move! ...Hurry up.", "Knight to E4. Your turn."] });
+    person({ x: 4.2, z: 3.6, r: 3, kind: "student", house: W.house, mode: "walk" });
     look(5.8, -2.2, { label: "LOOK AT THE CHRISTMAS TREE", r: 1.5, lines: ["Real fairies are making the lights!", "It smells like pine and snow."] });
-    eat(-5.6, 4.6, { label: "EAT A MINCE PIE", r: 1.4, lines: ["Christmas mince pie - warm and spicy!", "Crumbs on the carpet... Hermione would tell me off."] });
+    eat(-5.6, 4.6, { label: "EAT A MINCE PIE", r: 1.4, food: "pasty", lines: ["Christmas mince pie - warm and spicy!", "Crumbs on the carpet... Hermione would tell me off."] });
     put("fprops", "Table_Plate", -5.6, 0.75, 4.6, 0, 0.8, { noFun: true });
+    under("tower_tbl", -4.75, 4.6, -Math.PI / 2, { label: "LOOK UNDER THE TABLE", find: "A Galleon - and a Chocolate Frog card of Dumbledore!" });
     box(W.root, 0.8, 0.75, 0.8, mat(4861464), -5.6, 0.37, 4.6);
     B.solid(-5.6, 4.6, 0.8, 0.8, 0.75);
   }
@@ -59334,14 +60970,14 @@ void main() {
       for (const s of [-1, 1]) for (let k = 0; k < 4; k++) cyl(W2.root, 0.15, 0.15, 2.4, mat(3811866), s * 2.4, -0.6, 40 + k * 2.6, 8);
       B.torch(-2.2, 1.6, 49, 0);
       B.torch(2.2, 1.6, 49, 0);
-      const boats = W2.players.map((p, i2) => {
+      const boats = W2.players.map((p2, i2) => {
         const b = boatMesh(i2 ? 8014378 : 5913118);
         W2.root.add(b);
         const st = { g: b, tied: true, x: (i2 ? 2.6 : -2.6) * (two ? 1 : 0) + (two ? 0 : 2.8), z: 42, face: Math.PI, v: 0, bump: 0 };
         b.position.set(st.x, -0.25, st.z);
         return st;
       });
-      const knots = boats.map((b, i2) => B.thing({ x: b.x + (b.x > 0 ? -0.9 : 0.9), z: b.z, r: 1.6, label: "ROPE", use(p, t) {
+      const knots = boats.map((b, i2) => B.thing({ x: b.x + (b.x > 0 ? -0.9 : 0.9), z: b.z, r: 1.6, label: "ROPE", use(p2, t) {
         t.off = true;
         b.tied = false;
         sfx("whoosh");
@@ -59354,21 +60990,21 @@ void main() {
       function setOff() {
         done("boat");
         W2.mode = "fly";
-        W2.players.forEach((p, i2) => {
+        W2.players.forEach((p2, i2) => {
           const b = boats[i2] || boats[0];
-          p.boat = b;
-          p.fly = boatFly;
-          p.x = b.x;
-          p.z = b.z;
-          p.face = b.face;
+          p2.boat = b;
+          p2.fly = boatFly;
+          p2.x = b.x;
+          p2.z = b.z;
+          p2.face = b.face;
         });
         if (!two) {
         }
         goal("cross", "Reach the castle");
         banner2("ACROSS THE LAKE", "", 2);
       }
-      function boatFly(p, I, dt, press) {
-        const b = p.boat;
+      function boatFly(p2, I, dt, press) {
+        const b = p2.boat;
         if (b.bump > 0) {
           b.bump -= dt;
         }
@@ -59404,25 +61040,25 @@ void main() {
         b.g.rotation.y = b.face;
         b.g.rotation.z = Math.sin(W2.t * 1.3 + b.z) * 0.04 - I.x * 0.06;
         b.g.rotation.x = Math.sin(W2.t * 1.1) * 0.03;
-        p.x = b.x + Math.sin(b.face) * -0.2;
-        p.z = b.z + Math.cos(b.face) * -0.2;
-        p.y = -0.2 + bob;
-        p.face = b.face;
-        play(p, "idle");
+        p2.x = b.x + Math.sin(b.face) * -0.2;
+        p2.z = b.z + Math.cos(b.face) * -0.2;
+        p2.y = -0.2 + bob;
+        p2.face = b.face;
+        play(p2, "idle");
         if (Math.abs(b.v) > 1 && Math.random() < dt * 10) sparks(V(b.x - Math.sin(b.face) * 1.8, -0.2, b.z - Math.cos(b.face) * 1.8), 12572927, 2, 1);
-        b.g.userData.lan.material.emissiveIntensity = p.lumos ? 2.5 : 0;
-        b.g.userData.l.intensity = p.lumos ? 14 : 0;
-        if (press("cast") && p.cd <= 0) {
-          p.lumos = !p.lumos;
-          p.cd = 0.4;
+        b.g.userData.lan.material.emissiveIntensity = p2.lumos ? 2.5 : 0;
+        b.g.userData.l.intensity = p2.lumos ? 14 : 0;
+        if (press("cast") && p2.cd <= 0) {
+          p2.lumos = !p2.lumos;
+          p2.cd = 0.4;
           sfx("cast");
           W2.lumos = W2.players.some((o) => o.lumos);
         }
-        if (press("use")) useNear(p);
+        if (press("use")) useNear(p2);
       }
       W2.upd.push(() => {
-        const inFog = W2.players.some((p) => p.z < 20 && p.z > -50);
-        const lit = W2.players.some((p) => p.lumos);
+        const inFog = W2.players.some((p2) => p2.z < 20 && p2.z > -50);
+        const lit = W2.players.some((p2) => p2.lumos);
         sc2().fog.density += ((inFog ? lit ? 0.028 : 0.085 : 45e-4) - sc2().fog.density) * 0.04;
       });
       const path = [];
@@ -59478,13 +61114,13 @@ void main() {
           T.g.rotation.z = Math.sin(t * 1.4 + T.ph) * 0.35;
           T.g.rotation.x = Math.cos(t * 1.1 + T.ph) * 0.25;
           T.col.r = T.g.position.y > -4 ? 1.8 : 0;
-          for (const p of W2.players) {
-            if (!p.boat) continue;
-            if (T.g.position.y > -3 && Math.hypot(p.boat.x - T.x, p.boat.z - sqZ) < 3.2 && p.boat.bump <= 0) {
-              p.boat.bump = 1.2;
-              p.boat.v = -5;
+          for (const p2 of W2.players) {
+            if (!p2.boat) continue;
+            if (T.g.position.y > -3 && Math.hypot(p2.boat.x - T.x, p2.boat.z - sqZ) < 3.2 && p2.boat.bump <= 0) {
+              p2.boat.bump = 1.2;
+              p2.boat.v = -5;
               sfx("hit");
-              sparks(V(p.boat.x, 0.5, p.boat.z), 12574975, 20, 4);
+              sparks(V(p2.boat.x, 0.5, p2.boat.z), 12574975, 20, 4);
               toast("SPLASH! A huge tentacle slaps the water!");
             }
           }
@@ -59504,7 +61140,7 @@ void main() {
           g.rotation.z = Math.sin(t * 1.2 + x2) * 0.1;
         });
         const st = { x: x2, rung: -9, bl };
-        B.thing({ x: x2, z: sqZ + 9, r: 3.2, label: "BELL", use(p) {
+        B.thing({ x: x2, z: sqZ + 9, r: 3.2, label: "BELL", use(p2) {
           st.rung = W2.t;
           sfx("note5");
           sfx("note3");
@@ -59535,21 +61171,21 @@ void main() {
       B.torch(2.8, 4.2, -153.2, 0);
       B.solid(0, -153.5, 8, 1, 10);
       box(W2.root, 14, 12, 1, M("stone", { rep: [3, 3] }), 0, 6, -154.5);
-      B.thing({ x: 0, z: -152.6, r: 2.6, label: "DOOR KNOCKER", use(p, t) {
+      B.thing({ x: 0, z: -152.6, r: 2.6, label: "DOOR KNOCKER", use(p2, t) {
         t.off = true;
         sfx("door");
         talk([["mcg", "The firs' years, Professor McGonagall... Thank you, Hagrid. I will take them from here."], ["mcg", "Welcome to Hogwarts. In a few moments you will pass through these doors and be sorted into your houses. Follow me."]], () => finish());
       } });
       W2.upd.push(() => {
-        if (W2.mode === "fly" && W2.players.some((p) => p.z < -134)) {
+        if (W2.mode === "fly" && W2.players.some((p2) => p2.z < -134)) {
           W2.mode = "walk";
           done("cross");
-          W2.players.forEach((p, i2) => {
-            p.fly = null;
-            p.x = (i2 - 0.5) * 1.4;
-            p.z = -139;
-            p.y = 0.4;
-            p.boat && (p.boat.v = 0);
+          W2.players.forEach((p2, i2) => {
+            p2.fly = null;
+            p2.x = (i2 - 0.5) * 1.4;
+            p2.z = -139;
+            p2.y = 0.4;
+            p2.boat && (p2.boat.v = 0);
           });
           banner2("HOGWARTS", "", 3);
         }
@@ -59614,7 +61250,9 @@ void main() {
           B.solid(x2 + s * 1.05, 2, 0.3, 30, 0.45);
         }
         P.banner(x2, 13, -21.6, 0, H.c, H.ico, 2, 5);
+        for (const [s, z] of [[1, -9.5], [-1, -7.5], [1, -1.2], [-1, 0.6], [1, 7.6], [-1, 9.6]]) person({ x: x2 + s * 1.05, z, kind: "student", house: k, mode: "sit", face: s > 0 ? -Math.PI / 2 : Math.PI / 2, h: 0.45, y0: 0, talk: true, lines: ["Welcome to Hogwarts!", "I hope you get " + H.n.charAt(0) + H.n.slice(1).toLowerCase() + " - it is the best!", "The food appears all by itself. Just wait!", "The Sorting Hat sang a song last year. It was awful."] });
       });
+      for (const i2 of [0, 1, 3, 4]) person({ x: -5 + i2 * 2.5, z: -19.15, kind: "professor", mode: "stand", face: 0, y0: 0.8, noWave: true, talk: false });
       box(W2.root, 16, 0.8, 3, M("stone", { rep: [4, 1] }), 0, 0.4, -18);
       B.solid(0, -18, 16, 3, 0.8);
       P.table(0, -18.6, 12, 1.4, 0.85 + 0.8, mat(5912600));
@@ -59633,10 +61271,22 @@ void main() {
       B.particles({ w: 20, d: 40, y0: 1, y1: 12, n: 200, col: 16769184, size: 0.08 });
       goal("sort", "The Sorting");
       let answers = [0, 0, 0, 0], q = 0;
-      B.thing({ x: 0, z: -15.8, r: 2.4, label: "THE STOOL", cond: () => !isDone("sort"), use() {
+      let sHat = null;
+      B.thing({ x: 0, z: -15.8, r: 2.4, label: "THE STOOL", raw: true, cond: () => !isDone("sort"), use(p2) {
+        if (p2.seq) return;
+        if (p2.pose) {
+          go();
+          return;
+        }
+        act(p2, [...sitSteps(p2, 0, -16.8, 0.8 + 0.64, 0), { fn(q2) {
+          sHat = hatOn(q2);
+          sfx("whoosh");
+        }, dur: 0.8 }], { end: go });
+      } });
+      function go() {
         if (q === 0) talk([["hat", "Hmm... difficult. Very difficult. Plenty of courage, I see. Not a bad mind either. Let me ask you a few things..."]]);
         ask();
-      } });
+      }
       function ask() {
         if (q >= QS.length) {
           const best = answers.indexOf(Math.max(...answers));
@@ -59644,6 +61294,10 @@ void main() {
           W2.house = k;
           const H = HOUSES[k];
           done("sort");
+          if (sHat && sHat.parent) {
+            sHat.parent.remove(sHat);
+            sHat = null;
+          }
           sfx("win");
           banner2(H.ico + " " + H.n + "!", "The whole table cheers!", 4);
           sparks(V(0, 2.5, -16.8), H.c, 60, 5);
@@ -59741,7 +61395,7 @@ void main() {
           const lv2 = B.group(L22.x + 1.6, L22.y, L22.z);
           box(lv2, 0.3, 0.8, 0.3, mat(3815994, { metalness: 0.6 }), 0, 0.4, 0);
           const h = box(lv2, 0.08, 0.7, 0.08, mat(14200896, { metalness: 0.9 }), 0, 0.9, 0);
-          B.thing({ x: L22.x + 1.6, z: L22.z, y0: L22.y, r: 1.6, label: "LEVER", use(p) {
+          B.thing({ x: L22.x + 1.6, z: L22.z, y0: L22.y, r: 1.6, label: "LEVER", use(p2) {
             sts[si].frozen = two ? 2.5 : 9;
             h.rotation.z = 0.8;
             setTimeout(() => h.rotation.z = 0, two ? 2500 : 9e3);
@@ -59761,7 +61415,7 @@ void main() {
           sp.scale.set(3, 0.75, 1);
           sp.position.set(L22.x, L22.y + 2.6, L22.z + 60);
           T.add(sp);
-          const t = B.thing({ x: L22.x, z: L22.z, y0: L22.y, r: 2, label: "GLOWING WORD", use(p) {
+          const t = B.thing({ x: L22.x, z: L22.z, y0: L22.y, r: 2, label: "GLOWING WORD", use(p2) {
             t.off = true;
             T.remove(sp);
             got.push(words[k]);
@@ -59785,12 +61439,12 @@ void main() {
             });
           });
         } });
-        W2.players.forEach((p, i2) => {
-          p.x = 12.5 + (i2 ? -1 : 1) * 0.6;
-          p.z = -60;
-          p.y = 0.1;
+        W2.players.forEach((p2, i2) => {
+          p2.x = 12.5 + (i2 ? -1 : 1) * 0.6;
+          p2.z = -60;
+          p2.y = 0.1;
         });
-        W2.spawn = W2.players.map((p) => V(p.x, 0.1, p.z));
+        W2.spawn = W2.players.map((p2) => V(p2.x, 0.1, p2.z));
         W2.cam = { dist: 14, h: 9, yaw: 0.5, pitch: 0.5, fov: 58 };
         W2.camZones = [];
         W2.hints = ["The staircases move by themselves every few seconds. Wait for the right moment to jump on.", "The golden levers stop a staircase." + (two ? " But only while someone holds it - one holds, the other climbs, then swap!" : ""), 'The portrait wants a password in Latin. "Dragon head" in Latin is CAPUT DRACONIS.'];
@@ -59834,7 +61488,7 @@ void main() {
         mesh(j, new CylinderGeometry(0.22, 0.22, 0.5, 16), new MeshStandardMaterial({ color: 13623512, transparent: true, opacity: 0.4, roughness: 0.05 }), 0, 0.25, 0);
         mesh(j, new CylinderGeometry(0.17, 0.17, 0.3, 12), mat(g[1], { roughness: 0.8 }), 0, 0.16, 0);
         B.sign(x2, 1.95, z + 0.2, 0, [g[0]], { w: 1.4, fs: 42 });
-        jars.push(B.item({ obj: j, x: x2, z, y0: 1.1, h: 0, label: g[0].toUpperCase(), ing: i2, onPick(t, p) {
+        jars.push(B.item({ obj: j, x: x2, z, y0: 1.1, h: 0, label: g[0].toUpperCase(), ing: i2, onPick(t, p2) {
         }, onDrop(t) {
         } }));
       });
@@ -59882,7 +61536,7 @@ void main() {
       const need2 = () => !two || lp.on;
       const cauldronThing = B.thing({ x: 0, z: cz, r: 1.7, label: "CAULDRON", accept(c) {
         return c.ing != null;
-      }, put(c, p) {
+      }, put(c, p2) {
         const want = R[step];
         if (two && !lp.on) {
           fail("Who is reading the book? Someone must keep the book open while the other brews. Start again.");
@@ -59893,6 +61547,7 @@ void main() {
           if (heat !== (step === 5 ? 0 : heat)) {
           }
           step++;
+          if (p2 && p2.model) act(p2, [...pourSteps(0, 1.15, cz)], { force: true });
           sfx("bubble");
           liq.material.color.set([4880954, 6986314, 9071296, 5947568, 13658800][Math.min(4, step)]);
           liq.material.emissive.copy(liq.material.color);
@@ -59911,7 +61566,18 @@ void main() {
         j.placed = true;
         j.x = -6 + c.ing * 1.7;
         j.z = -6.4;
-        j.obj.position.set(j.x, 1.1, j.z);
+        const a = j.obj.position.clone(), b = V(j.x, 1.1, j.z);
+        let k = 0;
+        sparks(a, 10551248, 8, 1);
+        W2.upd.push(function f(t, dt) {
+          k = Math.min(1, k + dt / 1.1);
+          j.obj.position.lerpVectors(a, b, k);
+          j.obj.position.y += Math.sin(k * Math.PI) * 0.8;
+          if (k >= 1) {
+            const i2 = W2.upd.indexOf(f);
+            if (i2 >= 0) W2.upd.splice(i2, 1);
+          }
+        });
       }
       function check() {
         const w = R[step];
@@ -59930,6 +61596,7 @@ void main() {
         if (w[0] === "heat") {
           if (heat === w[1] && need2()) {
             step++;
+            if (p && p.model) act(p, [...pourSteps(0, 1.15, cz)], { force: true });
             sfx("bubble");
             liq.material.color.set(8036442);
             toast("The potion changes colour...");
@@ -59937,9 +61604,9 @@ void main() {
         } else if (w[0] === "add" && w[1] === 2 && heat > 0 && step === 5) {
         }
         if (w[0] === "stir") {
-          const p = W2.players.find((p2) => Math.hypot(p2.x, p2.z - cz) < 2.6);
-          if (p) {
-            const a = Math.atan2(p.z - cz, p.x);
+          const p2 = W2.players.find((p3) => Math.hypot(p3.x, p3.z - cz) < 2.6);
+          if (p2) {
+            const a = Math.atan2(p2.z - cz, p2.x);
             if (stirA != null) {
               let d = Math.atan2(Math.sin(a - stirA), Math.cos(a - stirA));
               stir += d;
@@ -59965,7 +61632,7 @@ void main() {
         if (step === 5 && heat > 0 && W2.t % 1 < dt) {
         }
       });
-      B.target({ x: 0, z: cz, y: 1.2, r: 1, range: 8, onSpell(sp, p) {
+      B.target({ x: 0, z: cz, y: 1.2, r: 1, range: 8, onSpell(sp, p2) {
         if (R[step] && R[step][0] === "wave") {
           if (heat !== 0) {
             fail("You waved over a boiling cauldron. It exploded. Of course it did.");
@@ -60053,17 +61720,17 @@ void main() {
       W2.lev = {};
       const floaty = [];
       const levTarget = (obj, o) => {
-        const t = B.target({ x: obj.position.x, z: obj.position.z, y: obj.position.y, r: 0.7, range: 16, spells: ["leviosa"], onSpell(sp, p) {
-          if (W2.lev[p.i] === o) {
-            W2.lev[p.i] = null;
+        const t = B.target({ x: obj.position.x, z: obj.position.z, y: obj.position.y, r: 0.7, range: 16, spells: ["leviosa"], onSpell(sp, p2) {
+          if (W2.lev[p2.i] === o) {
+            W2.lev[p2.i] = null;
             o.held = null;
             sfx("step");
             o.drop && o.drop();
             return;
           }
           if (o.held) return;
-          W2.lev[p.i] = o;
-          o.held = p;
+          W2.lev[p2.i] = o;
+          o.held = p2;
           o.pick && o.pick();
           sfx("spark");
         } });
@@ -60076,9 +61743,9 @@ void main() {
       } }));
       W2.upd.push((t, dt) => {
         for (const o of floaty) {
-          const p = o.held;
-          if (p) {
-            const want = V(p.x + Math.sin(p.face) * 2.2, p.y + 1.8 + (p.lastI && p.lastI.run ? 1.4 : 0) + Math.sin(t * 2) * 0.1, p.z + Math.cos(p.face) * 2.2);
+          const p2 = o.held;
+          if (p2) {
+            const want = V(p2.x + Math.sin(p2.face) * 2.2, p2.y + 1.8 + (p2.lastI && p2.lastI.run ? 1.4 : 0) + Math.sin(t * 2) * 0.1, p2.z + Math.cos(p2.face) * 2.2);
             if (o.high) want.y += o.high;
             o.obj.position.lerp(want, Math.min(1, dt * 4));
             o.obj.rotation.y += dt;
@@ -60211,7 +61878,7 @@ void main() {
         }
         collectSpot();
         function collectSpot() {
-          const t = B.thing({ x: -8.8, z: -1, y0: 2.6, r: 1.8, label: "THE TROPHY", cond: (p) => p.y > 2.3, use(p, tt) {
+          const t = B.thing({ x: -8.8, z: -1, y0: 2.6, r: 1.8, label: "THE TROPHY", cond: (p2) => p2.y > 2.3, use(p2, tt) {
             tt.off = true;
             W2.root.remove(tr);
             done("troph");
@@ -60263,10 +61930,40 @@ void main() {
         box(g, 14, 10, 6, mat(6969930), 0, 5, 0);
         box(g, 14, 4, 0.3, mat(H.c), 0, 11, -2.9);
         mesh(g, new ConeGeometry(4, 5, 4), mat(H.c), 0, 15, 0, Math.PI / 4);
-        for (let k = 0; k < 30; k++) {
-          const s = new Mesh(new SphereGeometry(0.25, 6, 4), mat([15255712, 9067066, 15784120][k % 3]));
-          s.position.set(-6 + k % 10 * 1.3, 10.4 + Math.floor(k / 10) * 0.7, -1 + Math.floor(k / 10) * 0.6);
-          g.add(s);
+        {
+          const cg = new Group();
+          g.add(cg);
+          const n = 30, dm = new Object3D();
+          const bod = new InstancedMesh(new CylinderGeometry(0.2, 0.3, 0.75, 8), mat(1315864, { roughness: 0.9 }), n), sc22 = new InstancedMesh(new TorusGeometry(0.17, 0.06, 6, 10), mat(H.c, { roughness: 0.9 }), n), hd = new InstancedMesh(new SphereGeometry(0.17, 8, 6), mat(16777215, { roughness: 0.8 }), n), arm = new InstancedMesh(new BoxGeometry(0.08, 0.55, 0.08), mat(1315864), n * 2);
+          const skin = [15255712, 9067066, 15784120, 13146736, 5913122];
+          for (let k = 0; k < n; k++) {
+            const x3 = -6 + k % 10 * 1.3 + (k * 7 % 3 - 1) * 0.12, y = 10.4 + Math.floor(k / 10) * 0.7, z2 = -1 + Math.floor(k / 10) * 0.6;
+            dm.position.set(x3, y - 0.15, z2);
+            dm.rotation.set(0, 0, 0);
+            dm.updateMatrix();
+            bod.setMatrixAt(k, dm.matrix);
+            dm.position.set(x3, y + 0.2, z2);
+            dm.rotation.x = Math.PI / 2;
+            dm.updateMatrix();
+            sc22.setMatrixAt(k, dm.matrix);
+            dm.rotation.set(0, 0, 0);
+            dm.position.set(x3, y + 0.38, z2);
+            dm.updateMatrix();
+            hd.setMatrixAt(k, dm.matrix);
+            hd.setColorAt(k, new Color(skin[(k * 3 + i2) % 5]));
+            for (const sd of [-1, 1]) {
+              const up = (k + i2) % 3 !== 0;
+              dm.position.set(x3 + sd * 0.27, y + (up ? 0.45 : 0), z2);
+              dm.rotation.set(0, 0, up ? sd * -0.35 : sd * 0.15);
+              dm.updateMatrix();
+              arm.setMatrixAt(k * 2 + (sd > 0 ? 1 : 0), dm.matrix);
+            }
+          }
+          cg.add(bod, sc22, hd, arm);
+          const ph = i2 * 0.7;
+          W2.upd.push((t) => {
+            cg.position.y = Math.abs(Math.sin(t * 5 + ph)) * 0.18;
+          });
         }
         P.banner(0, 14, -3.1, 0, H.c, H.ico, 3, 5);
       }
@@ -60277,47 +61974,47 @@ void main() {
         const r = mesh(W2.root, new TorusGeometry(2.2, 0.25, 10, 32), mat(14200896, { metalness: 0.85, roughness: 0.25 }), x2, h + 2.2, z);
         hoops.push({ x: x2, y: h + 2.2, z, s });
       }
-      const fly = (p, I, dt, press) => {
-        if (!p.br) {
-          p.br = P.broom(W2.root, 0, 0, 0);
-          p.spd = 10;
-          p.pitch = 0;
-          p.y = 3;
+      const fly = (p2, I, dt, press) => {
+        if (!p2.br) {
+          p2.br = P.broom(W2.root, 0, 0, 0);
+          p2.spd = 10;
+          p2.pitch = 0;
+          p2.y = 3;
         }
-        if (p.stun > 0) {
-          p.stun -= dt;
+        if (p2.stun > 0) {
+          p2.stun -= dt;
         }
         const boost = I.run ? 1.6 : 1;
-        p.spd += ((I.y >= -0.3 ? 14 : 6) * boost - p.spd) * Math.min(1, dt * 1.2);
-        p.face -= I.x * 1.9 * dt;
-        const up = (I.jump ? 1 : 0) - (I.use && !p.ball ? 0 : 0);
-        p.pitch += ((I.ry || 0) * 0.8 + (I.jump ? 0.5 : 0) - (I.y < -0.3 ? 0.6 : 0) - p.pitch) * Math.min(1, dt * 3);
-        p.x += Math.sin(p.face) * p.spd * dt * Math.cos(p.pitch);
-        p.z += Math.cos(p.face) * p.spd * dt * Math.cos(p.pitch);
-        p.y = Math.max(1.2, Math.min(45, p.y + Math.sin(p.pitch) * p.spd * dt + (I.jump ? 5 * dt : 0)));
-        const r = Math.hypot(p.x / 52, p.z / 100);
+        p2.spd += ((I.y >= -0.3 ? 14 : 6) * boost - p2.spd) * Math.min(1, dt * 1.2);
+        p2.face -= I.x * 1.9 * dt;
+        const up = (I.jump ? 1 : 0) - (I.use && !p2.ball ? 0 : 0);
+        p2.pitch += ((I.ry || 0) * 0.8 + (I.jump ? 0.5 : 0) - (I.y < -0.3 ? 0.6 : 0) - p2.pitch) * Math.min(1, dt * 3);
+        p2.x += Math.sin(p2.face) * p2.spd * dt * Math.cos(p2.pitch);
+        p2.z += Math.cos(p2.face) * p2.spd * dt * Math.cos(p2.pitch);
+        p2.y = Math.max(1.2, Math.min(45, p2.y + Math.sin(p2.pitch) * p2.spd * dt + (I.jump ? 5 * dt : 0)));
+        const r = Math.hypot(p2.x / 52, p2.z / 100);
         if (r > 1) {
-          p.x /= r;
-          p.z /= r;
-          p.face += Math.PI * dt * 2;
+          p2.x /= r;
+          p2.z /= r;
+          p2.face += Math.PI * dt * 2;
         }
-        p.br.position.set(p.x, p.y + 0.75, p.z);
-        p.br.rotation.set(0, p.face + Math.PI / 2, 0);
-        p.br.rotateZ(-p.pitch);
-        p.br.scale.setScalar(1.5);
-        play(p, "air");
-        p.model.rotation.x = -p.pitch * 0.6;
-        if (press("cast") && p.ball) throwBall(p);
-        if (Math.random() < dt * 8) sparks(V(p.x - Math.sin(p.face) * 1, p.y + 0.5, p.z - Math.cos(p.face) * 1), 16777215, 1, 0.3);
+        p2.br.position.set(p2.x, p2.y + 0.75, p2.z);
+        p2.br.rotation.set(0, p2.face + Math.PI / 2, 0);
+        p2.br.rotateZ(-p2.pitch);
+        p2.br.scale.setScalar(1.5);
+        play(p2, "air");
+        p2.model.rotation.x = -p2.pitch * 0.6;
+        if (press("cast") && p2.ball) throwBall(p2);
+        if (Math.random() < dt * 8) sparks(V(p2.x - Math.sin(p2.face) * 1, p2.y + 0.5, p2.z - Math.cos(p2.face) * 1), 16777215, 1, 0.3);
       };
-      W2.players.forEach((p, i2) => {
-        p.fly = fly;
-        p.x = i2 ? 4 : -4;
-        p.z = 60;
-        p.y = 2;
-        p.face = Math.PI;
+      W2.players.forEach((p2, i2) => {
+        p2.fly = fly;
+        p2.x = i2 ? 4 : -4;
+        p2.z = 60;
+        p2.y = 2;
+        p2.face = Math.PI;
       });
-      W2.spawn = W2.players.map((p) => V(p.x, 2, p.z));
+      W2.spawn = W2.players.map((p2) => V(p2.x, 2, p2.z));
       const qf = mesh(W2.root, new SphereGeometry(0.45, 18, 14), mat(10496538, { roughness: 0.6 }), 0, 10, 0);
       let holder = null, qv = V(), score = 0, keeperX = 0;
       const qg = glow(16736320, 2, 0.4);
@@ -60330,10 +62027,10 @@ void main() {
       const kb = P.broom(keeper, 0, -0.6, 0);
       keeper.position.set(0, 16, -72);
       W2.root.add(keeper);
-      function throwBall(p) {
+      function throwBall(p2) {
         holder = null;
-        p.ball = 0;
-        qv.set(Math.sin(p.face) * 30 * Math.cos(p.pitch), Math.sin(p.pitch) * 30 + 3, Math.cos(p.face) * 30 * Math.cos(p.pitch));
+        p2.ball = 0;
+        qv.set(Math.sin(p2.face) * 30 * Math.cos(p2.pitch), Math.sin(p2.pitch) * 30 + 3, Math.cos(p2.face) * 30 * Math.cos(p2.pitch));
         sfx("whoosh");
       }
       const need = two ? 3 : 2;
@@ -60350,9 +62047,9 @@ void main() {
             qv.multiplyScalar(0.6);
             qv.y = Math.abs(qv.y) * 0.5;
           }
-          for (const p of W2.players) if (p.stun <= 0 && p.br && qf.position.distanceTo(V(p.x, p.y + 1, p.z)) < 1.7 && qv.length() < 25) {
-            holder = p;
-            p.ball = 1;
+          for (const p2 of W2.players) if (p2.stun <= 0 && p2.br && qf.position.distanceTo(V(p2.x, p2.y + 1, p2.z)) < 1.7 && qv.length() < 25) {
+            holder = p2;
+            p2.ball = 1;
             sfx("pick");
             toast("Got the Quaffle! Throw it with CAST.");
           }
@@ -60377,8 +62074,8 @@ void main() {
         }
         for (const b of bl) {
           b.cd -= dt;
-          const p = W2.players[Math.floor(t / 6) % W2.players.length];
-          const d = V(p.x, p.y + 1, p.z).sub(b.m.position);
+          const p2 = W2.players[Math.floor(t / 6) % W2.players.length];
+          const d = V(p2.x, p2.y + 1, p2.z).sub(b.m.position);
           b.v.addScaledVector(d.normalize(), dt * (b.cd > 0 ? 4 : 18));
           b.v.multiplyScalar(0.985);
           b.m.position.addScaledVector(b.v, dt);
@@ -60425,10 +62122,10 @@ void main() {
           S.t = 0;
           S.tgt.set(rnd(-40, 40), rnd(2, 30), rnd(-85, 85));
         }
-        const near = W2.players.reduce((m, p) => Math.min(m, S.s.position.distanceTo(V(p.x, p.y + 1, p.z))), 99);
+        const near = W2.players.reduce((m, p2) => Math.min(m, S.s.position.distanceTo(V(p2.x, p2.y + 1, p2.z))), 99);
         if (near < 6) {
-          const p = W2.players.reduce((a, b) => S.s.position.distanceTo(V(b.x, b.y + 1, b.z)) < S.s.position.distanceTo(V(a.x, a.y + 1, a.z)) ? b : a);
-          const away = S.s.position.clone().sub(V(p.x, p.y + 1, p.z)).normalize();
+          const p2 = W2.players.reduce((a, b) => S.s.position.distanceTo(V(b.x, b.y + 1, b.z)) < S.s.position.distanceTo(V(a.x, a.y + 1, a.z)) ? b : a);
+          const away = S.s.position.clone().sub(V(p2.x, p2.y + 1, p2.z)).normalize();
           S.tgt.copy(S.s.position).addScaledVector(away, 10).add(V(rnd(-4, 4), rnd(-3, 3), rnd(-4, 4)));
         }
         const d = S.tgt.clone().sub(S.s.position);
@@ -60507,13 +62204,13 @@ void main() {
       g.rotation.y = f;
       cone.rotation.z = 0;
       st.alert = Math.max(0, st.alert - dt);
-      for (const p of W.players) {
-        const dx = p.x - x2, dz2 = p.z - z, d = Math.hypot(dx, dz2);
-        if (d > o.range) continue;
+      for (const p2 of W.players) {
+        const dx = p2.x - x2, dz2 = p2.z - z, d = Math.hypot(dx, dz2);
+        if (d > (p2.crouch ? o.range * 0.5 : o.range)) continue;
         const ang = Math.abs(Math.atan2(Math.sin(Math.atan2(dx, dz2) - f), Math.cos(Math.atan2(dx, dz2) - f)));
-        const vis = !p.hidden || p.lumos || d < 1.4;
+        const vis = !p2.hidden || p2.lumos || d < 1.4;
         if (ang < 0.45 && vis && !o.off()) {
-          o.caught(p);
+          o.caught(p2);
           break;
         }
       }
@@ -60562,21 +62259,40 @@ void main() {
       tr.add(star);
       W2.circles.push({ x: 4.6, z: -3.6, r: 1.2 });
       const pres = B.group(4, 0, -2.4);
-      box(pres, 0.7, 0.3, 0.5, mat(13158608, { roughness: 0.4, metalness: 0.3 }), 0, 0.15, 0);
-      box(pres, 0.08, 0.32, 0.52, mat(9050650), 0, 0.16, 0);
+      box(pres, 0.7, 0.27, 0.5, mat(13158608, { roughness: 0.4, metalness: 0.3 }), 0, 0.135, 0);
+      const plid = new Group();
+      plid.position.set(0, 0.27, 0);
+      pres.add(plid);
+      box(plid, 0.74, 0.06, 0.54, mat(13158608, { roughness: 0.4, metalness: 0.3 }), 0, 0.03, 0);
+      const rib = box(pres, 0.08, 0.34, 0.56, mat(9050650), 0, 0.17, 0);
       goal("cloak", "A present with no name");
-      B.thing({ x: 4, z: -2.4, r: 1.5, label: "THE PRESENT", use(p, t) {
+      B.thing({ x: 4, z: -2.4, r: 1.5, label: "THE PRESENT", raw: true, use(p2, t) {
+        if (p2.seq) return;
         t.off = true;
-        W2.root.remove(pres);
-        sfx("win");
-        sparks(V(4, 1, -2.4), 13689087, 40, 3);
-        talk([["narr", "Something silvery and light as air spills out. Where it touches your hand, your hand... disappears!"], ["dumb", "This once belonged to someone very brave. It is yours now. Use it well. - A note in thin, curly writing."]], () => {
-          done("cloak");
-          if (!W2.spells.includes("cloak")) W2.spells.push("cloak");
-          drawHud();
-          toast("\u{1F9E5} The Cloak is in your hands. CAST to put it on or off.");
-          goal("lib", "The library is open at night... the forbidden part too?");
-        });
+        const C = new Group();
+        const cm = mesh(C, new PlaneGeometry(0.5, 0.7), new MeshStandardMaterial({ color: 14214399, emissive: 8425664, emissiveIntensity: 0.6, metalness: 0.6, roughness: 0.2, transparent: true, opacity: 0.7, side: DoubleSide }), 0, -0.3, 0);
+        act(p2, [...approach(p2, 4, -2.4, 0.75), { anim: p2.acts.kneeldown ? "kneeldown" : null, speed: 1.2, dur: 0.9 }, { reach: V(4.05, 0.33, -2.4), reach2: V(3.95, 0.33, -2.4), dur: 0.8 }, { reach: V(4.1, 0.5, -2.3), reach2: V(3.9, 0.5, -2.3), dur: 0.6, fn() {
+          rib.visible = false;
+          sfx("pick");
+        } }, { reach: V(4.3, 0.45, -2.4), reach2: V(3.7, 0.45, -2.4), dur: 0.8, tween: { dur: 0.8, f: (k) => {
+          plid.position.set(k * 0.55, 0.27 + Math.sin(k * Math.PI) * 0.35, 0);
+          plid.rotation.z = -k * 0.5;
+        } } }, { reach: V(4, 0.25, -2.4), dur: 0.7 }, { fn(q) {
+          holdItem(q, C);
+          sfx("win");
+          sparks(V(4, 0.5, -2.4), 13689087, 40, 3);
+        }, dur: 0.1 }, { reach: (q) => V(q.x + Math.sin(q.face) * 0.4, q.y + 1.4, q.z + Math.cos(q.face) * 0.4), dur: 1.2 }], { end: () => {
+          talk([["narr", "Something silvery and light as air spills out. Where it touches your hand, your hand... disappears!"], ["dumb", "This once belonged to someone very brave. It is yours now. Use it well. - A note in thin, curly writing."]], () => {
+            done("cloak");
+            if (!W2.spells.includes("cloak")) W2.spells.push("cloak");
+            drawHud();
+            toast("\u{1F9E5} The Cloak is in your hands. CAST to put it on or off.");
+            goal("lib", "The library is open at night... the forbidden part too?");
+            W2.players.forEach((q) => {
+              if (q.held && q.held.children[0] === C) dropItem(q);
+            });
+          });
+        } });
       } });
       const lib = B.group(0, 0, -40);
       B.room({ x: 0, z: -40, w: 30, d: 30, h: 8, floorM: M("wood", { rep: [8, 8], t: { base: [90, 60, 36] } }), wallM: M("stone", { rep: [8, 3] }), occ: true, gaps: { s: [[0, 2.4]], w: [[-10, 2.4]] } });
@@ -60612,7 +62328,7 @@ void main() {
       P.shelf(3, -52, 0, 4, 4.5, { rows: 6, wood: 2758672 });
       P.shelf(10, -52, 0, 4, 4.5, { rows: 6, wood: 2758672 });
       let caught = 0;
-      const caughtFn = (p) => {
+      const caughtFn = (p2) => {
         if (W2.caughtT && W2.t - W2.caughtT < 3) return;
         W2.caughtT = W2.t;
         caught++;
@@ -60641,9 +62357,9 @@ void main() {
         g.position.set(x2, 1.4, z);
         W2.root.add(g);
         if (dark) W2.upd.push(() => {
-          g.visible = W2.players.some((p) => p.lumos && Math.hypot(p.x - x2, p.z - z) < 4);
+          g.visible = W2.players.some((p2) => p2.lumos && Math.hypot(p2.x - x2, p2.z - z) < 4);
         });
-        B.thing({ x: x2, z, r: 1.6, label: "OLD BOOK", cond: () => g.visible, use(p, t) {
+        B.thing({ x: x2, z, r: 1.6, label: "OLD BOOK", cond: () => g.visible, use(p2, t) {
           t.off = true;
           W2.root.remove(g);
           nb++;
@@ -60677,7 +62393,7 @@ void main() {
       W2.spawn = [V(-1, 0, 2), V(1, 0, 2)];
       W2.spawnFace = Math.PI;
       W2.camZones = [{ x0: -15, x1: 15, z0: -56, z1: -24, dist: 14, pitch: 1.05, fov: 55 }, { x0: -1.8, x1: 1.8, z0: -25, z1: -6, dist: 8, pitch: 0.55 }];
-      W2.hints = ["There is still one present under the Christmas tree.", "The library is beyond the corridor at the back of the room. Wear the cloak - and do not walk into the light of the lantern or the eyes of the cat." + (two ? " The cloak only covers you both if you stay VERY close together." : ""), "The gate needs a spell that opens locks. In the darkest corner, a little light helps - but light under the cloak can be seen..."];
+      W2.hints = ["There is still one present under the Christmas tree.", "The library is beyond the corridor at the back of the room. Wear the cloak - and do not walk into the light of the lantern or the eyes of the cat. Crouching down makes you much harder to spot." + (two ? " The cloak only covers you both if you stay VERY close together." : ""), "The gate needs a spell that opens locks. In the darkest corner, a little light helps - but light under the cloak can be seen..."];
     }
   };
   var L10 = {
@@ -60757,14 +62473,14 @@ void main() {
         body.scale.y = 1 + Math.sin(t * (asleep ? 1 : 3)) * 0.03;
         if (asleep && Math.random() < dt * 2) toast("Zzz...");
         if (!asleep) {
-          for (const p of W2.players) {
-            if (Math.hypot(p.x, p.z + 1) < 6.5 && (!p.snap || W2.t - p.snap > 1.4)) {
-              p.snap = W2.t;
-              p.z += 4;
-              p.stun = 0.6;
+          for (const p2 of W2.players) {
+            if (Math.hypot(p2.x, p2.z + 1) < 6.5 && (!p2.snap || W2.t - p2.snap > 1.4)) {
+              p2.snap = W2.t;
+              p2.z += 4;
+              p2.stun = 0.6;
               sfx("hit");
               toast("GRRRRR! SNAP! Three huge jaws snap at you!");
-              sparks(V(p.x, 1.5, p.z), 16777215, 12, 3);
+              sparks(V(p2.x, 1.5, p2.z), 16777215, 12, 3);
             }
           }
         }
@@ -60820,7 +62536,7 @@ void main() {
           }
         } }))] });
       } });
-      B.thing({ x: 0, z: -6, r: 2, label: "TRAPDOOR", use(p, t) {
+      B.thing({ x: 0, z: -6, r: 2, label: "TRAPDOOR", use(p2, t) {
         if (sleep <= 0) {
           toast("You cannot get near it - the dog is awake!");
           return;
@@ -60837,12 +62553,12 @@ void main() {
       } });
       W2.hints = ["The harp in the corner... touch its heart and listen.", "Play the same notes on the strings, in the same order.", "When the dog sleeps, open the trapdoor behind it."];
       function snare() {
-        W2.players.forEach((p, i2) => {
-          p.x = (i2 - 0.5) * 1.2;
-          p.z = -40;
-          p.y = 0;
+        W2.players.forEach((p2, i2) => {
+          p2.x = (i2 - 0.5) * 1.2;
+          p2.z = -40;
+          p2.y = 0;
         });
-        W2.spawn = W2.players.map((p) => V(p.x, 0, p.z));
+        W2.spawn = W2.players.map((p2) => V(p2.x, 0, p2.z));
         sc3().fog = new Fog(132098, 6, 22);
         const pit = B.room({ x: 0, z: -40, w: 14, d: 14, h: 8, floorM: M("dirt", { rep: [4, 4] }), wallM: M("stone", { rep: [4, 2], t: { moss: 1 } }), ceilM: mat(328965), occ: true, gaps: { n: [[0, 2.4, 3]] } });
         const vm = new MeshStandardMaterial({ color: 2771482, roughness: 0.7, emissive: 662020 });
@@ -60864,15 +62580,15 @@ void main() {
         const roots = [];
         W2.upd.push((t, dt) => {
           if (isDone("snare")) return;
-          for (const p of W2.players) {
-            const mv = p.lastI && Math.hypot(p.lastI.x, p.lastI.y) > 0.2;
-            p.grip = Math.max(0, Math.min(1, (p.grip || 0) + (mv ? dt * 0.35 : -dt * 0.6)));
-            p.slow = 1 - p.grip * 0.9;
-            if (p.grip > 0.95 && !p.tg) {
-              p.tg = 1;
+          for (const p2 of W2.players) {
+            const mv = p2.lastI && Math.hypot(p2.lastI.x, p2.lastI.y) > 0.2;
+            p2.grip = Math.max(0, Math.min(1, (p2.grip || 0) + (mv ? dt * 0.35 : -dt * 0.6)));
+            p2.slow = 1 - p2.grip * 0.9;
+            if (p2.grip > 0.95 && !p2.tg) {
+              p2.tg = 1;
               toast("The vines squeeze tighter the more you struggle!");
             }
-            if (p.grip < 0.2) p.tg = 0;
+            if (p2.grip < 0.2) p2.tg = 0;
           }
         });
         const pg = new Group();
@@ -60880,9 +62596,9 @@ void main() {
         pg.position.set(5, 0.05, -44);
         W2.root.add(pg);
         W2.upd.push(() => {
-          pg.visible = W2.players.some((p) => p.lumos && Math.hypot(p.x - 5, p.z + 44) < 4);
+          pg.visible = W2.players.some((p2) => p2.lumos && Math.hypot(p2.x - 5, p2.z + 44) < 4);
         });
-        B.thing({ x: 5, z: -44, r: 1.4, label: "TORN PAGE", cond: () => pg.visible, use(p, t) {
+        B.thing({ x: 5, z: -44, r: 1.4, label: "TORN PAGE", cond: () => pg.visible, use(p2, t) {
           t.off = true;
           W2.root.remove(pg);
           panel("<h2>A torn page</h2><p><i>...Devil's Snare loves the damp and the dark. It hates light and heat. To make fire: INCENDIO...</i></p>");
@@ -60908,9 +62624,9 @@ void main() {
             r.children[0].material.emissive.set(2097152);
             if (roots.every((q) => q.burnt)) {
               done("snare");
-              W2.players.forEach((p) => {
-                p.slow = 1;
-                p.grip = 0;
+              W2.players.forEach((p2) => {
+                p2.slow = 1;
+                p2.grip = 0;
               });
               vines.forEach((q) => {
                 q.v.visible = false;
@@ -60952,8 +62668,8 @@ void main() {
           for (const q of keysG) {
             if (q.got) continue;
             q.v.add(V(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(dt * 6));
-            for (const p of W2.players) {
-              const d = q.k.position.clone().sub(V(p.x, p.y + 1, p.z));
+            for (const p2 of W2.players) {
+              const d = q.k.position.clone().sub(V(p2.x, p2.y + 1, p2.z));
               if (d.length() < 4) q.v.addScaledVector(d.normalize(), dt * (q.real ? 14 : 3));
             }
             q.v.clampLength(0, q.real ? 7 : 4);
@@ -60968,16 +62684,16 @@ void main() {
             q.k.lookAt(P2.clone().add(q.v));
             q.k.userData["w1"].rotation.y = Math.sin(t * 40 + q.i) * 0.8;
             q.k.userData["w-1"].rotation.y = -Math.sin(t * 40 + q.i) * 0.8;
-            for (const p of W2.players) {
-              if (P2.distanceTo(V(p.x, p.y + 1, p.z)) < 1.2 && p.br) {
+            for (const p2 of W2.players) {
+              if (P2.distanceTo(V(p2.x, p2.y + 1, p2.z)) < 1.2 && p2.br) {
                 if (q.real) {
                   q.got = 1;
                   W2.root.remove(q.k);
                   giveItem("key" + q.i, q.i ? "Silver key" : "Old key with a bent blue wing", "\u{1F5DD}\uFE0F");
                   sfx("win");
                   if (keysG.filter((k) => k.real).every((k) => k.got)) toast("Got it! Now - the door!");
-                } else if (!p.bit || W2.t - p.bit > 1.2) {
-                  p.bit = W2.t;
+                } else if (!p2.bit || W2.t - p2.bit > 1.2) {
+                  p2.bit = W2.t;
                   sfx("bad");
                   toast("Wrong key! It bites your hand and flies away!");
                   q.v.multiplyScalar(-2);
@@ -60986,35 +62702,35 @@ void main() {
             }
           }
         });
-        const brooms = W2.players.map((p, i2) => {
+        const brooms = W2.players.map((p2, i2) => {
           const b = P.broom(W2.root, -6 + i2 * 1.2, 1, KZ + 7);
           b.rotation.z = 1.3;
           return b;
         });
-        const flyK = (p, I, dt, press) => {
-          p.spd = Math.max(2, Math.min(9, (p.spd || 5) + (I.y > 0.3 ? 6 : I.y < -0.3 ? -6 : 0) * dt));
-          p.face -= I.x * 2.2 * dt;
+        const flyK = (p2, I, dt, press) => {
+          p2.spd = Math.max(2, Math.min(9, (p2.spd || 5) + (I.y > 0.3 ? 6 : I.y < -0.3 ? -6 : 0) * dt));
+          p2.face -= I.x * 2.2 * dt;
           const up = (I.jump ? 1 : 0) - (I.run ? 1 : 0);
-          p.x += Math.sin(p.face) * p.spd * dt;
-          p.z += Math.cos(p.face) * p.spd * dt;
-          p.y = Math.max(0.3, Math.min(13, p.y + up * 5 * dt));
-          p.x = Math.max(-7.4, Math.min(7.4, p.x));
-          p.z = Math.max(KZ - 8.4, Math.min(KZ + 8.4, p.z));
-          p.br.position.set(p.x, p.y + 0.75, p.z);
-          p.br.rotation.set(0, p.face + Math.PI / 2, 0);
-          play(p, "air");
-          if (press("use")) useNear(p);
+          p2.x += Math.sin(p2.face) * p2.spd * dt;
+          p2.z += Math.cos(p2.face) * p2.spd * dt;
+          p2.y = Math.max(0.3, Math.min(13, p2.y + up * 5 * dt));
+          p2.x = Math.max(-7.4, Math.min(7.4, p2.x));
+          p2.z = Math.max(KZ - 8.4, Math.min(KZ + 8.4, p2.z));
+          p2.br.position.set(p2.x, p2.y + 0.75, p2.z);
+          p2.br.rotation.set(0, p2.face + Math.PI / 2, 0);
+          play(p2, "air");
+          if (press("use")) useNear(p2);
         };
-        B.thing({ x: -5.4, z: KZ + 7, r: 2.2, label: "BROOMSTICK", use(p) {
-          if (p.br) return;
-          p.br = P.broom(W2.root, 0, 0, 0);
-          p.br.scale.setScalar(1.5);
-          p.fly = flyK;
+        B.thing({ x: -5.4, z: KZ + 7, r: 2.2, label: "BROOMSTICK", use(p2) {
+          if (p2.br) return;
+          p2.br = P.broom(W2.root, 0, 0, 0);
+          p2.br.scale.setScalar(1.5);
+          p2.fly = flyK;
           W2.mode = "fly";
           sfx("whoosh");
           toast("You kick off from the ground! JUMP = up, RUN = down.");
         } });
-        B.thing({ x: 0, z: KZ - 7.6, y0: 0, r: 2.4, label: "THE DOOR", use(p) {
+        B.thing({ x: 0, z: KZ - 7.6, y0: 0, r: 2.4, label: "THE DOOR", use(p2) {
           inspect({ title: "The Locked Door", pos: [0, 1.8, KZ - 5.4], look: [0, 1.6, KZ - 8.8], fov: 40, text: two ? "Two big old keyholes. Around one: flakes of BLUE paint. Around the other: flakes of SILVER." : "A big old keyhole. Around it, tiny flakes of BLUE paint, as if a blue-winged key has been here before.", hots: () => kh.map(([x2, c], i2) => ({ p: [x2, 1.6, KZ - 8.6], t: hasItem("key" + i2) ? "\u{1F5DD}\uFE0F" : "\u{1F512}", fn() {
             if (hasItem("key" + i2)) {
               takeItem("key" + i2);
@@ -61042,12 +62758,12 @@ void main() {
             }
           } })) });
         } });
-        W2.players.forEach((p, i2) => {
-          p.x = (i2 - 0.5) * 1.4;
-          p.z = KZ + 8.5;
-          p.y = 0;
+        W2.players.forEach((p2, i2) => {
+          p2.x = (i2 - 0.5) * 1.4;
+          p2.z = KZ + 8.5;
+          p2.y = 0;
         });
-        W2.spawn = W2.players.map((p) => V(p.x, 0, p.z));
+        W2.spawn = W2.players.map((p2) => V(p2.x, 0, p2.z));
         W2.camZones = [];
         W2.cam = { dist: 13, h: 9, yaw: 0, pitch: 0.5, fov: 58 };
         W2.hints = ["Look closely at the door before you chase anything.", "Grab a broom from the wall. JUMP flies up, RUN flies down.", "The right key has a bent blue wing" + (two ? " - and its partner a bent silver wing." : ".") + " Wrong keys bite!"];
@@ -61265,33 +62981,42 @@ void main() {
             keepNote("riddle", "The potion riddle", clues);
             panel('<h2>The Riddle</h2><p style="text-align:left">' + clues + "</p>");
           } }, ...bt.map((g, i2) => ({ p: [-2.1 + i2 * 0.7, 1.25 + sizes[i2] * 0.06, PZ - 0.9], t: "" + (i2 + 1), fn() {
-            const a = ANS[i2];
-            if (a === "F") {
-              closeInspect();
-              sfx("win");
-              done("pot");
-              W2.root.remove(black.g);
-              black.b.top = -1;
-              toast("Icy cold runs through your body... you walk straight through the black fire!");
-              duel();
-            } else if (a === "B") {
-              toast("You feel warm... this one would only take you back through the purple fire.");
-              sfx("pick");
-            } else if (a === "S") {
-              closeInspect();
-              sfx("bad");
-              toast("Zzzzz... you fall asleep for a moment. When you wake, the bottle has refilled.");
-              setTint(0.3, 0.3, 0.4);
-              setTimeout(() => setTint(1, 1, 1), 1500);
-            } else toast("Pumpkin juice! Tasty... but nothing happens.");
+            closeInspect();
+            const pl = W2.players[0];
+            const bx = -2.1 + i2 * 0.7;
+            act(pl, [{ go: [bx, PZ - 0.2] }, { face: Math.PI, dur: 0.3 }, { reach: V(bx, 1.25, PZ - 0.9), dur: 0.8 }, { fn(q) {
+              bt[i2].visible = false;
+              holdItem(q, foodMesh("bottle"));
+            }, dur: 0.1 }, ...eatSteps(pl, "bottle", null, 1.6), { fn() {
+              bt[i2].visible = true;
+            }, dur: 0.1 }], { force: true, end: () => {
+              const a = ANS[i2];
+              if (a === "F") {
+                sfx("win");
+                done("pot");
+                W2.root.remove(black.g);
+                black.b.top = -1;
+                toast("Icy cold runs through your body... you walk straight through the black fire!");
+                duel();
+              } else if (a === "B") {
+                toast("You feel warm... this one would only take you back through the purple fire.");
+                sfx("pick");
+              } else if (a === "S") {
+                closeInspect();
+                sfx("bad");
+                toast("Zzzzz... you fall asleep for a moment. When you wake, the bottle has refilled.");
+                setTint(0.3, 0.3, 0.4);
+                setTimeout(() => setTint(1, 1, 1), 1500);
+              } else toast("Pumpkin juice! Tasty... but nothing happens.");
+            } });
           } }))] });
         } });
-        W2.players.forEach((p, i2) => {
-          p.x = (i2 - 0.5) * 1.2;
-          p.z = PZ + 3.5;
-          p.y = 0;
+        W2.players.forEach((p2, i2) => {
+          p2.x = (i2 - 0.5) * 1.2;
+          p2.z = PZ + 3.5;
+          p2.y = 0;
         });
-        W2.spawn = W2.players.map((p) => V(p.x, 0, p.z));
+        W2.spawn = W2.players.map((p2) => V(p2.x, 0, p2.z));
         W2.camZones = [{ x0: -6, x1: 6, z0: PZ - 6, z1: PZ + 6, dist: 9, pitch: 0.75, fov: 50 }];
         W2.hints = ["Read the riddle that lies next to the bottles (the scroll).", "Start with what you KNOW: where can the juices be? What is at the ends?", "From the left: back, sleep, FORWARD, sleep, juice, sleep, juice. Drink number 3."];
       }
@@ -61370,7 +63095,7 @@ void main() {
             W2.upd.splice(W2.upd.indexOf(f), 1);
           }
         });
-        E.hit = (sp, p) => {
+        E.hit = (sp, p2) => {
           if (E.dead) return;
           if (E.shield) {
             if (sp === "expelliarmus") {
@@ -61446,21 +63171,21 @@ void main() {
             q.t += dt;
             q.b.position.addScaledVector(q.dir, dt * 13);
             let gone = q.t > 3;
-            for (const p of W2.players) {
-              if (q.b.position.distanceTo(V(p.x, p.y + 1.2, p.z)) < 0.9) {
+            for (const p2 of W2.players) {
+              if (q.b.position.distanceTo(V(p2.x, p2.y + 1.2, p2.z)) < 0.9) {
                 gone = true;
-                if (p.shield > 0) {
+                if (p2.shield > 0) {
                   sfx("good");
                   toast("PROTEGO! Blocked!");
                 } else {
-                  p.hp -= 25;
+                  p2.hp -= 25;
                   sfx("hit");
-                  p.stun = 0.5;
-                  sparks(V(p.x, 1.2, p.z), 16724e3, 16, 3);
-                  if (p.hp <= 0) {
-                    p.hp = 100;
-                    p.x = (p.i - 0.5) * 1.4;
-                    p.z = DZ + 8;
+                  p2.stun = 0.5;
+                  sparks(V(p2.x, 1.2, p2.z), 16724e3, 16, 3);
+                  if (p2.hp <= 0) {
+                    p2.hp = 100;
+                    p2.x = (p2.i - 0.5) * 1.4;
+                    p2.z = DZ + 8;
                     toast("Knocked out! You wake up at the door...");
                   }
                 }
@@ -61472,13 +63197,13 @@ void main() {
             }
           }
         });
-        W2.players.forEach((p, i2) => {
-          p.hp = 100;
-          p.x = (i2 - 0.5) * 1.4;
-          p.z = DZ + 8;
-          p.y = 0;
+        W2.players.forEach((p2, i2) => {
+          p2.hp = 100;
+          p2.x = (i2 - 0.5) * 1.4;
+          p2.z = DZ + 8;
+          p2.y = 0;
         });
-        W2.spawn = W2.players.map((p) => V(p.x, 0, p.z));
+        W2.spawn = W2.players.map((p2) => V(p2.x, 0, p2.z));
         W2.camZones = [];
         W2.cam = { dist: 12, h: 8, yaw: 0, pitch: 0.62, fov: 56 };
         function win() {
@@ -61535,13 +63260,16 @@ void main() {
     const tap = cyl(R, 0.025, 0.025, 0.35, mat(13158608, { metalness: 0.95, roughness: 0.1 }), 3.05, 1.12, -5.82, 10);
     const sp = box(R, 0.04, 0.04, 0.2, mat(13158608, { metalness: 0.95, roughness: 0.1 }), 3.05, 1.28, -5.72);
     const kt = B.group(2.3, 0.97, -5.6);
+    W.kettleG = kt;
     cyl(kt, 0.1, 0.13, 0.22, mat(14211294, { metalness: 0.85, roughness: 0.2 }), 0, 0.11, 0, 16);
     box(kt, 0.03, 0.12, 0.1, mat(1710618), 0.13, 0.15, 0);
     const ty = B.group(3.75, 0.97, -5.62);
+    W.toasterG = ty;
     box(ty, 0.32, 0.2, 0.18, mat(12070960, { roughness: 0.35 }), 0, 0.1, 0);
     box(ty, 0.22, 0.01, 0.03, mat(1710618), 0, 0.205, -0.04);
     box(ty, 0.22, 0.01, 0.03, mat(1710618), 0, 0.205, 0.04);
     const mw = B.group(5.55, 0.97, -5.58);
+    W.mwOld = mw;
     box(mw, 0.55, 0.33, 0.38, mat(15790318, { roughness: 0.4 }), 0, 0.165, 0);
     box(mw, 0.36, 0.24, 0.01, mat(1712166, { roughness: 0.1 }), -0.06, 0.17, 0.19);
     fruitBowl(1.1, 0.97, -5.55);
@@ -61585,12 +63313,13 @@ void main() {
     for (const s of [-0.55, 0.55]) box(ct, 0.06, 0.85, 0.36, mat(6965802), s, 0.42, 0);
     B.solid(2.5, 5.6, 1.3, 0.4, 0.9);
     const ph = B.group(2.15, 0.89, 5.6);
+    W.phoneG = ph;
     box(ph, 0.22, 0.08, 0.16, mat(15261896), 0, 0.04, 0);
     box(ph, 0.24, 0.05, 0.06, mat(15261896), 0, 0.11, 0);
     put("fprops", "Vase_4", 2.9, 0.89, 5.6, 0, 0.45);
     put("nature2", "Flower_3_Group", 2.9, 1.15, 5.6, 0, 0.25, { cast: false });
     picture(2.5, 1.8, 5.83, Math.PI, 0.9, 0.55);
-    const mir = B.group(0.16, 1.65, 2.9, Math.PI / 2);
+    const mir = B.group(0.16, 1.65, 5.1, Math.PI / 2);
     box(mir, 0.7, 1, 0.04, mat(9071146, { metalness: 0.6, roughness: 0.3 }), 0, 0, 0);
     box(mir, 0.6, 0.9, 0.02, new MeshStandardMaterial({ color: 13161692, metalness: 1, roughness: 0.02 }), 0, 0, 0.025);
     furn("rug_rectangle_stripes_B", 2.2, 3, Math.PI / 2, { s: 0.75 });
@@ -61663,13 +63392,13 @@ void main() {
     if (o.ry) g.rotation.y = o.ry;
     (o.par || W.root).add(g);
     if (o.hidden) g.visible = false;
-    const t = B.thing({ x: o.x, z: o.z, y0: o.y - 1, r: o.r || 1.3, label: o.label || "TAKE", py: 1.2, cond: (p) => (!o.cond || o.cond(p)) && g.visible, use(p) {
+    const t = B.thing({ x: o.x, z: o.z, y0: o.y - 1, r: o.r || 1.3, label: o.label || "TAKE", py: 1.2, cond: (p2) => (!o.cond || o.cond(p2)) && g.visible, use(p2) {
       t.off = true;
       sfx("pick");
       sparks(g.getWorldPosition(V()), 16771232, 18, 2.5);
       const s = g.getWorldPosition(V());
       g.parent.remove(g);
-      o.got && o.got(p, s);
+      o.got && o.got(p2, s);
     } });
     W.upd.push((tt) => {
       if (!t.off && g.visible && !o.still) {
@@ -61688,7 +63417,7 @@ void main() {
     sub: "Uncle Vernon hid your Hogwarts letters all over the house!",
     music: "night",
     seed: 11,
-    intro: [["narr", "Number Four, a quiet street in the Muggle world. It is almost midnight, and something strange is happening..."], ["S", "Did you hear that? Something keeps hooting outside the window!"], ["R", "Owls! Hundreds of owls! And look, there is a present on the table, with our names on it!"]],
+    intro: [["narr", "Privet Drive, in Little Whinging. In the house at number four, where the Dursleys live, it is almost midnight... and something strange is happening."], ["S", "Did you hear that? Something keeps hooting outside the window!"], ["R", "Owls! Hundreds of owls! And look, there is a present on the table, with our names on it!"]],
     build(W2, two) {
       W2.cam = { dist: 9, h: 7, yaw: 0, pitch: 0.95, fov: 52 };
       W2.leash = 14;
@@ -61699,7 +63428,6 @@ void main() {
       const wood = M("wood", { rep: [6, 4] }), wall = M("wallpaper", { rep: [5, 1], t: { bg: "#b8a888", st: "rgba(110,80,50,.22)", fl: "rgba(140,50,50,.4)" } }), tile = M("marble", { rep: [6, 4], rough: 0.35 }), car = M("carpet", { rep: [1, 1], t: { bg: "#5a1818", fg: "#c8a040" } });
       B.room({ x: 0, z: 0, w: 18, d: 12, h: 3.2, floorM: wood, wallM: wall, occ: true, gaps: { s: [[5, 1.4]], w: [[4.2, 1.3]] } });
       decorHouse(two);
-      houseFun(two);
       const kfl = mesh(W2.root, new PlaneGeometry(9, 6), tile, 4.5, 0.01, -3, 0, false);
       kfl.rotation.x = -Math.PI / 2;
       const rug = mesh(W2.root, new PlaneGeometry(4, 3), car, -4.5, 0.015, 1, 0, false);
@@ -61741,12 +63469,21 @@ void main() {
       const fr = new Group();
       fr.position.set(7.9, 0, -5.5);
       W2.root.add(fr);
-      box(fr, 1, 2, 0.7, mat(15921904, { roughness: 0.3 }), 0, 1, 0);
+      {
+        const fm = mat(15921904, { roughness: 0.3 }), fi = mat(16448767, { roughness: 0.6 });
+        box(fr, 1, 2, 0.04, fm, 0, 1, -0.33);
+        for (const s of [-0.48, 0.48]) box(fr, 0.04, 2, 0.7, fm, s, 1, 0);
+        box(fr, 1, 0.06, 0.7, fm, 0, 1.97, 0);
+        box(fr, 1, 0.12, 0.7, fm, 0, 0.06, 0);
+        box(fr, 0.9, 1.84, 0.01, fi, 0, 1, -0.3);
+      }
       const frd = new Group();
       frd.position.set(-0.5, 0, 0.36);
       fr.add(frd);
       box(frd, 1, 1.98, 0.05, mat(15263974, { roughness: 0.3 }), 0.5, 1, 0);
       B.solid(7.9, -5.5, 1, 0.7, 2);
+      W2.fridgeG = { fr, frd };
+      houseFun(two);
       P.table(4, -2.6, 1.8, 1, 0.78, mat(8016948, { roughness: 0.6 }));
       for (const [cx, cz, r] of [[3.2, -1.8, Math.PI], [4.8, -1.8, Math.PI], [3.2, -3.4, 0], [4.8, -3.4, 0]]) P.chair(cx, cz, r);
       const cake = new Group();
@@ -61778,7 +63515,7 @@ void main() {
       });
       W2.camZones = [{ x0: 0, x1: 9, z0: -6, z1: 0, yaw: 0.55, dist: 8, pitch: 0.8, fov: 50 }, { x0: 0, x1: 9, z0: 0, z1: 6, yaw: -0.35, dist: 7, pitch: 0.6, fov: 52 }, { x0: -9, x1: -6, z0: -6, z1: 0, yaw: -0.7, dist: 7.5, pitch: 0.75 }];
       W2.noCast = true;
-      W2.players.forEach((p) => p.wand.visible = false);
+      W2.players.forEach((p2) => p2.wand.visible = false);
       const gift = new Group();
       gift.position.set(-4.5, 0.46, 1);
       W2.root.add(gift);
@@ -61789,19 +63526,34 @@ void main() {
       gg.position.y = 0.5;
       gift.add(gg);
       goal("gift", "Something with your names on it...");
-      B.thing({ x: -4.5, z: 1, r: 1.6, label: "OPEN THE PRESENT", use(p, t) {
+      B.thing({ x: -4.5, z: 1, r: 1.6, label: "OPEN THE PRESENT", raw: true, use(p2, t) {
         t.off = true;
-        sfx("win");
-        lid.position.y = 1.2;
-        lid.rotation.z = 0.6;
-        sparks(V(-4.5, 1, 1), 16771232, 40, 4);
-        gift.remove(gg);
-        W2.players.forEach((q) => {
-          q.wand.visible = true;
-        });
-        W2.noCast = false;
-        done("gift");
-        talk([["narr", two ? "Two wands, wrapped in purple silk. A tiny card says only one word: LUMOS. And a letter H." : "A wand, wrapped in purple silk. A tiny card says only one word: LUMOS. And a letter H."], ["S", "Wait... I saw a letter with my name on it this morning. Uncle Vernon snatched it and ran around the house with it!"], ["R", "He hid it. Maybe more than one..."]], () => startHunt());
+        act(p2, [
+          ...approach(p2, -4.5, 1, 0.75),
+          { reach: V(-4.62, 0.95, 1), reach2: V(-4.38, 0.95, 1), dur: 0.6 },
+          { reach: () => lid.getWorldPosition(V()).add(V(-0.12, 0.05, 0)), reach2: () => lid.getWorldPosition(V()).add(V(0.12, 0.05, 0)), dur: 1, tween: { dur: 1, f(k) {
+            lid.position.set(0.55 * k, 0.43 + 0.35 * Math.sin(k * Math.PI), 0.1 * k);
+            lid.rotation.z = -0.25 * Math.sin(k * Math.PI);
+          } }, fn() {
+            sfx("pick");
+          } },
+          { fn() {
+            lid.position.set(0.62, -0.02, 0.1);
+            lid.rotation.set(0, 0.3, 0);
+            sparks(V(-4.5, 0.9, 1), 16771232, 40, 4);
+            gift.remove(gg);
+            sfx("win");
+          }, reach: V(-4.5, 0.6, 1), dur: 0.9 },
+          { fn() {
+            W2.players.forEach((q) => {
+              q.wand.visible = true;
+            });
+          }, reach: V(-4.5, 1.2, 1.3), dur: 0.6 }
+        ], { end() {
+          W2.noCast = false;
+          done("gift");
+          talk([["narr", two ? "Two wands, wrapped in purple silk. A tiny card says only one word: LUMOS. And a letter H." : "A wand, wrapped in purple silk. A tiny card says only one word: LUMOS. And a letter H."], ["S", "Wait... I saw a letter with my name on it this morning. Uncle Vernon snatched it and ran around the house with it!"], ["R", "He hid it. Maybe more than one..."]], () => startHunt());
+        } });
       } });
       const tm = goal;
       let found = 0;
@@ -61814,42 +63566,59 @@ void main() {
           if (found === need) setTimeout(storm, 800);
         };
         const r1 = collectible({ x: -2.7, y: 0.05, z: 2.2, hidden: true, still: 1, got });
-        B.thing({ x: -2.7, z: 2.2, r: 1.4, label: "LIFT THE RUG", use(p, t) {
+        B.thing({ x: -2.7, z: 2.2, r: 1.4, label: "LIFT THE RUG", raw: true, use(p2, t) {
           t.off = true;
-          r1.g.visible = true;
-          rug.position.y = 0.03;
-          sfx("whoosh");
+          act(p2, [...approach(p2, -2.65, 2.35, 0.7), { anim: p2.acts.crouch ? "crouch" : null, reach: V(-2.6, 0.08, 2.4), dur: 1 }, { tween: { dur: 0.8, f(k) {
+            rug.position.y = 0.015 + 0.2 * k;
+            rug.rotation.x = -Math.PI / 2 + 0.12 * k;
+          } }, reach: V(-2.6, 0.35, 2.3), dur: 0.8, fn() {
+            sfx("whoosh");
+          } }, { fn() {
+            r1.g.visible = true;
+          }, dur: 0.4 }, { tween: { dur: 0.6, f(k) {
+            rug.position.y = 0.215 - 0.185 * k;
+            rug.rotation.x = -Math.PI / 2 + 0.12 * (1 - k);
+          } }, dur: 0.6 }]);
         } });
         const r2 = collectible({ x: -4.5, y: 0.75, z: -1.1, hidden: true, got });
-        B.thing({ x: -4.5, z: -0.5, r: 1.5, label: "SEARCH THE SOFA", use(p, t) {
+        B.thing({ x: -4.5, z: -0.5, r: 1.5, label: "SEARCH THE SOFA", raw: true, use(p2, t) {
           t.off = true;
-          r2.g.visible = true;
-          sfx("whoosh");
+          act(p2, [{ go: [-4.5, -0.3] }, { face: Math.PI, dur: 0.3 }, { reach: V(-4.75, 0.62, -1.05), reach2: V(-4.35, 0.62, -1.05), dur: 1.2, fn() {
+            sfx("whoosh");
+          } }, { reach: V(-4.3, 0.58, -1.15), reach2: V(-4.7, 0.58, -1.15), dur: 1.1, fn() {
+            sfx("whoosh");
+          } }, { fn() {
+            r2.g.visible = true;
+          }, reach: V(-4.5, 0.8, -0.8), dur: 0.5 }]);
         } });
-        const r3 = collectible({ x: 7.9, y: 1.3, z: -5.2, hidden: true, got });
-        B.thing({ x: 7.6, z: -4.6, r: 1.5, label: "OPEN THE FRIDGE", use(p, t) {
+        const r3 = collectible({ x: 7.9, y: 1.75, z: -5.25, hidden: true, got });
+        W2.onFridge = () => {
+          if (!r3.off) r3.g.visible = true;
+        };
+        if (Math.abs(frd.rotation.y) > 1) r3.g.visible = true;
+        B.thing({ x: 1.6, z: -4.8, r: 1.4, label: "OPEN THE BREAD BIN", raw: true, use(p2, t) {
           t.off = true;
-          frd.rotation.y = -1.6;
-          r3.g.visible = true;
-          sfx("door");
-        } });
-        B.thing({ x: 1.6, z: -4.8, r: 1.4, label: "BREAD BIN", use(p, t) {
-          t.off = true;
-          bread.scale.y = 0.6;
-          sfx("pick");
-          giveItem("bkey", "Tiny brass key", "\u{1F511}", "Too small for a door...");
-          toast("Stale bread... and something small and shiny under it.");
+          act(p2, [...approach(p2, 1.6, -5.6, 0.75), { reach: V(1.6, 1.3, -5.45), dur: 0.6 }, { tween: { dur: 0.5, f(k) {
+            bread.scale.y = 1 - 0.4 * k;
+          } }, reach: V(1.6, 1.25, -5.6), dur: 0.6, fn() {
+            sfx("pick");
+          } }, { reach: V(1.6, 1.15, -5.6), dur: 1, say: "Stale bread... and something small and shiny under it." }, { fn() {
+            giveItem("bkey", "Tiny brass key", "\u{1F511}", "Too small for a door...");
+          }, dur: 0.2 }]);
         } });
         const r4 = collectible({ x: -3.4, y: 0.35, z: -5.25, hidden: true, got });
-        B.thing({ x: -3.4, z: -4.7, r: 1.3, label: "FIRE SCREEN", use(p, t) {
+        B.thing({ x: -3.4, z: -4.7, r: 1.3, label: "MOVE THE FIRE SCREEN", raw: true, use(p2, t) {
           t.off = true;
-          r4.g.visible = true;
-          sfx("whoosh");
-          toast("Behind the iron fire screen...");
+          act(p2, [...approach(p2, -3.4, -5.25, 0.75), { anim: p2.acts.crouch ? "crouch" : null, reach: V(-3.5, 0.4, -5.2), reach2: V(-3.3, 0.4, -5.2), dur: 1.2, fn() {
+            sfx("whoosh");
+          } }, { fn() {
+            r4.g.visible = true;
+            toast("Behind the iron fire screen...");
+          }, dur: 0.3 }]);
         } });
         const r5 = collectible({ x: -0.6, y: 0.9, z: -5.2, hidden: true, got });
         let clockOpen = false;
-        B.thing({ x: -0.6, z: -4.8, r: 1.4, label: "THE OLD CLOCK", cond: () => !clockOpen, use(p, t) {
+        B.thing({ x: -0.6, z: -4.8, r: 1.4, label: "THE OLD CLOCK", cond: () => !clockOpen, use(p2, t) {
           inspect({ title: "The Grandfather Clock", pos: [-0.6, 1.5, -3.9], look: [-0.6, 1.25, -5.6], fov: 42, text: "Tick... tock... no. It is silent. The hands stopped a long time ago.", hots: () => [{ p: [-0.6, 1.85, -5.35], t: "\u{1F570}\uFE0F", fn() {
             drawHots();
             toast("The hands point straight at one number.");
@@ -61869,17 +63638,17 @@ void main() {
             }
           } }] });
         } });
-        collectible({ x: 8.6, y: 2.35, z: -2.6, r: 1.5, got, cond: (p) => p.y > 0.6, label: "GRAB IT" });
-        const r7 = collectible({ x: 7.4, y: 1, z: -3.6, got, cond: (p) => p.lumos });
+        collectible({ x: 8.6, y: 2.35, z: -2.6, r: 1.5, got, cond: (p2) => p2.y > 0.6, label: "GRAB IT" });
+        const r7 = collectible({ x: 7.4, y: 1, z: -3.6, got, cond: (p2) => p2.lumos });
         W2.upd.push(() => {
           if (r7.off) return;
-          r7.g.visible = W2.players.some((p) => p.lumos && Math.hypot(p.x - 7.4, p.z + 3.6) < 3.5);
+          r7.g.visible = W2.players.some((p2) => p2.lumos && Math.hypot(p2.x - 7.4, p2.z + 3.6) < 3.5);
         });
         if (two) {
           const r8 = collectible({ x: -7.6, y: 0.05, z: 1.6, hidden: true, still: 1, got });
           let lift = {};
-          B.thing({ x: -6.9, z: 1.6, r: 1.6, label: "LIFT THE HEAVY SOFA (TOGETHER!)", use(p, t) {
-            lift[p.i] = W2.t;
+          B.thing({ x: -6.9, z: 1.6, r: 1.6, label: "LIFT THE HEAVY SOFA (TOGETHER!)", raw: true, use(p2, t) {
+            lift[p2.i] = W2.t;
             if (W2.players.every((q) => lift[q.i] && W2.t - lift[q.i] < 1.2)) {
               t.off = true;
               r8.g.visible = true;
@@ -61914,8 +63683,8 @@ void main() {
             const x2 = -4.5 + Math.cos(o.a) * o.r, z = 0.2 + Math.sin(o.a) * o.r * 0.8, y = o.h + Math.sin(t * 2 + o.ph) * 0.6;
             e.position.set(x2, y, z);
             e.rotation.set(Math.sin(t * 3 + o.ph), t * 2, Math.cos(t * 2 + o.ph) * 0.5);
-            for (const p of W2.players) {
-              if (Math.hypot(p.x - x2, p.z - z) < 0.9 && y - p.y < 2.1 && y - p.y > -0.3) {
+            for (const p2 of W2.players) {
+              if (Math.hypot(p2.x - x2, p2.z - z) < 0.9 && y - p2.y < 2.1 && y - p2.y > -0.3) {
                 o.got = 1;
                 W2.root.remove(e);
                 sfx("pick");
@@ -61951,7 +63720,7 @@ void main() {
             }
           });
         }
-        B.thing({ x: 6.5, z: 3.6, r: 1.5, label: "THE LOCK", cond: () => !isDone("code"), use(p) {
+        B.thing({ x: 6.5, z: 3.6, r: 1.5, label: "THE LOCK", cond: () => !isDone("code"), use(p2) {
           if (two && !isDone("trunk")) {
             toast("The trunk will not move. Not for one person...");
             return;
@@ -61977,7 +63746,7 @@ void main() {
             fd2.openIt();
             goal("out", "Someone is waiting outside");
             W2.upd.push(() => {
-              if (!W2.done && W2.players.some((p) => p.z > 5.6 && Math.abs(p.x - 5) < 1.2)) {
+              if (!W2.done && W2.players.some((p2) => p2.z > 5.6 && Math.abs(p2.x - 5) < 1.2)) {
                 done("out");
                 finish();
               }
@@ -62094,8 +63863,8 @@ void main() {
         const [r, c] = seq[si];
         sfx("spark");
         sparks(wp.clone().add(V(0, 0, 0.3)), 16773312, 6, 1);
-        W2.players.forEach((p) => {
-          p.castT = 0.6;
+        W2.players.forEach((p2) => {
+          p2.castT = 0.6;
         });
         if (b.userData.r === r && b.userData.c === c) {
           si++;
@@ -62126,7 +63895,7 @@ void main() {
       } });
       bricks.forEach((b) => {
         const wp = b.getWorldPosition(V());
-        B.target({ x: wp.x, z: wp.z + 0.3, y: wp.y, r: 0.4, range: 9, onSpell(sp, p) {
+        B.target({ x: wp.x, z: wp.z + 0.3, y: wp.y, r: 0.4, range: 9, onSpell(sp, p2) {
           if (isDone("wall")) return;
           const [r, c] = seq[si];
           if (b.userData.r === r && b.userData.c === c) {
@@ -62175,7 +63944,7 @@ void main() {
         const s = i2 % 2 ? 1 : -1, z = -6 - Math.floor(i2 / 2) * 11;
         shop(s * 7.2, z, s, shopCols[i2], names[i2]);
       }
-      function shop(x2, z, s, col, nm) {
+      function shop(x2, z, s, col, nm2) {
         const g2 = B.group(x2, 0, z, s > 0 ? -Math.PI / 2 : Math.PI / 2);
         const sm = mat(col, { roughness: 0.8 });
         {
@@ -62186,7 +63955,7 @@ void main() {
         }
         box(g2, 8.4, 2.6, 0.2, new MeshStandardMaterial({ color: 1709064, emissive: 16752704, emissiveIntensity: 0.16, roughness: 0.08, metalness: 0.3 }), 0, 1.8, 0.45);
         for (let k = 0; k < 3; k++) box(g2, 0.12, 2.6, 0.24, mat(2759178), -4 + k * 4, 1.8, 0.5);
-        const sg = B.sign(0, 3.6, 0.6, 0, nm, { w: 4, bg: "#1a1208", col: "#f0c860", fs: 44, glow: 0.4 });
+        const sg = B.sign(0, 3.6, 0.6, 0, nm2, { w: 4, bg: "#1a1208", col: "#f0c860", fs: 44, glow: 0.4 });
         g2.add(sg);
         W2.root.remove(sg);
         sg.position.set(0, 3.6, 0.6);
@@ -62296,7 +64065,7 @@ void main() {
       const rg = glow(16773296, 0.8, 0);
       real.add(rg);
       W2.upd.push(() => {
-        rg.material.opacity = W2.players.some((p) => p.lumos && Math.hypot(p.x - 4.5, p.z + 54) < 4) ? 0.9 : 0;
+        rg.material.opacity = W2.players.some((p2) => p2.lumos && Math.hypot(p2.x - 4.5, p2.z + 54) < 4) ? 0.9 : 0;
       });
       B.thing({ x: 4.5, z: -52.6, r: 1.8, label: "SEARCH THE GOLD", cond: () => riddle && !keyG, use() {
         choice("Which key?", "Five keys lie in the gold. " + (W2.lumos ? "One of them shines in the light of your wand!" : "They all look the same in the dark... maybe some light would help?"), ["\u{1F5DD}\uFE0F 1", "\u{1F5DD}\uFE0F 2", "\u{1F5DD}\uFE0F 3", "\u{1F5DD}\uFE0F 4", "\u{1F5DD}\uFE0F 5"], (i2) => {
@@ -62384,8 +64153,8 @@ void main() {
       const signs = ["9", "9", "9\xBD", "10", "10"];
       for (let i2 = 0; i2 < 6; i2++) {
         const z = 6 - i2 * 5.2;
-        const p = B.wallBox(W2.root, 1.4, 4, 1.4, brick, 0, 2, z);
-        pil.push({ z, mesh: p, col: W2.boxes[W2.boxes.length - 1] });
+        const p2 = B.wallBox(W2.root, 1.4, 4, 1.4, brick, 0, 2, z);
+        pil.push({ z, mesh: p2, col: W2.boxes[W2.boxes.length - 1] });
       }
       B.sign(-3.6, 3.6, 9, Math.PI * 0, ["PLATFORM", "9"], { w: 2, bg: "#1a2a5a", col: "#fff", fs: 60 });
       B.sign(3.6, 3.6, 9, 0, ["PLATFORM", "10"], { w: 2, bg: "#1a2a5a", col: "#fff", fs: 60 });
@@ -62426,19 +64195,19 @@ void main() {
       let through = 0;
       const found = /* @__PURE__ */ new Set();
       W2.upd.push(() => {
-        for (const p of W2.players) {
+        for (const p2 of W2.players) {
           for (let k = 0; k < pil.length; k++) {
             const P2 = pil[k];
-            if (Math.abs(p.z - P2.z) < 0.9 && Math.abs(p.x) < 1.25 && p.lastI && Math.hypot(p.lastI.x, p.lastI.y) > 0.5) {
-              if (right.includes(k) && (!two || !found.has(p.i) || true)) {
-                if (!found.has(p.i + "_" + k)) {
-                  found.add(p.i + "_" + k);
-                  found.add(p.i);
+            if (Math.abs(p2.z - P2.z) < 0.9 && Math.abs(p2.x) < 1.25 && p2.lastI && Math.hypot(p2.lastI.x, p2.lastI.y) > 0.5) {
+              if (right.includes(k) && (!two || !found.has(p2.i) || true)) {
+                if (!found.has(p2.i + "_" + k)) {
+                  found.add(p2.i + "_" + k);
+                  found.add(p2.i);
                   sfx("whoosh");
                   sparks(V(0, 1, P2.z), 16773312, 30, 3);
-                  p.x = 0;
-                  p.z = P2.z;
-                  toast((p.i ? "Rotem" : "Shaked") + " walked straight through the wall!");
+                  p2.x = 0;
+                  p2.z = P2.z;
+                  toast((p2.i ? "Rotem" : "Shaked") + " walked straight through the wall!");
                   if (!two || W2.players.every((q) => found.has(q.i))) {
                     if (!isDone("find")) {
                       done("find");
@@ -62446,11 +64215,11 @@ void main() {
                     }
                   } else toast("Now the other one - find the OTHER magic barrier!");
                 }
-              } else if (!p.bonk || W2.t - p.bonk > 1.2) {
-                p.bonk = W2.t;
+              } else if (!p2.bonk || W2.t - p2.bonk > 1.2) {
+                p2.bonk = W2.t;
                 sfx("hit");
-                p.stun = 0.5;
-                p.x += Math.sign(p.x || 1) * 0.8;
+                p2.stun = 0.5;
+                p2.x += Math.sign(p2.x || 1) * 0.8;
                 toast("BONK! That is just a normal wall.");
               }
             }
@@ -62486,7 +64255,7 @@ void main() {
         dm.position.set(door.x, 1.5, door.z);
         W2.root.add(dm);
         W2.upd.push(function f() {
-          if (W2.players.some((p) => Math.hypot(p.x - door.x, p.z - door.z) < 1.6)) {
+          if (W2.players.some((p2) => Math.hypot(p2.x - door.x, p2.z - door.z) < 1.6)) {
             W2.upd.splice(W2.upd.indexOf(f), 1);
             done("board");
             inside();
@@ -62525,10 +64294,10 @@ void main() {
         gnd.rotation.x = -Math.PI / 2;
         B.light(0, 2.6, -80, 16769200, 10, 10, true);
         W2.spawn = [V(-0.5, 0, -77), V(0.5, 0, -77)];
-        W2.players.forEach((p, i2) => {
-          p.x = W2.spawn[i2].x;
-          p.z = W2.spawn[i2].z;
-          p.y = 0;
+        W2.players.forEach((p2, i2) => {
+          p2.x = W2.spawn[i2].x;
+          p2.z = W2.spawn[i2].z;
+          p2.y = 0;
         });
         W2.cam = { dist: 7, h: 6, yaw: 0, pitch: 0.95, fov: 58 };
         banner2("ON THE HOGWARTS EXPRESS", "", 2.4);
@@ -62548,8 +64317,8 @@ void main() {
               F2.nx -= dt;
               if (F2.nx <= 0 && F2.y <= 0.62) {
                 F2.nx = rnd(0.5, 1.2);
-                const p = W2.players.reduce((a2, b) => Math.hypot(b.x - F2.x, b.z - F2.z) < Math.hypot(a2.x - F2.x, a2.z - F2.z) ? b : a2);
-                const a = Math.atan2(F2.x - p.x, F2.z - p.z) + rnd(-1, 1);
+                const p2 = W2.players.reduce((a2, b) => Math.hypot(b.x - F2.x, b.z - F2.z) < Math.hypot(a2.x - F2.x, a2.z - F2.z) ? b : a2);
+                const a = Math.atan2(F2.x - p2.x, F2.z - p2.z) + rnd(-1, 1);
                 F2.vx = Math.sin(a) * 3;
                 F2.vz = Math.cos(a) * 3;
                 F2.vy = 5;
@@ -62564,7 +64333,7 @@ void main() {
               F2.x = Math.max(-2.6, Math.min(2.6, F2.x + (F2.vx || 0) * dt));
               F2.z = Math.max(-84.2, Math.min(-75.8, F2.z + (F2.vz || 0) * dt));
               fr.position.set(F2.x, F2.y, F2.z);
-              for (const p of W2.players) if (Math.hypot(p.x - F2.x, p.z - F2.z) < 0.7 && Math.abs(p.y + 0.6 - F2.y) < 1) {
+              for (const p2 of W2.players) if (Math.hypot(p2.x - F2.x, p2.z - F2.z) < 0.7 && Math.abs(p2.y + 0.6 - F2.y) < 1) {
                 F2.got = 1;
                 W2.root.remove(fr);
                 sfx("pick");
@@ -62663,11 +64432,11 @@ void main() {
     const r = Math.hypot(x2, z + 60);
     h += smt(380, 520, r) * 80 * (0.6 + fbm(x2 * 2, z * 2));
     for (const k in PLACES) {
-      const p = PLACES[k];
-      const d = Math.hypot(x2 - p.x, z - p.z);
-      if (d < p.r + 40) {
-        const m = 1 - smt(p.r, p.r + 40, d);
-        h = h * (1 - m) + p.h * m;
+      const p2 = PLACES[k];
+      const d = Math.hypot(x2 - p2.x, z - p2.z);
+      if (d < p2.r + 40) {
+        const m = 1 - smt(p2.r, p2.r + 40, d);
+        h = h * (1 - m) + p2.h * m;
       }
     }
     const ld = Math.hypot(x2 - LAKE.x, z - LAKE.z);
@@ -62694,8 +64463,8 @@ void main() {
   }
   function landH0(x2, z) {
     for (const k in PLACES) {
-      const p = PLACES[k];
-      if (Math.hypot(x2 - p.x, z - p.z) < p.r) return p.h;
+      const p2 = PLACES[k];
+      if (Math.hypot(x2 - p2.x, z - p2.z) < p2.r) return p2.h;
     }
     return fbm(x2, z) * 14 - 2;
   }
@@ -62849,8 +64618,8 @@ void main() {
       const free = (x2, z, r = 6) => {
         if (onRoad(x2, z, 6)) return false;
         for (const k in PLACES) {
-          const p = PLACES[k];
-          if (Math.hypot(x2 - p.x, z - p.z) < p.r * 0.9) return false;
+          const p2 = PLACES[k];
+          if (Math.hypot(x2 - p2.x, z - p2.z) < p2.r * 0.9) return false;
         }
         if (Math.hypot(x2 - LAKE.x, z - LAKE.z) < LAKE.r + 8) return false;
         if (RAIL.some((a, i2) => i2 < RAIL.length - 1 && segD(x2, z, a, RAIL[i2 + 1]) < 6)) return false;
@@ -62933,8 +64702,8 @@ void main() {
         for (let i2 = 0; i2 < NG; i2++) off.push([rnd(-AREA, AREA), rnd(-AREA, AREA), rnd(0, TAU), rnd(0.7, 1.5)]);
         W2.upd.push((t) => {
           if (gm.userData.sh) gm.userData.sh.uniforms.uT.value = t;
-          const p = W2.players[0];
-          const nx = Math.round(p.x / 16) * 16, nz = Math.round(p.z / 16) * 16;
+          const p2 = W2.players[0];
+          const nx = Math.round(p2.x / 16) * 16, nz = Math.round(p2.z / 16) * 16;
           if (nx === cx && nz === cz) return;
           cx = nx;
           cz = nz;
@@ -63001,8 +64770,8 @@ void main() {
         const pillar = new Mesh(new CylinderGeometry(1.2, 1.2, 90, 16, 1, true), new MeshBasicMaterial({ map: glowTex(), color: 16767088, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false, side: DoubleSide }));
         pillar.position.set(x2, ground(x2, z) + 45, z);
         W2.root.add(pillar);
-        const t = B.thing({ x: x2, z, y0: ground(x2, z), r: 3, label, py: 2.6, use(p) {
-          ctx2.enter(q, p);
+        const t = B.thing({ x: x2, z, y0: ground(x2, z), r: 3, label, py: 2.6, use(p2) {
+          ctx2.enter(q, p2);
         } });
         W2.upd.push((tt) => {
           const st = ctx2.state(q);
@@ -63165,15 +64934,15 @@ void main() {
       court.rotation.x = -Math.PI / 2;
       const sm = M("stone", { rep: [3, 3] });
       const doors = [["THE GREAT HALL", 4, 0, -25], ["THE DUNGEONS", 5, -46, -10], ["THE CHARMS CORRIDOR", 6, 46, -10], ["GRYFFINDOR TOWER & THE LIBRARY", 8, -30, -25], ["THE THIRD-FLOOR CORRIDOR", 9, 30, -25]];
-      for (const [nm, q, dx, dz2] of doors) {
+      for (const [nm2, q, dx, dz2] of doors) {
         const x2 = Cs.x + dx, z = Cs.z + dz2;
         const gg = B.group(x2, cy, z, dx < -40 ? Math.PI / 2 : dx > 40 ? -Math.PI / 2 : 0);
         box(gg, 6, 9, 2, sm, 0, 4.5, -1);
         const arch = box(gg, 3.2, 5, 0.3, mat(2759184, { roughness: 0.6 }), 0, 2.5, 0.1);
         mesh(gg, new TorusGeometry(1.6, 0.2, 8, 16, Math.PI), mat(13213760, { metalness: 0.8 }), 0, 5, 0.2);
-        B.sign(x2 + (dx < -40 ? 1.3 : dx > 40 ? -1.3 : 0), cy + 7.4, z + (Math.abs(dx) > 40 ? 0 : 1.3), dx < -40 ? Math.PI / 2 : dx > 40 ? -Math.PI / 2 : 0, [nm], { w: 4.6, bg: "#2a1a10", col: "#f0c860", fs: 40 });
+        B.sign(x2 + (dx < -40 ? 1.3 : dx > 40 ? -1.3 : 0), cy + 7.4, z + (Math.abs(dx) > 40 ? 0 : 1.3), dx < -40 ? Math.PI / 2 : dx > 40 ? -Math.PI / 2 : 0, [nm2], { w: 4.6, bg: "#2a1a10", col: "#f0c860", fs: 40 });
         B.torch(x2 + (Math.abs(dx) > 40 ? 0 : -2.4), cy + 3, z + (Math.abs(dx) > 40 ? 2.4 : 0.8), dx < -40 ? Math.PI / 2 : dx > 40 ? -Math.PI / 2 : 0, { light: false });
-        portal(x2 + (dx < -40 ? 2.5 : dx > 40 ? -2.5 : 0), z + (Math.abs(dx) > 40 ? 0 : 2.5), nm, q, { locked: nm });
+        portal(x2 + (dx < -40 ? 2.5 : dx > 40 ? -2.5 : 0), z + (Math.abs(dx) > 40 ? 0 : 2.5), nm2, q, { locked: nm2 });
       }
       for (const s of [-1, 1]) {
         box(W2.root, 2, 7, 70, sm, Cs.x + s * 60, cy + 3.5, Cs.z + 10);
@@ -63244,23 +65013,23 @@ void main() {
       }
       W2.circles.push({ x: wl.x, z: wl.z, r: 1.8 });
       W2.upd.push((t, dt) => {
-        const near = W2.players.some((p) => Math.hypot(p.x - wl.x, p.z - wl.z) < 11);
+        const near = W2.players.some((p2) => Math.hypot(p2.x - wl.x, p2.z - wl.z) < 11);
         arms.forEach((a, i2) => {
           a.rotation.y += dt * (near ? 2.4 : 0.15);
           a.rotation.z = Math.sin(t * (near ? 4 : 0.6) + i2) * (near ? 0.5 : 0.08);
         });
-        if (near) for (const p of W2.players) {
-          const d = Math.hypot(p.x - wl.x, p.z - wl.z);
-          if (d < 8.5 && (!p.wh || W2.t - p.wh > 1.3)) {
-            p.wh = W2.t;
+        if (near) for (const p2 of W2.players) {
+          const d = Math.hypot(p2.x - wl.x, p2.z - wl.z);
+          if (d < 8.5 && (!p2.wh || W2.t - p2.wh > 1.3)) {
+            p2.wh = W2.t;
             const k = 9 - d;
-            p.x += (p.x - wl.x) / d * k;
-            p.z += (p.z - wl.z) / d * k;
-            p.vy = 7;
-            p.ground = false;
-            p.stun = 0.5;
+            p2.x += (p2.x - wl.x) / d * k;
+            p2.z += (p2.z - wl.z) / d * k;
+            p2.vy = 7;
+            p2.ground = false;
+            p2.stun = 0.5;
             sfx("hit");
-            sparks(V(p.x, p.y + 1, p.z), 9071162, 14, 3);
+            sparks(V(p2.x, p2.y + 1, p2.z), 9071162, 14, 3);
             toast(["WHACK! The Whomping Willow hits you!", "The tree does NOT like visitors!", "SMACK! Right on the bottom!"][Math.floor(Math.random() * 3)]);
           }
         }
@@ -63303,7 +65072,7 @@ void main() {
           cg2.rotation.y = t2 * 1.5;
           cg2.position.y = y + Math.sin(t2 * 2 + i2) * 0.2;
         });
-        const t = B.thing({ x: x2, z, y0: y - 1.3, r: 1.8, label: "A CHOCOLATE FROG CARD", use(p, tt) {
+        const t = B.thing({ x: x2, z, y0: y - 1.3, r: 1.8, label: "A CHOCOLATE FROG CARD", use(p2, tt) {
           tt.off = true;
           W2.root.remove(cg2);
           ctx2.gotCard(i2);
@@ -63312,7 +65081,7 @@ void main() {
           banner2("\u{1F438} FAMOUS WIZARD CARD", n + "  (" + ctx2.cards().length + " of " + CARDS.length + ")", 2.4);
         } });
       });
-      W2.robeAt = (p) => p.z < -60;
+      W2.robeAt = (p2) => p2.z < -60;
       decorWorld(PLACES, landH, ROADS);
       W2.camZones = [{ x: Cs.x, z: Cs.z + 5, r: 60, pitch: 0.32, dist: 14, fov: 60 }, { x: L.x, z: L.z, r: 60, pitch: 0.4, dist: 12, fov: 58 }];
       W2.hints = ["A golden pillar of light shows where your next adventure is waiting.", "Press the QUESTS button to see your quest log and travel quickly to places you have visited.", "Chocolate Frog cards are hidden all over the world. Explore!"];
@@ -63424,7 +65193,7 @@ void main() {
       if (SAVE.lv === q) return "next";
       return SAVE.done[QUEST[q].n] || q < SAVE.lv ? "done" : "locked";
     },
-    enter(q, p) {
+    enter(q, p2) {
       if (q === 9 && SAVE.lv >= 10 && !SAVE.done[QUEST[10].n]) q = 10;
       const st = ctx.state(q);
       if (st === "locked") {
@@ -63432,7 +65201,7 @@ void main() {
         toast("It is locked. Not yet...");
         return;
       }
-      if (W.two && W.players.some((o) => Math.hypot(o.x - p.x, o.z - p.z) > 8)) {
+      if (W.two && W.players.some((o) => Math.hypot(o.x - p2.x, o.z - p2.z) > 8)) {
         toast("Wait for your brother - go in together!");
         return;
       }
@@ -63456,11 +65225,11 @@ void main() {
     W.S = SAVE;
     startLevel(Object.assign({}, OW, { robe: SAVE.lv >= 3 }), mode === 2, null, ctx);
     W.spawn = ctx.spawn.map((s) => V(s.x, W.floor(s.x, s.z) + 0.2, s.z));
-    W.players.forEach((p, i2) => {
+    W.players.forEach((p2, i2) => {
       const s = W.spawn[i2];
-      p.x = s.x;
-      p.z = s.z;
-      p.y = s.y;
+      p2.x = s.x;
+      p2.z = s.z;
+      p2.y = s.y;
     });
     $("lvname").textContent = "The Wizarding World";
     $("menu").textContent = "\u{1F4DC} QUESTS";
@@ -63468,6 +65237,11 @@ void main() {
     W.S = SAVE;
     W.act = null;
     placeActs(SAVE, SAVE.lv, enterAct);
+    try {
+      placeBoulders(SAVE, addGold);
+    } catch (e) {
+      console.warn(e);
+    }
     applyLooks(SAVE);
     setTimeout(() => fade(false), 300);
     playMusic("wonder");
@@ -63478,11 +65252,11 @@ void main() {
   function placeName(x2, z) {
     let b = "The Wizarding World", bd = 1e9;
     for (const k in PLACES) {
-      const p = PLACES[k];
-      const d = Math.hypot(x2 - p.x, z - p.z);
-      if (d < p.r + 40 && d < bd) {
+      const p2 = PLACES[k];
+      const d = Math.hypot(x2 - p2.x, z - p2.z);
+      if (d < p2.r + 40 && d < bd) {
         bd = d;
-        b = p.n;
+        b = p2.n;
       }
     }
     return b;
@@ -63569,7 +65343,7 @@ void main() {
       return '<div style="text-align:left;margin:6px 0;' + (i2 === SAVE.lv ? "font-weight:bold" : "opacity:" + (i2 < SAVE.lv ? 0.8 : 0.45)) + '">' + st + " " + (i2 <= SAVE.lv ? Q.n + ' <i style="font-size:15px">- ' + Q.where + "</i>" : "???") + "</div>";
     }).join("");
     const spots = [["Little Whinging", [-40, 300], 0], ["London", [-170, 100], 1], ["Hogsmeade", [160, -136], 3], ["Hogwarts", [0, -400], 4], ["Quidditch Pitch", [230, -386], 8], ["Hagrid's Hut", [-140, -322], 4]].filter((s) => s[2] <= SAVE.lv);
-    panel("<h2>\u{1F4DC} Quest Log</h2><p><b>" + (QUEST[SAVE.lv] ? QUEST[SAVE.lv].tip : "You have finished every quest of Year One! Explore and find all the cards.") + "</b></p>" + rows + "<p>\u{1F438} Chocolate Frog cards: " + SAVE.cards.length + " / 20 &nbsp; \u{1FA99} Galleons: " + (SAVE.gold || 0) + " &nbsp; \u{1F4DA} Books: " + (SAVE.books || []).length + " / " + (LIBRARY.length + RESTRICTED.length) + " &nbsp; \u{1F3C6} Cup wins: " + (SAVE.cup || []).length + " / 3 &nbsp; \u{1F47B} Ghosts: " + (SAVE.ghosts || []).length + " / 4 &nbsp; \u{1F52D} Stars: " + (SAVE.stars || []).length + " / 4" + (SAVE.dragon ? " &nbsp; \u{1F409} Norbert" : "") + "</p>" + (SAVE.best ? "<p><small>" + [SAVE.best.fly ? "\u{1F9F9} Flying " + SAVE.best.fly.toFixed(1) + "s" : "", SAVE.best.charms ? "\u{1FAB6} Charms " + SAVE.best.charms : "", SAVE.best.dada ? "\u26A1 Defence " + SAVE.best.dada : "", SAVE.best.herb ? "\u{1F331} Herbology " + SAVE.best.herb.toFixed(0) + "s" : "", SAVE.best.cart ? "\u{1F6D2} Cart " + SAVE.best.cart + " coins" : "", SAVE.best.snap ? "\u{1F4A5} Snap " + SAVE.best.snap : ""].filter(Boolean).join(" &nbsp; ") + "</small></p>" : "") + '<h2 style="font-size:18px">\u{1F393} Activities - go any time:</h2><div class="opts">' + ACT_SPOTS.map((a, i2) => '<button class="pbtn" data-a="' + i2 + '" ' + (SAVE.lv >= a[3] ? "" : 'disabled style="opacity:.4"') + ">" + ACTS[a[0]].ico + " " + ACTS[a[0]].name + (SAVE.lv >= a[3] ? "" : "<br><small>\u{1F512} later</small>") + "</button>").join("") + '</div><h2 style="font-size:18px">\u{1F4BE} Save your game</h2><div class="opts">' + [1, 2, 3].map((n) => {
+    panel("<h2>\u{1F4DC} Quest Log</h2><p><b>" + (QUEST[SAVE.lv] ? QUEST[SAVE.lv].tip : "You have finished every quest of Year One! Explore and find all the cards.") + "</b></p>" + rows + "<p>\u{1F438} Chocolate Frog cards: " + SAVE.cards.length + " / 20 &nbsp; \u{1FA99} Galleons: " + (SAVE.gold || 0) + " &nbsp; \u{1F4DA} Books: " + (SAVE.books || []).length + " / " + (LIBRARY.length + RESTRICTED.length) + " &nbsp; \u{1F3C6} Cup wins: " + (SAVE.cup || []).length + " / 3 &nbsp; \u{1F47B} Ghosts: " + (SAVE.ghosts || []).length + " / 4 &nbsp; \u{1F52D} Stars: " + (SAVE.stars || []).length + " / 4" + (SAVE.dragon ? " &nbsp; \u{1F409} Norbert" : "") + '</p><p style="text-align:left"><b>\u2728 Magic for two</b> (cast on each other in the 2-player game):<br>' + Object.keys(JINX).map((k) => (W.spells.includes(k) ? "\u2705 " : "\u{1F512} ") + JINX[k].ico + " " + JINX[k].n + (W.spells.includes(k) ? "" : " <small>- learn it in " + TEACH[k] + "</small>")).join("<br>") + "<br>" + (SAVE.twin ? "\u2705" : "\u{1F512}") + " \u{1FAB6}\u{1FAB6} Twin Leviosa" + (SAVE.twin ? " - " + (SAVE.boulders || []).length + " / 5 boulders lifted" : " <small>- learn it from a library book</small>") + "</p>" + (SAVE.best ? "<p><small>" + [SAVE.best.fly ? "\u{1F9F9} Flying " + SAVE.best.fly.toFixed(1) + "s" : "", SAVE.best.charms ? "\u{1FAB6} Charms " + SAVE.best.charms : "", SAVE.best.dada ? "\u26A1 Defence " + SAVE.best.dada : "", SAVE.best.herb ? "\u{1F331} Herbology " + SAVE.best.herb.toFixed(0) + "s" : "", SAVE.best.cart ? "\u{1F6D2} Cart " + SAVE.best.cart + " coins" : "", SAVE.best.snap ? "\u{1F4A5} Snap " + SAVE.best.snap : ""].filter(Boolean).join(" &nbsp; ") + "</small></p>" : "") + '<h2 style="font-size:18px">\u{1F393} Activities - go any time:</h2><div class="opts">' + ACT_SPOTS.map((a, i2) => '<button class="pbtn" data-a="' + i2 + '" ' + (SAVE.lv >= a[3] ? "" : 'disabled style="opacity:.4"') + ">" + ACTS[a[0]].ico + " " + ACTS[a[0]].name + (SAVE.lv >= a[3] ? "" : "<br><small>\u{1F512} later</small>") + "</button>").join("") + '</div><h2 style="font-size:18px">\u{1F4BE} Save your game</h2><div class="opts">' + [1, 2, 3].map((n) => {
       const j = slotInfo(mode, solo, n);
       return '<button class="pbtn" data-s="' + n + '">Slot ' + n + "<br><small>" + (j ? "saved " + when(j.t) : "empty") + "</small></button>";
     }).join("") + '</div><h2 style="font-size:18px">\u2728 Floo Powder - travel to:</h2><div class="opts">' + spots.map((s, i2) => '<button class="pbtn" data-t="' + i2 + '">' + s[0] + "</button>").join("") + "</div>", (el) => {
@@ -63747,8 +65521,8 @@ void main() {
   })();
   (async () => {
     $("lbar").style.width = "5%";
-    await loadAll((p) => {
-      $("lbar").style.width = p * 100 + "%";
+    await loadAll((p2) => {
+      $("lbar").style.width = p2 * 100 + "%";
     });
     $("load").classList.add("hide");
     window.__ready = 1;
