@@ -54637,7 +54637,7 @@ void main() {
   function learn(id) {
     if (!W.spells.includes(id)) {
       W.spells.push(id);
-      banner2("NEW SPELL: " + SPELLS[id].n, SPELLS[id].ico + "  " + SPELLS[id].d, 3.5);
+      banner("NEW SPELL: " + SPELLS[id].n, SPELLS[id].ico + "  " + SPELLS[id].d, 3.5);
       sfx("win");
       saveProg();
     }
@@ -54971,15 +54971,15 @@ void main() {
     setTimeout(() => d.classList.add("out"), 2600);
     setTimeout(() => d.remove(), 3300);
   }
-  function banner2(a, b, t = 2.6) {
+  function banner(a, b, t = 2.6) {
     const e = $("banner");
     e.innerHTML = "<b>" + a + "</b>" + (b ? "<span>" + b + "</span>" : "");
     e.classList.remove("hide");
     e.style.animation = "none";
     void e.offsetWidth;
     e.style.animation = "";
-    clearTimeout(banner2.t);
-    banner2.t = setTimeout(() => e.classList.add("hide"), t * 1e3);
+    clearTimeout(banner.t);
+    banner.t = setTimeout(() => e.classList.add("hide"), t * 1e3);
   }
   var TALK = [];
   var talking = null;
@@ -56447,7 +56447,7 @@ void main() {
     W.bag = [];
     drawBag();
     $("lvname").textContent = L.name;
-    banner2(L.name, L.sub, 4);
+    banner(L.name, L.sub, 4);
     if (L.intro) setTimeout(() => talk(L.intro), 900);
   }
   function finish() {
@@ -58693,13 +58693,13 @@ void main() {
       const cl = F2.clips || [];
       const find = (re) => cl.find((c) => re.test(c.name));
       const walk = find(/walk/i), idle = find(/idle|eat/i) || cl[0];
-      let act2 = null;
+      let curA = null;
       const play2 = (c) => {
-        if (!c || act2 === c) return;
+        if (!c || curA === c) return;
         const a = mx.clipAction(c);
         a.reset().fadeIn(0.4).play();
-        if (act2) mx.clipAction(act2).fadeOut(0.4);
-        act2 = c;
+        if (curA) mx.clipAction(curA).fadeOut(0.4);
+        curA = c;
       };
       const st = { x: x2, z, tx: x2, tz: z, wait: rnd(1, 5), face: rnd(0, TAU) };
       const C = { x: x2, z, r: 0.9 * s };
@@ -58707,7 +58707,7 @@ void main() {
       const SND = { Horse: ["Neeeigh! It nuzzles my hand.", "Soft nose. It wants an apple!"], Sheep: ["Baaa! So fluffy.", "It just ate my sleeve!"], Pig: ["Oink oink! Muddy, but cute."], Cow: ["Moooo. Big gentle eyes."], Pug: ["Woof! It is licking my face!", "Good dog! Who is a good dog?"] }[n] || ["It likes me!"];
       const T = fun({ x: x2, z, r: 1.9 * s, label: "PET THE " + n.toUpperCase(), use(p2) {
         st.wait = Math.max(st.wait, 6);
-        act2(p2, [...approach(p2, st.x, st.z, 0.9 * s + 0.3), { anim: "pet", dur: 2.4, fn() {
+        act(p2, [...approach(p2, st.x, st.z, 0.9 * s + 0.3), { anim: "pet", dur: 2.4, fn() {
           sfx("pick");
         } }, { fn() {
           say2(p2, SND[Math.floor(Math.random() * SND.length)]);
@@ -59021,7 +59021,7 @@ void main() {
         W.circles.splice(W.circles.indexOf(C), 1);
         S.boulders.push(i2);
         sfx("whoosh");
-        banner2("\u{1FAB6}\u{1FAB6} TWIN LEVIOSA!", "Two wands together lifted the boulder!", 3);
+        banner("\u{1FAB6}\u{1FAB6} TWIN LEVIOSA!", "Two wands together lifted the boulder!", 3);
         let k = 0;
         const y0 = g.position.y;
         W.upd.push(function f(t, dt) {
@@ -59556,7 +59556,7 @@ void main() {
     S.fxP = S.fxP || {};
     S.fxP[i2] = { id, until: Date.now() + secs * 1e3 };
     const f = FX[id];
-    banner2(f.ico + " " + f.n, f.d, 2.6);
+    banner(f.ico + " " + f.n, f.d, 2.6);
     sfx("spark");
     applyLooks(S);
   }
@@ -59851,7 +59851,7 @@ void main() {
         S.best = S.best || {};
         const nb = !best || tm < best;
         if (nb) S.best.fly = tm;
-        banner2(mi + " " + mn + " - " + tm.toFixed(1) + " seconds", nb ? "NEW BEST TIME!" : "Best: " + best.toFixed(1) + "s", 4);
+        banner(mi + " " + mn + " - " + tm.toFixed(1) + " seconds", nb ? "NEW BEST TIME!" : "Best: " + best.toFixed(1) + "s", 4);
         addGold(S, g, "flying lesson");
         ctx2.save();
         talk([["hooch", mn === "GOLD" ? "Outstanding! You fly like a born Seeker!" : "Well done! Practise, and you will be faster next time."]], () => finish());
@@ -59878,7 +59878,7 @@ void main() {
       const mine = W2.house || "gryffindor";
       const opp = HK2.filter((k) => k !== mine && !S.cup.includes(k))[0] || HK2.filter((k) => k !== mine)[Math.floor(Math.random() * 3)];
       const OH = HOUSES[opp], MH = HOUSES[mine];
-      banner2(MH.ico + " " + MH.n + "  vs  " + OH.n + " " + OH.ico, "Quidditch Cup match " + (S.cup.length + 1) + " of 3", 4);
+      banner(MH.ico + " " + MH.n + "  vs  " + OH.n + " " + OH.ico, "Quidditch Cup match " + (S.cup.length + 1) + " of 3", 4);
       const gr = mesh(W2.root, new CircleGeometry(220, 48), M("grass", { rep: [50, 50] }), 0, 0, 0, 0, false);
       gr.rotation.x = -Math.PI / 2;
       stadium();
@@ -59975,11 +59975,11 @@ void main() {
             if (h.s < 0 && QM.qv.z < 0) {
               us += 10;
               sfx("win");
-              banner2("GOAL!", "+10 for " + MH.n, 1.4);
+              banner("GOAL!", "+10 for " + MH.n, 1.4);
             } else if (h.s > 0 && QM.qv.z > 0) {
               them += 10;
               sfx("bad");
-              banner2(OH.n + " SCORE", "+10 for them", 1.4);
+              banner(OH.n + " SCORE", "+10 for them", 1.4);
             } else continue;
             qf.position.set(0, 10, 0);
             QM.qv.set(0, 0, 0);
@@ -59994,7 +59994,7 @@ void main() {
           snitch.s.add(glow(16769120, 1.6, 0.8));
           snitch.s.position.set(0, 12, 0);
           W2.root.add(snitch.s);
-          banner2("THE GOLDEN SNITCH!", "Catch it before their Seeker does!", 3);
+          banner("THE GOLDEN SNITCH!", "Catch it before their Seeker does!", 3);
           sfx("spark");
           goal("snitch", "Catch the Golden Snitch (+150)");
         }
@@ -60026,14 +60026,14 @@ void main() {
           done("match");
           if (!S.cup.includes(opp)) S.cup.push(opp);
           addGold(S, 10, "match won");
-          banner2("\u{1F3C6} " + MH.n + " WINS!", us + " - " + them, 4);
+          banner("\u{1F3C6} " + MH.n + " WINS!", us + " - " + them, 4);
           if (S.cup.length >= 3 && !S.cupWon) {
             S.cupWon = true;
             addGold(S, 30, "THE QUIDDITCH CUP");
-            setTimeout(() => banner2("\u{1F3C6} THE QUIDDITCH CUP IS YOURS!", "You beat all three houses!", 5), 2500);
+            setTimeout(() => banner("\u{1F3C6} THE QUIDDITCH CUP IS YOURS!", "You beat all three houses!", 5), 2500);
           }
         } else {
-          banner2(we ? "You caught the Snitch... but they still win!" : OH.n + " caught the Snitch!", us + " - " + them + "  -  try again!", 4);
+          banner(we ? "You caught the Snitch... but they still win!" : OH.n + " caught the Snitch!", us + " - " + them + "  -  try again!", 4);
           addGold(S, 2, "good try");
         }
         ctx2.save();
@@ -60135,7 +60135,7 @@ void main() {
         S.best = S.best || {};
         if (n > best) S.best.charms = n;
         const g = n >= 8 ? 8 : n >= 5 ? 5 : n >= 2 ? 3 : 1;
-        banner2("\u{1FAB6} " + n + " things floated!", n > best ? "NEW RECORD!" : "Record: " + best, 4);
+        banner("\u{1FAB6} " + n + " things floated!", n > best ? "NEW RECORD!" : "Record: " + best, 4);
         addGold(S, g, "Charms class");
         ctx2.save();
         if (n >= 5) setTimeout(() => learnJ("finite", "Professor Flitwick"), 4200);
@@ -60231,7 +60231,7 @@ void main() {
         S.best = S.best || {};
         if (score > best) S.best.dada = score;
         const g = score >= 20 ? 8 : score >= 12 ? 5 : score >= 5 ? 3 : 1;
-        banner2("\u26A1 " + score + " dummies stunned!", score > best ? "NEW RECORD!" : "Record: " + best, 4);
+        banner("\u26A1 " + score + " dummies stunned!", score > best ? "NEW RECORD!" : "Record: " + best, 4);
         addGold(S, g, "Defence class");
         ctx2.save();
         if (score >= 12) setTimeout(() => learnJ("rictus"), 4200);
@@ -60472,7 +60472,7 @@ void main() {
         S.best = S.best || {};
         const best = S.best.herb;
         if (!best || tm < best) S.best.herb = tm;
-        banner2(mi + " All Mandrakes repotted!", tm.toFixed(0) + " seconds", 4);
+        banner(mi + " All Mandrakes repotted!", tm.toFixed(0) + " seconds", 4);
         addGold(S, g, "Herbology");
         ctx2.save();
         if (!W2.spells.includes("tail")) setTimeout(() => {
@@ -60586,7 +60586,7 @@ void main() {
           if (b[2] === "twin") {
             if (!S.twin) {
               S.twin = 1;
-              setTimeout(() => banner2("\u{1FAB6}\u{1FAB6} YOU LEARNED TWIN LEVIOSA!", "Cast Wingardium Leviosa at the SAME moment as your friend to lift huge boulders.", 5), 600);
+              setTimeout(() => banner("\u{1FAB6}\u{1FAB6} YOU LEARNED TWIN LEVIOSA!", "Cast Wingardium Leviosa at the SAME moment as your friend to lift huge boulders.", 5), 600);
             }
           } else if (b[2]) setTimeout(() => learnJ(b[2]), 600);
           const nw = !S.books.includes(id);
@@ -60604,7 +60604,7 @@ void main() {
           if (nw) {
             if (S.books.length % 5 === 0) addGold(S, 5, "book collector");
             if (S.books.length === LIBRARY.length + RESTRICTED.length) {
-              banner2("\u{1F4DA} YOU READ EVERY BOOK!", "Madam Pince is almost impressed.", 4);
+              banner("\u{1F4DA} YOU READ EVERY BOOK!", "Madam Pince is almost impressed.", 4);
               addGold(S, 20, "all the books");
             }
             ctx2.save();
@@ -60688,7 +60688,7 @@ void main() {
         const c = pickL2(free);
         got.push(c);
         S.cards = got;
-        banner2("\u{1F438} A FAMOUS WIZARD CARD!", "Card " + got.length + " of 20", 2.6);
+        banner("\u{1F438} A FAMOUS WIZARD CARD!", "Card " + got.length + " of 20", 2.6);
       } else toast("No new card... but the chocolate is delicious!");
       return;
     }
@@ -60709,7 +60709,7 @@ void main() {
     }
     if (id === "nimbus") {
       S.broom = 2;
-      banner2("\u{1F9F9} NIMBUS TWO THOUSAND", "The fastest broom there is!", 3);
+      banner("\u{1F9F9} NIMBUS TWO THOUSAND", "The fastest broom there is!", 3);
       return;
     }
     if (id.startsWith("hat_")) {
@@ -60958,7 +60958,7 @@ void main() {
         S.best = S.best || {};
         const nb = got > (S.best.cart || 0);
         if (nb) S.best.cart = got;
-        banner2("\u{1F6D2} " + got + " coins grabbed!", nb ? "NEW RECORD!" : "Record: " + S.best.cart, 4);
+        banner("\u{1F6D2} " + got + " coins grabbed!", nb ? "NEW RECORD!" : "Record: " + S.best.cart, 4);
         addGold(S, g, "cart ride");
         ctx2.save();
         setTimeout(() => finish(), 2500);
@@ -61058,7 +61058,7 @@ void main() {
           if (picked.length === CONST[ci][1].length) {
             const nm2 = CONST[ci][0];
             closeInspect();
-            banner2("\u2728 " + nm2.toUpperCase() + "!", "You found a constellation!", 3);
+            banner("\u2728 " + nm2.toUpperCase() + "!", "You found a constellation!", 3);
             sfx("win");
             if (!S.stars.includes(nm2)) {
               S.stars.push(nm2);
@@ -61072,7 +61072,7 @@ void main() {
             }, 2500);
             if (S.stars.length >= CONST.length && !S.starsAll) {
               S.starsAll = 1;
-              banner2("\u{1F52D} ALL CONSTELLATIONS FOUND!", "Professor Sinistra is proud of you.", 4);
+              banner("\u{1F52D} ALL CONSTELLATIONS FOUND!", "Professor Sinistra is proud of you.", 4);
             }
           }
         } })) });
@@ -61156,7 +61156,7 @@ void main() {
           S.pet = "dragon";
           applyLooks(S);
           done("egg");
-          banner2("\u{1F409} THE EGG HATCHED!", "A baby dragon! It follows you now - shh, do not tell anyone!", 5);
+          banner("\u{1F409} THE EGG HATCHED!", "A baby dragon! It follows you now - shh, do not tell anyone!", 5);
           sfx("win");
           sparks(V(6, 1, -4), 16744496, 50, 4);
           addGold(S, 10, "dragon hatched");
@@ -61560,7 +61560,7 @@ void main() {
         if (!two) {
         }
         goal("cross", "Reach the castle");
-        banner2("ACROSS THE LAKE", "", 2);
+        banner("ACROSS THE LAKE", "", 2);
       }
       function boatFly(p2, I, dt, press) {
         const b = p2.boat;
@@ -61746,7 +61746,7 @@ void main() {
             p2.y = 0.4;
             p2.boat && (p2.boat.v = 0);
           });
-          banner2("HOGWARTS", "", 3);
+          banner("HOGWARTS", "", 3);
         }
       });
       W2.camZones = [{ x0: -30, x1: 30, z0: -150, z1: -128, pitch: 0.18, dist: 9, fov: 62, look: [0, 10, -160] }, { x0: -40, x1: 40, z0: -100, z1: -65, pitch: 0.3, dist: 11, fov: 60 }, { x0: -10, x1: 10, z0: 38, z1: 52, pitch: 0.5, dist: 8, fov: 50 }];
@@ -61863,7 +61863,7 @@ void main() {
             sHat = null;
           }
           sfx("win");
-          banner2(H.ico + " " + H.n + "!", "The whole table cheers!", 4);
+          banner(H.ico + " " + H.n + "!", "The whole table cheers!", 4);
           sparks(V(0, 2.5, -16.8), H.c, 60, 5);
           setTint(1, 1, 1);
           talk([["hat", "Better be... " + H.n + "!"], ["narr", "Your robes turn " + H.n.toLowerCase() + ' colours. A prefect waves at you: "This way to the common room! Mind the staircases - they like to change."']], () => stairs());
@@ -62632,13 +62632,13 @@ void main() {
               score++;
               prog("goals", Math.min(score, need));
               sfx("win");
-              banner2("GOAL!", "+10 points", 1.6);
+              banner("GOAL!", "+10 points", 1.6);
               qf.position.set(0, 10, 0);
               QM.qv.set(0, 0, 0);
               if (score >= need && !W2.snitch) releaseSnitch();
             } else if (h.s > 0 && QM.qv.z > 0) {
               sfx("bad");
-              banner2("Slytherin score...", "Get the Quaffle back!", 1.4);
+              banner("Slytherin score...", "Get the Quaffle back!", 1.4);
               qf.position.set(0, 10, 0);
               QM.qv.set(0, 0, 0);
             }
@@ -62660,7 +62660,7 @@ void main() {
         s.position.set(0, 12, 0);
         W2.root.add(s);
         W2.snitch = { s, wings, v: V(), tgt: V(0, 12, 0), t: 0, hidden: 0 };
-        banner2("THE GOLDEN SNITCH!", "Catch it to win the match!", 3);
+        banner("THE GOLDEN SNITCH!", "Catch it to win the match!", 3);
         goal("snitch", "The Golden Snitch");
         sfx("spark");
       }
@@ -62690,7 +62690,7 @@ void main() {
           sfx("win");
           W2.root.remove(S.s);
           W2.snitch = null;
-          banner2("YOU CAUGHT THE SNITCH!", "Your house wins the match!", 4);
+          banner("YOU CAUGHT THE SNITCH!", "Your house wins the match!", 4);
           talk([["hooch", "The Snitch is caught! The match is over!"], ["narr", "The whole stadium goes wild. They carry you off the pitch on their shoulders!"]], () => finish());
         }
       }
@@ -63116,7 +63116,7 @@ void main() {
         t.off = true;
         sfx("whoosh");
         trap.rotation.x = -1.4;
-        banner2("YOU JUMP INTO THE DARKNESS", "", 2);
+        banner("YOU JUMP INTO THE DARKNESS", "", 2);
         setTimeout(snare, 900);
       } });
       W2.hints = ["The harp in the corner... touch its heart and listen.", "Play the same notes on the strings, in the same order.", "When the dog sleeps, open the trapdoor behind it."];
@@ -64269,7 +64269,7 @@ void main() {
         W2.hints = ["Search the furniture. Open things. Look behind and under things.", "The pantry in the kitchen is very dark... what did the card in the present say?", "Something tiny opens the clock. One letter is up high in the kitchen." + (two ? " The sofa by the window is too heavy for one." : "")];
       }
       function storm() {
-        banner2("THE LETTERS ARE FLYING!", "Catch them before they fly up the chimney!", 3);
+        banner("THE LETTERS ARE FLYING!", "Catch them before they fly up the chimney!", 3);
         sfx("whoosh");
         talk([["vernon", "WHAT IS ALL THIS RACKET?! No more letters! NO MORE LETTERS!"], ["R", "The fireplace! Letters are pouring out of the fireplace!"]]);
         const N = two ? 16 : 12;
@@ -64531,7 +64531,7 @@ void main() {
       function openWall() {
         done("wall");
         sfx("win");
-        banner2("WELCOME TO DIAGON ALLEY", "The bricks fold away into a great archway!", 3.5);
+        banner("WELCOME TO DIAGON ALLEY", "The bricks fold away into a great archway!", 3.5);
         bricks.forEach((b, i2) => {
           const d = Math.abs(b.userData.c - 3) + b.userData.r;
           let k = 0;
@@ -64706,7 +64706,7 @@ void main() {
         vlock.visible = false;
         vault.openIt();
         sfx("win");
-        banner2("VAULT OPENED!", "Gold for your school things... and a note from Hagrid", 3);
+        banner("VAULT OPENED!", "Gold for your school things... and a note from Hagrid", 3);
         const L = new PointLight(16765024, 20, 8);
         L.position.set(0, 1.5, -58);
         W2.root.add(L);
@@ -64856,7 +64856,7 @@ void main() {
       const tx = -9, trainZ = -14;
       let steam;
       function train() {
-        banner2("PLATFORM NINE AND THREE-QUARTERS", "The Hogwarts Express is waiting!", 3);
+        banner("PLATFORM NINE AND THREE-QUARTERS", "The Hogwarts Express is waiting!", 3);
         sfx("win");
         scene2().background = new Color(6978192);
         const red = mat(10491928, { roughness: 0.35, metalness: 0.4 }), blk = mat(1315860, { roughness: 0.5, metalness: 0.6 }), gold = mat(14200896, { metalness: 0.9, roughness: 0.3 });
@@ -64925,7 +64925,7 @@ void main() {
           p2.y = 0;
         });
         W2.cam = { dist: 7, h: 6, yaw: 0, pitch: 0.95, fov: 58 };
-        banner2("ON THE HOGWARTS EXPRESS", "", 2.4);
+        banner("ON THE HOGWARTS EXPRESS", "", 2.4);
         trainFun();
         talk([["trolley", "Anything from the trolley, dears?"], ["ron", "Watch out! Chocolate Frogs jump - and they really do try to escape!"]], () => {
           goal("frog", "Catch the escaping Chocolate Frog" + (two ? "s" : ""));
@@ -65703,7 +65703,7 @@ void main() {
           ctx2.gotCard(i2);
           sfx("win");
           sparks(V(x2, y, z), 12620031, 24, 3);
-          banner2("\u{1F438} FAMOUS WIZARD CARD", n + "  (" + ctx2.cards().length + " of " + CARDS.length + ")", 2.4);
+          banner("\u{1F438} FAMOUS WIZARD CARD", n + "  (" + ctx2.cards().length + " of " + CARDS.length + ")", 2.4);
         } });
       });
       W2.robeAt = (p2) => p2.z < -60;
@@ -65874,8 +65874,8 @@ void main() {
     applyLooks(SAVE);
     setTimeout(() => fade(false), 300);
     playMusic("wonder");
-    if (msg) setTimeout(() => banner2(msg[0], msg[1], 5), 600);
-    else setTimeout(() => banner2(placeName(x2, z), "", 2.6), 600);
+    if (msg) setTimeout(() => banner(msg[0], msg[1], 5), 600);
+    else setTimeout(() => banner(placeName(x2, z), "", 2.6), 600);
     store();
   }
   function placeName(x2, z) {
