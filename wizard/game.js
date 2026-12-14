@@ -55620,7 +55620,7 @@ void main() {
     let st = S.steps[S.i];
     if (!st) {
       p2.seq = null;
-      if (!p2.held && p2.wand && !p2.noWand && !p2.carry) p2.wand.visible = true;
+      if (!p2.held && p2.wand && !p2.noWand && !p2.carry && !W.noCast) p2.wand.visible = true;
       S.end && S.end(p2);
       play(p2, "idle", { fade: 0.3, force: true });
       return;
@@ -59550,8 +59550,10 @@ void main() {
     sfx("pick");
   }
   var FX = { shrink: { n: "Shrinking Potion", ico: "\u{1F53D}", d: "You are tiny!" }, grow: { n: "Swelling Solution", ico: "\u{1F53C}", d: "You are HUGE!" }, glow: { n: "Glow Potion", ico: "\u2728", d: "You shine like a lantern." }, speed: { n: "Pepperup Potion", ico: "\u26A1", d: "Super fast legs!" }, bounce: { n: "Fizzing Whizzbee", ico: "\u{1F41D}", d: "Jump really high!" }, smoke: { n: "Pepper Imp", ico: "\u{1F4A8}", d: "Smoke comes out of your ears!" }, bubbles: { n: "Drooble's Gum", ico: "\u{1FAE7}", d: "Blue bubbles everywhere!" }, soot: { n: "A Failed Potion", ico: "\u{1F4A5}", d: "BOOM! Covered in soot." } };
-  function giveFx(S, id, secs = 90) {
-    S.fx = { id, until: Date.now() + secs * 1e3 };
+  function giveFx(S, id, secs = 90, p2) {
+    const i2 = p2 && p2.i != null ? p2.i : 0;
+    S.fxP = S.fxP || {};
+    S.fxP[i2] = { id, until: Date.now() + secs * 1e3 };
     const f = FX[id];
     banner2(f.ico + " " + f.n, f.d, 2.6);
     sfx("spark");
@@ -59567,8 +59569,18 @@ void main() {
     if (!W.looksUpd) {
       W.looksUpd = true;
     }
-    const fx = S.fx && S.fx.until > Date.now() ? S.fx.id : null;
+    if (S.fx) {
+      S.fxP = S.fxP || {};
+      S.fxP[0] = S.fx;
+      delete S.fx;
+    }
+    const fxOf = (p2) => {
+      const e = S.fxP && S.fxP[p2.i];
+      return e && e.until > Date.now() ? e.id : null;
+    };
+    const anyFx = P0.some(fxOf);
     for (const p2 of P0) {
+      const fx = fxOf(p2);
       p2.root.scale.setScalar(fx === "shrink" ? 0.55 : fx === "grow" ? 1.45 : 1);
       p2.slow = fx === "speed" ? 1.7 : fx === "grow" ? 0.85 : 1;
       p2.jumpK = fx === "bounce" ? 1.75 : fx === "grow" ? 1.2 : 1;
@@ -59598,27 +59610,23 @@ void main() {
       if (S.hat) addHat(p2, S.hat);
     }
     let k = 0;
-    W.upd.push(function f(t, dt) {
+    const fx0 = P0.map(fxOf);
+    if (anyFx) W.upd.push(function f(t, dt) {
       if (!W.players.length) return;
-      if (fx && S.fx.until < Date.now()) {
-        S.fx = null;
+      if (W.players.some((p2, j) => fx0[j] && !fxOf(p2))) {
         W.upd.splice(W.upd.indexOf(f), 1);
         toast("The effect wears off.");
         applyLooks(S);
         return;
       }
       k += dt;
-      if (fx === "smoke" && k > 0.25) {
-        k = 0;
-        for (const p2 of W.players) sparks(V(p2.x, p2.y + 1.8 * p2.root.scale.y, p2.z), 13421772, 2, 0.6);
-      }
-      if (fx === "bubbles" && k > 0.4) {
-        k = 0;
-        for (const p2 of W.players) sparks(V(p2.x, p2.y + 1.6 * p2.root.scale.y, p2.z), 6332671, 2, 0.8);
-      }
-      if (fx === "soot" && k > 0.5) {
-        k = 0;
-        for (const p2 of W.players) sparks(V(p2.x, p2.y + 1.7, p2.z), 3355443, 1, 0.3);
+      if (k < 0.25) return;
+      k = 0;
+      for (const p2 of W.players) {
+        const fx = fxOf(p2);
+        if (fx === "smoke") sparks(V(p2.x, p2.y + 1.8 * p2.root.scale.y, p2.z), 13421772, 2, 0.6);
+        if (fx === "bubbles") sparks(V(p2.x, p2.y + 1.6 * p2.root.scale.y, p2.z), 6332671, 2, 0.8);
+        if (fx === "soot") sparks(V(p2.x, p2.y + 1.7, p2.z), 3355443, 1, 0.3);
       }
     });
     if (S.pet) addPet(S.pet);
@@ -60330,7 +60338,7 @@ void main() {
             if (id === "shrink") setTimeout(() => learnJ("reducio"), 3e3);
             toast("\u{1F4D6} Potions found: " + tried.size + " of " + Object.keys(RECIPES).length);
           }
-          giveFx(S, id, id === "soot" ? 30 : 90);
+          giveFx(S, id, id === "soot" ? 30 : 90, p2);
           ctx2.save();
           made++;
         }, 900);
@@ -60689,7 +60697,7 @@ void main() {
     }
     const fx = { bee: "bounce", imp: "smoke", gum: "bubbles", p_shrink: "shrink", p_grow: "grow", p_glow: "glow", p_speed: "speed" }[id];
     if (fx) {
-      giveFx(S, fx, 90);
+      giveFx(S, fx, 90, p2);
       return;
     }
     if (id.startsWith("pet_")) {
@@ -61280,6 +61288,7 @@ void main() {
       } });
     }
   }
+  window.__giveFx = giveFx;
 
   // src/levelfun.js
   function diagonFun() {
@@ -62030,6 +62039,8 @@ void main() {
       sc2().background = new Color(329738);
       sc2().fog = new Fog(660496, 10, 34);
       B.hemi(4223066, 1050632, 0.35);
+      B.light(-4, 4.5, -1, 13166784, 8, 14);
+      B.light(4, 4.5, 2, 13166784, 8, 14);
       W2.cam = { dist: 9, h: 7, yaw: 0, pitch: 0.8, fov: 52 };
       W2.leash = 12;
       setBloom(0.7, 0.75);
@@ -62784,6 +62795,8 @@ void main() {
       const rug = mesh(W2.root, new CircleGeometry(3, 40), M("carpet", { t: { bg: "#" + new Color(H.c).getHexString(), fg: "#d8b040" } }), 0, 0.02, 1, 0, false);
       rug.rotation.x = -Math.PI / 2;
       P.fireplace(0, -5.6, 0, { int: 14 });
+      B.light(-3, 4, 1, 16763024, 9, 14);
+      B.light(3, 4, 1, 16763024, 9, 14);
       P.sofa(-2.6, 1.6, Math.PI / 2, H.c, { w: 2 });
       P.sofa(2.6, 1.6, -Math.PI / 2, H.c, { w: 2 });
       P.banner(-4, 4.6, -5.7, 0, H.c, H.ico, 1.4, 2.6);
