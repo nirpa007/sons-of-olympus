@@ -1901,17 +1901,17 @@
       let x0 = src0[srcOffset0 + 0], y0 = src0[srcOffset0 + 1], z0 = src0[srcOffset0 + 2], w0 = src0[srcOffset0 + 3];
       let x1 = src1[srcOffset1 + 0], y1 = src1[srcOffset1 + 1], z1 = src1[srcOffset1 + 2], w1 = src1[srcOffset1 + 3];
       if (w0 !== w1 || x0 !== x1 || y0 !== y1 || z0 !== z1) {
-        let dot = x0 * x1 + y0 * y1 + z0 * z1 + w0 * w1;
-        if (dot < 0) {
+        let dot2 = x0 * x1 + y0 * y1 + z0 * z1 + w0 * w1;
+        if (dot2 < 0) {
           x1 = -x1;
           y1 = -y1;
           z1 = -z1;
           w1 = -w1;
-          dot = -dot;
+          dot2 = -dot2;
         }
         let s = 1 - t;
-        if (dot < 0.9995) {
-          const theta = Math.acos(dot);
+        if (dot2 < 0.9995) {
+          const theta = Math.acos(dot2);
           const sin = Math.sin(theta);
           s = Math.sin(s * theta) / sin;
           t = Math.sin(t * theta) / sin;
@@ -2351,17 +2351,17 @@
      */
     slerp(qb, t) {
       let x2 = qb._x, y = qb._y, z = qb._z, w = qb._w;
-      let dot = this.dot(qb);
-      if (dot < 0) {
+      let dot2 = this.dot(qb);
+      if (dot2 < 0) {
         x2 = -x2;
         y = -y;
         z = -z;
         w = -w;
-        dot = -dot;
+        dot2 = -dot2;
       }
       let s = 1 - t;
-      if (dot < 0.9995) {
-        const theta = Math.acos(dot);
+      if (dot2 < 0.9995) {
+        const theta = Math.acos(dot2);
         const sin = Math.sin(theta);
         s = Math.sin(s * theta) / sin;
         t = Math.sin(t * theta) / sin;
@@ -54299,6 +54299,21 @@ void main() {
     }
     return n;
   }
+  var DOT = null;
+  function dot() {
+    if (DOT) return DOT;
+    const c = document.createElement("canvas");
+    c.width = c.height = 32;
+    const x2 = c.getContext("2d");
+    const g = x2.createRadialGradient(16, 16, 0, 16, 16, 16);
+    g.addColorStop(0, "rgba(255,255,255,1)");
+    g.addColorStop(0.4, "rgba(255,255,255,.5)");
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    x2.fillStyle = g;
+    x2.fillRect(0, 0, 32, 32);
+    DOT = new CanvasTexture(c);
+    return DOT;
+  }
   function dustMotes(W2, x2, y, z, sx, sy, sz, n = 160, col = 16773320) {
     const geo = new BufferGeometry();
     const p2 = new Float32Array(n * 3), ph = [];
@@ -54309,7 +54324,7 @@ void main() {
       ph.push(Math.random() * 6);
     }
     geo.setAttribute("position", new BufferAttribute(p2, 3));
-    const pts = new Points(geo, new PointsMaterial({ color: col, size: 0.035, transparent: true, opacity: 0.55, depthWrite: false, blending: AdditiveBlending }));
+    const pts = new Points(geo, new PointsMaterial({ color: col, size: 0.018, map: dot(), transparent: true, opacity: 0.45, depthWrite: false, blending: AdditiveBlending }));
     W2.root.add(pts);
     W2.upd.push((t, dt) => {
       for (let i2 = 0; i2 < n; i2++) {
@@ -54470,7 +54485,7 @@ void main() {
     }
     const sg = new BufferGeometry();
     sg.setAttribute("position", new BufferAttribute(pp, 3));
-    W2.root.add(new Points(sg, new PointsMaterial({ color: 16777215, size: 1.6, sizeAttenuation: false, fog: false })));
+    W2.root.add(new Points(sg, new PointsMaterial({ color: 16777215, size: 2.2, map: dot(), transparent: true, depthWrite: false, sizeAttenuation: false, fog: false })));
     const moon = new Mesh(new CircleGeometry(4, 32), new MeshBasicMaterial({ color: 16052444, fog: false }));
     moon.position.set(-50, 28, -14);
     moon.lookAt(0, 0, 0);
