@@ -79419,7 +79419,7 @@ void main() {
   }
   setSave(store);
   setOnPad((t) => toast("\u{1F3AE} " + t));
-  var YEAR2_READY = new URLSearchParams(location.search).get("y2") === "1";
+  var YEAR2_READY = new URLSearchParams(location.search).get("y2") !== "0";
   var QUEST_ALL = [
     { n: "The Letters from No One", where: "Number 4, Privet Drive, in Little Whinging", tip: "Something strange is happening at Number 4 tonight...", ex: [-40, 292] },
     { n: "Diagon Alley", where: "The Leaky Cauldron, in London", tip: "Hagrid is waiting at the Leaky Cauldron in London. Follow the road north-west out of Little Whinging.", ex: [-190, 96] },
