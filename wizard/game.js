@@ -51043,6 +51043,163 @@ void main() {
     return t;
   }
 
+  // src/real.js
+  var REAL = { on: false };
+  var Q2 = (() => {
+    try {
+      return new URLSearchParams(location.search).get("real");
+    } catch (e) {
+      return null;
+    }
+  })();
+  var realFor = (id) => Q2 !== "0";
+  var REALMAP = { stone: ["castle_brick_07", 1], brick: ["large_red_bricks", 1], wood: ["brown_planks_05", 1], grass: ["leafy_grass", 1.5], flag: ["monastery_stone_floor", 1], marble: ["marble_tiles", 1], wallpaper: ["painted_plaster_wall", 1], plaster: ["painted_plaster_wall", 1], carpet: ["dirty_carpet", 1], dirt: ["forest_ground_04", 1], cobble: ["cobblestone_floor_07", 1], rock: ["dark_rock", 1], snow: ["snow_02", 1] };
+  var TL = new TextureLoader();
+  var TC = {};
+  function tex(file, rep, srgb) {
+    const k = file + rep.join(",");
+    if (TC[k]) return TC[k];
+    const t = TL.load("a2/real/" + file + ".webp");
+    t.wrapS = t.wrapT = RepeatWrapping;
+    t.repeat.set(rep[0], rep[1]);
+    t.anisotropy = 8;
+    if (srgb) t.colorSpace = SRGBColorSpace;
+    return TC[k] = t;
+  }
+  function pbr(name, rep = [1, 1], o = {}) {
+    const m = new MeshStandardMaterial({ map: tex(name + (o.diff || "_diff"), rep, true), normalMap: tex(name + "_nor", rep, false), roughnessMap: o.noRough ? null : tex(name + "_rough", rep, false), roughness: o.rough ?? 1, metalness: 0, color: o.col ?? 16777215 });
+    if (o.nscale) m.normalScale.set(o.nscale, o.nscale);
+    m.userData.pt = 1;
+    m.userData.real = 1;
+    return m;
+  }
+  var ENVS = {};
+  function realEnv(scene3, renderer2, int = 0.55, file = "fireplace") {
+    let P2 = ENVS[file];
+    if (!P2) {
+      P2 = ENVS[file] = new HDRLoader().loadAsync("a2/real/" + file + ".hdr").then((h) => {
+        const pm = new PMREMGenerator(renderer2);
+        const e = pm.fromEquirectangular(h).texture;
+        h.dispose();
+        pm.dispose();
+        return e;
+      });
+    }
+    P2.then((e) => {
+      if (REAL.on && REAL.env === file) {
+        scene3.environment = e;
+        scene3.environmentIntensity = int;
+      }
+    });
+  }
+  var PHMAP = { couch_pillows: "Sofa_01", couch: "Sofa_01", armchair: "ArmChair_01", armchair_pillows: "ArmChair_01", table_medium: "CoffeeTable_01", chair_A_wood: "dining_chair_02", shelf_B_large_decorated: "wooden_bookshelf_worn" };
+  var NIGHT = null;
+  function realWindow(W2, x2, y, z, ry, w, h, u0 = 0.25) {
+    if (!NIGHT) {
+      NIGHT = TL.load("a2/real/moonlit.webp");
+      NIGHT.colorSpace = SRGBColorSpace;
+    }
+    const t = NIGHT.clone();
+    t.needsUpdate = true;
+    t.repeat.set(w / 10, h / 5);
+    t.offset.set(u0, 0.42);
+    const p2 = new Mesh(new PlaneGeometry(w - 0.06, h - 0.06), new MeshBasicMaterial({ map: t, color: 11581648 }));
+    p2.position.set(x2, y, z);
+    p2.rotation.y = ry;
+    p2.translateZ(0.2);
+    W2.root.add(p2);
+    const g = new Mesh(new PlaneGeometry(w - 0.06, h - 0.06), new MeshStandardMaterial({ color: 10137808, metalness: 0.9, roughness: 0.05, transparent: true, opacity: 0.12 }));
+    g.position.copy(p2.position);
+    g.rotation.y = ry;
+    g.translateZ(0.01);
+    W2.root.add(g);
+    const fr = new Group();
+    fr.position.set(x2, y, z);
+    fr.rotation.y = ry;
+    fr.translateZ(0.22);
+    W2.root.add(fr);
+    const wm = new MeshStandardMaterial({ color: 15920870, roughness: 0.45 });
+    const B2 = (bw, bh, bd, px2, py2, pz2) => {
+      const b = new Mesh(new BoxGeometry(bw, bh, bd), wm);
+      b.position.set(px2, py2, pz2);
+      b.castShadow = true;
+      fr.add(b);
+    };
+    B2(w + 0.16, 0.09, 0.08, 0, h / 2, 0);
+    B2(w + 0.16, 0.09, 0.08, 0, -h / 2, 0);
+    B2(0.09, h, 0.08, -w / 2, 0, 0);
+    B2(0.09, h, 0.08, w / 2, 0, 0);
+    B2(0.04, h, 0.05, 0, 0, 0);
+    B2(w, 0.04, 0.05, 0, 0, 0);
+    B2(w + 0.4, 0.06, 0.32, 0, -h / 2 - 0.06, 0.12);
+    const vel = new MeshStandardMaterial({ color: 5903392, roughness: 0.85, sheen: 1, side: DoubleSide });
+    for (const s of [-1, 1]) {
+      const geo = new PlaneGeometry(0.55, h + 0.9, 10, 12);
+      const pa = geo.attributes.position;
+      for (let i2 = 0; i2 < pa.count; i2++) {
+        const u = pa.getX(i2);
+        pa.setZ(i2, Math.sin(u * 30) * 0.045 + 0.06);
+      }
+      geo.computeVertexNormals();
+      const c = new Mesh(geo, vel);
+      c.position.set(s * (w / 2 + 0.32), -0.3, 0.06);
+      c.castShadow = true;
+      fr.add(c);
+    }
+    const rod = new Mesh(new CylinderGeometry(0.025, 0.025, w + 1.4, 10), new MeshStandardMaterial({ color: 12095562, metalness: 1, roughness: 0.3 }));
+    rod.rotation.z = Math.PI / 2;
+    rod.position.set(0, h / 2 + 0.18, 0.12);
+    fr.add(rod);
+    return p2;
+  }
+  function realFire(W2, x2, y, z, s = 1) {
+    const g = new Group();
+    g.position.set(x2, y, z);
+    W2.root.add(g);
+    const mat2 = new ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: AdditiveBlending,
+      side: DoubleSide,
+      uniforms: { t: { value: 0 } },
+      vertexShader: "varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+      fragmentShader: `uniform float t;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+  float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p*=2.03;a*=.5;}return v;}
+  void main(){vec2 uv=vUv;float q=fbm(vec2(uv.x*3.,uv.y*2.-t*1.6));float shape=1.-abs(uv.x-.5)*2.;shape=pow(max(shape,0.),.8);float f=shape*(1.-uv.y)*1.6-q*.9+.15;f=clamp(f,0.,1.);
+  vec3 c=mix(vec3(.6,.08,0.),vec3(1.,.45,.05),smoothstep(.1,.5,f));c=mix(c,vec3(1.,.9,.6),smoothstep(.55,.9,f));gl_FragColor=vec4(c*f*1.6,f);}`
+    });
+    for (let i2 = 0; i2 < 3; i2++) {
+      const p2 = new Mesh(new PlaneGeometry(0.95 * s, 1 * s), mat2);
+      p2.position.y = 0.5 * s;
+      p2.rotation.y = i2 * Math.PI / 3;
+      g.add(p2);
+    }
+    const lm = new MeshStandardMaterial({ color: 3810326, roughness: 0.95 }), em = new MeshStandardMaterial({ color: 1706500, emissive: 16730640, emissiveIntensity: 1.4, roughness: 1 });
+    for (const [a, dx] of [[0.3, -0.15], [-0.35, 0.15], [0, 0]]) {
+      const l = new Mesh(new CylinderGeometry(0.07 * s, 0.08 * s, 0.75 * s, 10), lm);
+      l.rotation.z = Math.PI / 2;
+      l.rotation.y = a;
+      l.position.set(dx * s, 0.08 * s, 0);
+      l.castShadow = true;
+      g.add(l);
+    }
+    const bed2 = new Mesh(new CircleGeometry(0.38 * s, 20), em);
+    bed2.rotation.x = -Math.PI / 2;
+    bed2.position.y = 0.01;
+    g.add(bed2);
+    const L = new PointLight(16747066, 6, 8, 1.5);
+    L.position.set(0, 0.5 * s, 0.35);
+    L.castShadow = true;
+    L.shadow.mapSize.set(512, 512);
+    g.add(L);
+    W2.upd.push((tt, dt) => {
+      mat2.uniforms.t.value += dt;
+      L.intensity = 5 + Math.sin(tt * 9) * 1.1 + Math.sin(tt * 23) * 0.6;
+      em.emissiveIntensity = 1.2 + Math.sin(tt * 3) * 0.3;
+    });
+    return g;
+  }
+
   // src/lib.js
   var V = (x2 = 0, y = 0, z = 0) => new Vector3(x2, y, z);
   var rnd2 = (a, b) => a + Math.random() * (b - a);
@@ -51056,7 +51213,7 @@ void main() {
     seed = s || 1;
   };
   var srr = (a, b) => a + sr() * (b - a);
-  var TC = {};
+  var TC2 = {};
   function canvas(w, h) {
     const c = document.createElement("canvas");
     c.width = w;
@@ -51080,7 +51237,7 @@ void main() {
     ox.putImageData(od, 0, 0);
     return o;
   }
-  function tex(c, rep, srgb = true) {
+  function tex2(c, rep, srgb = true) {
     const t = new CanvasTexture(c);
     t.wrapS = t.wrapT = RepeatWrapping;
     t.repeat.set(rep[0], rep[1]);
@@ -51098,7 +51255,7 @@ void main() {
   var PAL = { stone: [[104, 98, 92], [120, 112, 104], [88, 84, 80]], flag: [[92, 88, 84], [110, 104, 98], [78, 76, 74]], cobble: [[90, 88, 86], [110, 104, 96], [70, 70, 72]], brick: [[150, 70, 50], [130, 60, 44], [160, 84, 60]], plaster: [[214, 204, 184], [200, 190, 170]], marble: [[230, 228, 224], [214, 210, 206]] };
   function surf(kind, o = {}) {
     const key2 = kind + JSON.stringify(o);
-    if (TC[key2]) return TC[key2];
+    if (TC2[key2]) return TC2[key2];
     const c = canvas(512, 512), x2 = c.getContext("2d"), hc = canvas(512, 512), hx = hc.getContext("2d");
     hx.fillStyle = "#808080";
     hx.fillRect(0, 0, 512, 512);
@@ -51268,15 +51425,22 @@ void main() {
       noise(x2, 6e3, 20);
     }
     const rep = o.rep || [1, 1];
-    const map = tex(c, rep);
-    const nm2 = tex(normalFrom(hc, o.bump || 3), rep, false);
+    const map = tex2(c, rep);
+    const nm2 = tex2(normalFrom(hc, o.bump || 3), rep, false);
     const r = { map, normalMap: nm2 };
-    TC[key2] = r;
+    TC2[key2] = r;
     return r;
   }
   var PBR = {};
   var PBRMAP = { stone: "stone_brick_wall_001", flag: "stone_wall", cobble: "cobblestone_02", wood: "wood_floor", marble: "marble_01", snow: "snow_03", dirt: "forest_ground_04", rock: "rustic_stone_wall", roof: "roof_07" };
   function M(kind, o = {}) {
+    if (REAL.on && REALMAP[kind]) {
+      const R = REALMAP[kind];
+      const rp2 = o.rep || [1, 1];
+      const m2 = pbr(R[0], [rp2[0] * R[1], rp2[1] * R[1]], { noRough: R[2] === 0, rough: R[2] || 1 });
+      if (o.color != null) m2.color.set(o.color).lerp(new Color(1, 1, 1), 0.5);
+      return m2;
+    }
     if (STY.on) {
       const k2 = kind === "brick" ? "brick" : kind;
       const pt = paintedTex(k2);
@@ -55441,7 +55605,8 @@ void main() {
   };
   function houseFun(two) {
     heldFood();
-    tv(-4.5, 0.85, 5.24, Math.PI, 1.25, 0.75);
+    if (REAL.on) tv(-4.34, 0.55, 4.92, Math.PI, 0.9, 0.66);
+    else tv(-4.5, 0.85, 5.24, Math.PI, 1.25, 0.75);
     look(-8.1, 3, { label: "LOOK AT THE PHOTO", ox: -8.75, oz: 3, dist: 0.9, lines: ["Dudley, age 11. He is holding three ice creams.", "There are twelve photos of Dudley in this room. And zero of us."] });
     const F2 = W.fridgeG;
     if (F2) {
@@ -56175,14 +56340,14 @@ void main() {
   // src/toon.js
   var TAU2 = Math.PI * 2;
   var TOON_LEVELS = [];
-  var Q2 = (() => {
+  var Q3 = (() => {
     try {
       return new URLSearchParams(location.search).get("toon");
     } catch (e) {
       return null;
     }
   })();
-  var toonFor = (id) => Q2 === "0" ? false : Q2 === "1" ? true : TOON_LEVELS.includes(id);
+  var toonFor = (id) => Q3 === "0" ? false : Q3 === "1" ? true : TOON_LEVELS.includes(id);
   var GRAD = null;
   function grad() {
     if (GRAD) return GRAD;
@@ -56633,166 +56798,6 @@ void main() {
     return p2;
   }
 
-  // src/real.js
-  var REAL = { on: false };
-  var REAL_LEVELS = [];
-  var Q3 = (() => {
-    try {
-      return new URLSearchParams(location.search).get("real");
-    } catch (e) {
-      return null;
-    }
-  })();
-  var realFor = (id) => Q3 === "0" ? false : Q3 === "1" ? true : REAL_LEVELS.includes(id);
-  var TL = new TextureLoader();
-  var TC2 = {};
-  function tex2(file, rep, srgb) {
-    const k = file + rep.join(",");
-    if (TC2[k]) return TC2[k];
-    const t = TL.load("a2/real/" + file + ".webp");
-    t.wrapS = t.wrapT = RepeatWrapping;
-    t.repeat.set(rep[0], rep[1]);
-    t.anisotropy = 8;
-    if (srgb) t.colorSpace = SRGBColorSpace;
-    return TC2[k] = t;
-  }
-  function pbr(name, rep = [1, 1], o = {}) {
-    const m = new MeshStandardMaterial({ map: tex2(name + (o.diff || "_diff"), rep, true), normalMap: tex2(name + "_nor", rep, false), roughnessMap: o.noRough ? null : tex2(name + "_rough", rep, false), roughness: o.rough ?? 1, metalness: 0, color: o.col ?? 16777215 });
-    if (o.nscale) m.normalScale.set(o.nscale, o.nscale);
-    return m;
-  }
-  var ENV = null;
-  var ENVP = null;
-  function realEnv(scene3, renderer2, int = 0.55) {
-    if (ENV) {
-      scene3.environment = ENV;
-      scene3.environmentIntensity = int;
-      return;
-    }
-    if (!ENVP) {
-      ENVP = new HDRLoader().loadAsync("a2/real/fireplace.hdr").then((h) => {
-        const pm = new PMREMGenerator(renderer2);
-        ENV = pm.fromEquirectangular(h).texture;
-        h.dispose();
-        pm.dispose();
-        return ENV;
-      });
-    }
-    ENVP.then((e) => {
-      if (REAL.on) {
-        scene3.environment = e;
-        scene3.environmentIntensity = int;
-      }
-    });
-  }
-  var PHMAP = { couch_pillows: "Sofa_01", couch: "Sofa_01", armchair: "ArmChair_01", armchair_pillows: "ArmChair_01", table_medium: "CoffeeTable_01", chair_A_wood: "dining_chair_02", shelf_B_large_decorated: "wooden_bookshelf_worn" };
-  var NIGHT = null;
-  function realWindow(W2, x2, y, z, ry, w, h, u0 = 0.25) {
-    if (!NIGHT) {
-      NIGHT = TL.load("a2/real/moonlit.webp");
-      NIGHT.colorSpace = SRGBColorSpace;
-    }
-    const t = NIGHT.clone();
-    t.needsUpdate = true;
-    t.repeat.set(w / 10, h / 5);
-    t.offset.set(u0, 0.42);
-    const p2 = new Mesh(new PlaneGeometry(w - 0.06, h - 0.06), new MeshBasicMaterial({ map: t, color: 11581648 }));
-    p2.position.set(x2, y, z);
-    p2.rotation.y = ry;
-    p2.translateZ(0.2);
-    W2.root.add(p2);
-    const g = new Mesh(new PlaneGeometry(w - 0.06, h - 0.06), new MeshStandardMaterial({ color: 10137808, metalness: 0.9, roughness: 0.05, transparent: true, opacity: 0.12 }));
-    g.position.copy(p2.position);
-    g.rotation.y = ry;
-    g.translateZ(0.01);
-    W2.root.add(g);
-    const fr = new Group();
-    fr.position.set(x2, y, z);
-    fr.rotation.y = ry;
-    fr.translateZ(0.22);
-    W2.root.add(fr);
-    const wm = new MeshStandardMaterial({ color: 15920870, roughness: 0.45 });
-    const B2 = (bw, bh, bd, px2, py2, pz2) => {
-      const b = new Mesh(new BoxGeometry(bw, bh, bd), wm);
-      b.position.set(px2, py2, pz2);
-      b.castShadow = true;
-      fr.add(b);
-    };
-    B2(w + 0.16, 0.09, 0.08, 0, h / 2, 0);
-    B2(w + 0.16, 0.09, 0.08, 0, -h / 2, 0);
-    B2(0.09, h, 0.08, -w / 2, 0, 0);
-    B2(0.09, h, 0.08, w / 2, 0, 0);
-    B2(0.04, h, 0.05, 0, 0, 0);
-    B2(w, 0.04, 0.05, 0, 0, 0);
-    B2(w + 0.4, 0.06, 0.32, 0, -h / 2 - 0.06, 0.12);
-    const vel = new MeshStandardMaterial({ color: 5903392, roughness: 0.85, sheen: 1, side: DoubleSide });
-    for (const s of [-1, 1]) {
-      const geo = new PlaneGeometry(0.55, h + 0.9, 10, 12);
-      const pa = geo.attributes.position;
-      for (let i2 = 0; i2 < pa.count; i2++) {
-        const u = pa.getX(i2);
-        pa.setZ(i2, Math.sin(u * 30) * 0.045 + 0.06);
-      }
-      geo.computeVertexNormals();
-      const c = new Mesh(geo, vel);
-      c.position.set(s * (w / 2 + 0.32), -0.3, 0.06);
-      c.castShadow = true;
-      fr.add(c);
-    }
-    const rod = new Mesh(new CylinderGeometry(0.025, 0.025, w + 1.4, 10), new MeshStandardMaterial({ color: 12095562, metalness: 1, roughness: 0.3 }));
-    rod.rotation.z = Math.PI / 2;
-    rod.position.set(0, h / 2 + 0.18, 0.12);
-    fr.add(rod);
-    return p2;
-  }
-  function realFire(W2, x2, y, z, s = 1) {
-    const g = new Group();
-    g.position.set(x2, y, z);
-    W2.root.add(g);
-    const mat2 = new ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      blending: AdditiveBlending,
-      side: DoubleSide,
-      uniforms: { t: { value: 0 } },
-      vertexShader: "varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-      fragmentShader: `uniform float t;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-  float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p*=2.03;a*=.5;}return v;}
-  void main(){vec2 uv=vUv;float q=fbm(vec2(uv.x*3.,uv.y*2.-t*1.6));float shape=1.-abs(uv.x-.5)*2.;shape=pow(max(shape,0.),.8);float f=shape*(1.-uv.y)*1.6-q*.9+.15;f=clamp(f,0.,1.);
-  vec3 c=mix(vec3(.6,.08,0.),vec3(1.,.45,.05),smoothstep(.1,.5,f));c=mix(c,vec3(1.,.9,.6),smoothstep(.55,.9,f));gl_FragColor=vec4(c*f*1.6,f);}`
-    });
-    for (let i2 = 0; i2 < 3; i2++) {
-      const p2 = new Mesh(new PlaneGeometry(0.95 * s, 1 * s), mat2);
-      p2.position.y = 0.5 * s;
-      p2.rotation.y = i2 * Math.PI / 3;
-      g.add(p2);
-    }
-    const lm = new MeshStandardMaterial({ color: 3810326, roughness: 0.95 }), em = new MeshStandardMaterial({ color: 1706500, emissive: 16730640, emissiveIntensity: 1.4, roughness: 1 });
-    for (const [a, dx] of [[0.3, -0.15], [-0.35, 0.15], [0, 0]]) {
-      const l = new Mesh(new CylinderGeometry(0.07 * s, 0.08 * s, 0.75 * s, 10), lm);
-      l.rotation.z = Math.PI / 2;
-      l.rotation.y = a;
-      l.position.set(dx * s, 0.08 * s, 0);
-      l.castShadow = true;
-      g.add(l);
-    }
-    const bed2 = new Mesh(new CircleGeometry(0.38 * s, 20), em);
-    bed2.rotation.x = -Math.PI / 2;
-    bed2.position.y = 0.01;
-    g.add(bed2);
-    const L = new PointLight(16747066, 6, 8, 1.5);
-    L.position.set(0, 0.5 * s, 0.35);
-    L.castShadow = true;
-    L.shadow.mapSize.set(512, 512);
-    g.add(L);
-    W2.upd.push((tt, dt) => {
-      mat2.uniforms.t.value += dt;
-      L.intensity = 5 + Math.sin(tt * 9) * 1.1 + Math.sin(tt * 23) * 0.6;
-      em.emissiveIntensity = 1.2 + Math.sin(tt * 3) * 0.3;
-    });
-    return g;
-  }
-
   // src/human.js
   var _v = new Vector3();
   var _v22 = new Vector3();
@@ -56917,6 +56922,145 @@ void main() {
     w.setEffectiveWeight((1 - kr) * p2.lcw);
     r.setEffectiveWeight(kr * p2.lcw);
     return true;
+  }
+
+  // src/cloth.js
+  var _v4 = new Vector3();
+  var _a2 = new Vector3();
+  var _b2 = new Vector3();
+  var _c = new Vector3();
+  var _q3 = new Quaternion();
+  var _m2 = new Matrix4();
+  function robeGeo() {
+    const g = new CylinderGeometry(0.19, 0.36, 1.42, 56, 14, true, Math.PI * 0.16, Math.PI * 1.68);
+    g.translate(0, -0.6, 0);
+    g.rotateY(Math.PI);
+    const pa = g.attributes.position;
+    for (let i2 = 0; i2 < pa.count; i2++) {
+      const x2 = pa.getX(i2), y = pa.getY(i2), z = pa.getZ(i2);
+      const d = Math.min(1, Math.max(0, (-y - 0.05) / 1.25));
+      const an = Math.atan2(x2, z);
+      const pl = (Math.sin(an * 9) * 0.6 + Math.sin(an * 17 + 1.3) * 0.4) * 0.022 * d * d;
+      const r = Math.hypot(x2, z) + pl + (z < 0 ? 0.01 * d : 0);
+      pa.setXYZ(i2, Math.sin(an) * r, y, Math.cos(an) * r * 1.05);
+    }
+    g.computeVertexNormals();
+    g.userData.base = Float32Array.from(pa.array);
+    return g;
+  }
+  var FAB = null;
+  function robeMats(col, lin) {
+    let nor = null;
+    try {
+      if (!FAB) FAB = pbr("fabric_pattern_07", [7, 7], { rough: 1, diff: "_col_1", noRough: true });
+      nor = FAB.normalMap;
+    } catch (e) {
+    }
+    const c = new Color(col);
+    const sheen = new Color(10134196);
+    const fab = new MeshPhysicalMaterial({ color: c, roughness: 0.88, sheen: 0.55, sheenRoughness: 0.4, sheenColor: sheen, normalMap: nor, normalScale: new Vector2(0.55, 0.55), side: FrontSide });
+    const ln = new MeshPhysicalMaterial({ color: lin, roughness: 0.55, sheen: 0.8, sheenRoughness: 0.3, sheenColor: new Color(lin).lerp(new Color(1, 1, 1), 0.3), side: BackSide });
+    return { fab, lin: ln };
+  }
+  function robeTick(p2, dt) {
+    const R = p2.robeMesh;
+    if (!R || !R.visible || !p2.robe || !p2.robe.parent) return;
+    const geo = R.geometry, base = geo.userData.base;
+    if (!base) return;
+    dt = Math.min(0.05, dt || 0.016);
+    const S = p2._cl || (p2._cl = { px: p2.x, pz: p2.z, py: p2.y, ox: 0, oz: 0, vx: 0, vz: 0, lift: 0, t: 0, legs: null });
+    S.t += dt;
+    const wx = (p2.x - S.px) / dt, wz = (p2.z - S.pz) / dt, wy = (p2.y - S.py) / dt;
+    S.px = p2.x;
+    S.pz = p2.z;
+    S.py = p2.y;
+    R.updateWorldMatrix(true, false);
+    R.getWorldQuaternion(_q3).invert();
+    _v4.set(wx, Math.max(-6, Math.min(6, wy)), wz).applyQuaternion(_q3);
+    const sp = Math.min(6, Math.hypot(wx, wz));
+    const gd = new Vector3(0, -1, 0).applyQuaternion(_q3);
+    const gy = Math.max(0.35, -gd.y);
+    const gX = gd.x / gy, gZ = gd.z / gy;
+    S.gx = (S.gx ?? gX) + (gX - (S.gx ?? gX)) * Math.min(1, dt * 10);
+    S.gz = (S.gz ?? gZ) + (gZ - (S.gz ?? gZ)) * Math.min(1, dt * 10);
+    const tx = -_v4.x * 0.035, tz = -_v4.z * 0.035;
+    const k = 40, dmp = 9;
+    S.vx += ((tx - S.ox) * k - S.vx * dmp) * dt;
+    S.vz += ((tz - S.oz) * k - S.vz * dmp) * dt;
+    S.ox += S.vx * dt;
+    S.oz += S.vz * dt;
+    S.lift += (Math.min(0.09, sp * 0.016) + Math.max(0, -_v4.y) * 0.02 - S.lift) * Math.min(1, dt * 5);
+    if (!S.legs) {
+      S.legs = [];
+      const bn = (re) => {
+        let b = null;
+        p2.model.traverse((o) => {
+          if (o.isBone && re.test(o.name) && !b) b = o;
+        });
+        return b;
+      };
+      for (const s of ["Left", "Right"]) {
+        const a = bn(new RegExp(s + "UpLeg$")), b = bn(new RegExp(s + "Leg$")), c = bn(new RegExp(s + "Foot$"));
+        if (a && b && c) S.legs.push([a, b, c]);
+      }
+    }
+    _m2.copy(R.matrixWorld).invert();
+    const sc11 = R.getWorldScale(_c).x || 1;
+    const L = S.legs.map(([a, b, c]) => [a.getWorldPosition(new Vector3()).applyMatrix4(_m2), b.getWorldPosition(new Vector3()).applyMatrix4(_m2), c.getWorldPosition(new Vector3()).applyMatrix4(_m2)]);
+    const rad = 0.13 / sc11 * sc11;
+    const SW = L.map(([h, kn, ft]) => ({ x: h.x, dx: (kn.x + ft.x) * 0.5 - h.x, dz: (kn.z + ft.z) * 0.5 - h.z }));
+    const pa = geo.attributes.position, arr = pa.array, n = pa.count;
+    for (let i2 = 0; i2 < n; i2++) {
+      const j = i2 * 3;
+      let x2 = base[j], y = base[j + 1], z = base[j + 2];
+      const d = Math.min(1, Math.max(0, (-y - 0.05) / 1.25));
+      if (d <= 0) {
+        arr[j] = x2;
+        arr[j + 1] = y;
+        arr[j + 2] = z;
+        continue;
+      }
+      const d2 = d * d, an = Math.atan2(x2, z);
+      const hang = Math.max(0, -y - 0.15) * Math.min(1, d * 1.4) * 0.9;
+      x2 += S.gx * hang;
+      z += S.gz * hang;
+      x2 += S.ox * d2 + Math.sin(S.t * 5.3 + an * 3) * 6e-3 * d2 * (1 + sp * 0.4);
+      z += S.oz * d2;
+      const fl2 = S.lift * d2;
+      const r0 = Math.hypot(x2, z) || 1;
+      x2 += x2 / r0 * fl2;
+      z += z / r0 * fl2;
+      y += fl2 * 0.35;
+      for (const w of SW) {
+        const side = Math.max(0, Math.min(1, 0.5 + x2 * Math.sign(w.x || 1) * 4));
+        const f = side * Math.max(0, d - 0.35) * 0.85;
+        x2 += w.dx * f * 0.35;
+        z += w.dz * f;
+      }
+      for (const [h, kn, ft] of L) {
+        for (let s = 0; s < 2; s++) {
+          const A0 = s ? kn : h, B0 = s ? ft : kn;
+          _a2.subVectors(B0, A0);
+          const ll = _a2.lengthSq() || 1;
+          _b2.set(x2 - A0.x, y - A0.y, z - A0.z);
+          let t = Math.max(0, Math.min(1, _b2.dot(_a2) / ll));
+          const cx = A0.x + _a2.x * t, cy = A0.y + _a2.y * t, cz = A0.z + _a2.z * t;
+          const dx = x2 - cx, dz2 = z - cz, dy = y - cy;
+          const dd = Math.hypot(dx, dy, dz2);
+          if (dd < rad && dd > 1e-5) {
+            const f = (rad - dd) / dd;
+            x2 += dx * f;
+            z += dz2 * f;
+          }
+        }
+      }
+      arr[j] = x2;
+      arr[j + 1] = y;
+      arr[j + 2] = z;
+    }
+    pa.needsUpdate = true;
+    if (((S.n = (S.n || 0) + 1) & 3) === 0) geo.computeVertexNormals();
+    geo.boundingSphere = null;
   }
 
   // src/portraits.js
@@ -57107,7 +57251,12 @@ void main() {
     };
     const sp = bone2(/Spine2$/);
     if (!sp) return;
-    const fab = new MeshStandardMaterial({ color: p2.robeCol || 1052692, roughness: 0.82, side: DoubleSide }), lin = new MeshStandardMaterial({ color: H.c, roughness: 0.6, side: DoubleSide }), gold = new MeshStandardMaterial({ color: H.c2, roughness: 0.5, metalness: 0.3 });
+    const RM = robeMats(p2.robeCol || 2368558, H.c);
+    const fab = RM.fab.clone();
+    fab.side = DoubleSide;
+    const lin = RM.lin.clone();
+    lin.side = DoubleSide;
+    const gold = new MeshStandardMaterial({ color: H.c2, roughness: 0.4, metalness: 0.6 });
     p2.robeParts = [];
     const fit = (b, g2) => {
       const k2 = 1 / Math.max(1e-3, b.getWorldScale(V()).x);
@@ -57117,26 +57266,16 @@ void main() {
       return k2;
     };
     const g = new Group();
-    const geo = new CylinderGeometry(0.19, 0.44, 1.42, 28, 6, true, Math.PI * 0.14, Math.PI * 1.72);
-    geo.translate(0, -0.6, 0);
-    const pa = geo.attributes.position;
-    for (let i2 = 0; i2 < pa.count; i2++) {
-      const y = pa.getY(i2), x2 = pa.getX(i2), z = pa.getZ(i2);
-      const f = Math.max(0, -y - 0.2) * 0.05;
-      pa.setX(i2, x2 + Math.sin(z * 14 + y * 6) * f);
-      pa.setZ(i2, z * 1.05);
-    }
-    geo.computeVertexNormals();
-    const robe = new Mesh(geo, fab);
-    robe.rotation.y = Math.PI;
+    const geo = robeGeo();
+    const robe = new Mesh(geo, RM.fab);
     robe.castShadow = true;
+    robe.frustumCulled = false;
     g.add(robe);
-    const inner = new Mesh(geo, lin);
+    p2.robeMesh = robe;
+    const inner = new Mesh(geo, RM.lin);
     inner.scale.set(0.985, 1, 0.985);
-    inner.rotation.y = Math.PI;
+    inner.frustumCulled = false;
     g.add(inner);
-    robe.material.side = FrontSide;
-    inner.material.side = BackSide;
     const col = new Mesh(new TorusGeometry(0.17, 0.035, 8, 24, Math.PI * 1.7), fab);
     col.rotation.x = Math.PI / 2;
     col.rotation.z = Math.PI * 0.65;
@@ -57202,12 +57341,6 @@ void main() {
         const sl = new Mesh(new CylinderGeometry(0.07, 0.1, 0.24, 14, 1, true), fab);
         sl.position.y = 0.1;
         sg.add(sl);
-        if (!p2.robeRot) {
-          const cuff = new Mesh(new TorusGeometry(0.1, 0.01, 6, 18), lin);
-          cuff.rotation.x = Math.PI / 2;
-          cuff.position.y = 0.24;
-          sg.add(cuff);
-        }
         fit(fa, sg);
         const hd = bone2(new RegExp(s + "Hand$"));
         if (p2.robeRot && hd && hd.parent === fa && hd.position.lengthSq() > 1e-8) sg.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), hd.position.clone().normalize());
@@ -57535,6 +57668,8 @@ void main() {
       return pts;
     },
     sky(top, mid, bot, stars) {
+      W._sky = true;
+      W._skyNight = !!stars;
       const g = new SphereGeometry(400, 32, 16);
       const m = new ShaderMaterial({ side: BackSide, depthWrite: false, uniforms: { a: { value: new Color(top) }, b: { value: new Color(mid) }, c: { value: new Color(bot) } }, vertexShader: "varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: "uniform vec3 a,b,c;varying vec3 vP;void main(){float h=vP.y;vec3 col=h>0.?mix(b,a,pow(h,.6)):mix(b,c,pow(-h,.5));gl_FragColor=vec4(col,1.);}" });
       const s = new Mesh(g, m);
@@ -58154,20 +58289,20 @@ void main() {
       }
     }
   }
-  var _a2 = new Vector3();
-  var _b2 = new Vector3();
-  var _q3 = new Quaternion();
+  var _a3 = new Vector3();
+  var _b3 = new Vector3();
+  var _q4 = new Quaternion();
   var _q22 = new Quaternion();
   var _qi = new Quaternion();
   var UPV = new Vector3(0, 1, 0);
   function aimBone(b, child, dir, w) {
-    b.getWorldPosition(_a2);
-    child.getWorldPosition(_b2);
-    _b2.sub(_a2).normalize();
-    _q3.setFromUnitVectors(_b2, dir);
-    _q3.slerp(_qi.identity(), 1 - w);
+    b.getWorldPosition(_a3);
+    child.getWorldPosition(_b3);
+    _b3.sub(_a3).normalize();
+    _q4.setFromUnitVectors(_b3, dir);
+    _q4.slerp(_qi.identity(), 1 - w);
     b.getWorldQuaternion(_q22);
-    _q22.premultiply(_q3);
+    _q22.premultiply(_q4);
     b.parent.getWorldQuaternion(_qi).invert();
     b.quaternion.copy(_qi.multiply(_q22));
     b.updateMatrixWorld(true);
@@ -58379,6 +58514,10 @@ void main() {
     p2._dt = dt;
     upPlayer0(p2, I, dt);
     try {
+      robeTick(p2, dt);
+    } catch (e) {
+    }
+    try {
       human(p2, W, dt, (q) => !q.seq && !q.pose ? nearThing(q) : null);
     } catch (e) {
       if (!W._hErr) {
@@ -58573,7 +58712,7 @@ void main() {
     }
     if (W.mode === "fly" && p2.fly) p2.fly(p2, I, dt, press);
     if (W.mode === "fly" && W.flyCols) flyCollide(p2);
-    if (W.mode === "fly" && p2.fly && W.broom && p2.acts.fly) play(p2, "fly", { fade: 0.3 });
+    if (W.mode === "fly" && p2.fly && W.broom && p2.acts.fly && !p2._brSit) play(p2, "fly", { fade: 0.3 });
     if (p2.carry) {
       const c = p2.carry;
       c.obj.position.set(p2.x + Math.sin(p2.face) * 0.42, p2.y + 1.05, p2.z + Math.cos(p2.face) * 0.42);
@@ -59122,7 +59261,9 @@ void main() {
     W.robeAt = null;
     setSeed(L.seed || 7);
     REAL.on = realFor(L.id);
-    STY.on = styleFor(L.id) && !REAL.on;
+    W._sky = false;
+    W._skyNight = false;
+    STY.on = styleFor(L.id) && !(REAL.on && L.id === "letters");
     W.owInfo = L.build(W, two, ctx2) || null;
     grade(1, 1);
     renderer.toneMapping = ACESFilmicToneMapping;
@@ -59139,15 +59280,26 @@ void main() {
     }
     if (REAL.on) {
       try {
-        renderer.toneMapping = ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 0.95;
+        if (L.id === "letters") {
+          renderer.toneMapping = ACESFilmicToneMapping;
+          renderer.toneMappingExposure = 0.95;
+        }
         renderer.shadowMap.type = PCFSoftShadowMap;
-        realEnv(scene, renderer, 0.28);
-        if (AO) AO.blendIntensity = 0.85;
-        bloom.strength = 0.22;
-        bloom.threshold = 0.9;
-        grade && grade(0.96, 1.08);
-        W.root.traverse((o) => {
+        {
+          const night = ["letters", "lake", "cloak", "trapdoor", "stone", "elfwarn", "flycar", "knockturn", "writing", "spiders", "chamber"].includes(L.id);
+          REAL.env = W._sky ? night || W._skyNight ? "moonless_golf" : "kloppenheim_06_puresky" : "fireplace";
+          realEnv(scene, renderer, REAL.env === "kloppenheim_06_puresky" ? 0.6 : REAL.env === "fireplace" ? L.id === "letters" ? 0.28 : 0.7 : 0.35, REAL.env);
+          if (L.id !== "letters") scene.traverse((o) => {
+            if (o.isHemisphereLight) o.intensity *= 1.5;
+          });
+        }
+        if (L.id === "letters") {
+          if (AO) AO.blendIntensity = 0.85;
+          bloom.strength = 0.22;
+          bloom.threshold = 0.9;
+          grade && grade(0.98, 1.06);
+        }
+        if (L.id === "letters") W.root.traverse((o) => {
           if (o.isHemisphereLight) {
             o.color.set(8425648);
             o.groundColor.set(2761760);
@@ -60683,10 +60835,12 @@ void main() {
       ob.position.y = 0.05;
       g.add(ob);
       ob.updateMatrixWorld(true);
+      const rp = { model: ob, house, robeK: K2.kid ? 0.85 : 0, robeY: K2.kid ? -0.04 : void 0, robeRot: !!K2.kid, x: 0, y: 0, z: 0 };
       try {
-        addRobe({ model: ob, house, robeK: K2.kid ? 0.85 : 0, robeY: K2.kid ? -0.04 : void 0, robeRot: !!K2.kid });
+        addRobe(rp);
       } catch (e) {
       }
+      g.userData.rp = rp;
       const C = K2.clips || A.npcClips || {};
       const mx = new AnimationMixer(ob);
       const c = C.sit || C.idle;
@@ -60917,11 +61071,38 @@ void main() {
       }
     }
     for (const a of T.all) {
-      a.g.position.set(a.x, a.y, a.z);
-      a.g.rotation.set(0, a.face, 0);
-      if (a.stun > 0) a.g.rotation.z = Math.sin(t * 20) * 0.3;
+      const F2 = a._f || (a._f = { px: a.x, py: a.y, pz: a.z, pf: a.face, bank: 0, pitch: 0, ph: Math.random() * 6 });
+      const idt = 1 / Math.max(1e-3, dt);
+      const vy = (a.y - F2.py) * idt, vh2 = Math.hypot(a.x - F2.px, a.z - F2.pz) * idt;
+      let df = a.face - F2.pf;
+      df = Math.atan2(Math.sin(df), Math.cos(df));
+      const yr = df * idt;
+      F2.px = a.x;
+      F2.py = a.y;
+      F2.pz = a.z;
+      F2.pf = a.face;
+      const kb = Math.min(1, dt * 4);
+      F2.bank += (Math.max(-0.75, Math.min(0.75, -yr * 0.28 * Math.min(1, vh2 / 6))) - F2.bank) * kb;
+      F2.pitch += (Math.max(-0.5, Math.min(0.5, -Math.atan2(vy, Math.max(3, vh2)) * 0.8)) - F2.pitch) * kb;
+      const bob = Math.sin(t * 2.1 + F2.ph) * 0.18 * (1 - Math.min(1, vh2 / 9) * 0.6);
+      a.g.position.set(a.x, a.y + bob, a.z);
+      a.g.rotation.set(F2.pitch - 0.06 * Math.min(1, vh2 / 8), a.face, F2.bank, "YXZ");
+      if (a.stun > 0) {
+        a.g.rotation.z += Math.sin(t * 20) * 0.35;
+        a.g.rotation.x += Math.sin(t * 13) * 0.2;
+      }
       const mx = a.g.userData.mx;
       if (mx) mx.update(dt);
+      const rp = a.g.userData.rp;
+      if (rp && rp.robeMesh) {
+        rp.x = a.x;
+        rp.y = a.y;
+        rp.z = a.z;
+        try {
+          robeTick(rp, dt);
+        } catch (e) {
+        }
+      }
     }
   }
   var _ct = {};
@@ -60990,12 +61171,26 @@ void main() {
     const ptex = new CanvasTexture(pc);
     ptex.colorSpace = SRGBColorSpace;
     ptex.anisotropy = 8;
-    const pitch = new Mesh(new CircleGeometry(1, 96), new MeshStandardMaterial({ map: ptex, roughness: 0.95 }));
+    let pm;
+    if (REAL.on) {
+      pm = pbr("leafy_grass", [rx / 2.2, rz / 2.2], { noRough: true, rough: 0.95 });
+      pm.color.set(13625528);
+      pm.onBeforeCompile = (sh) => {
+        sh.vertexShader = sh.vertexShader.replace("#include <uv_vertex>", "#include <uv_vertex>\nvUvS=uv;").replace("void main() {", "varying vec2 vUvS;\nvoid main() {");
+        sh.fragmentShader = sh.fragmentShader.replace("void main() {", "varying vec2 vUvS;\nvoid main() {").replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.rgb*=mix(.82,1.06,step(.5,fract(vUvS.y*16.)));");
+      };
+      pm.customProgramCacheKey = () => "pitchStripe";
+    } else pm = new MeshStandardMaterial({ map: ptex, roughness: 0.95 });
+    const pitch = new Mesh(new CircleGeometry(1, 96), pm);
     pitch.scale.set(rx - 2, rz - 2, 1);
     pitch.rotation.x = -Math.PI / 2;
     pitch.position.y = 0.03;
     R.add(pitch);
-    const trk = new Mesh(new RingGeometry(0.97, 1.09, 128), new MeshStandardMaterial({ color: 12097642, roughness: 1 }));
+    const trk = new Mesh(new RingGeometry(0.97, 1.09, 128), REAL.on ? (() => {
+      const m = pbr("brown_mud", [60, 60], { noRough: true, rough: 1 });
+      m.color.set(15258288);
+      return m;
+    })() : new MeshStandardMaterial({ color: 12097642, roughness: 1 }));
     trk.scale.set(rx, rz, 1);
     trk.rotation.x = -Math.PI / 2;
     trk.position.y = 0.025;
@@ -64270,7 +64465,9 @@ void main() {
         }
         const boost = I.run ? 1.6 : 1;
         p2.spd += ((I.y >= -0.3 ? 14 : 6) * boost - p2.spd) * Math.min(1, dt * 1.2);
-        p2.face -= I.x * 1.9 * dt;
+        p2.tr = (p2.tr || 0) + (-I.x * 1.9 - (p2.tr || 0)) * Math.min(1, dt * 5);
+        p2.face += p2.tr * dt;
+        p2.bank = (p2.bank || 0) + (-p2.tr * 0.32 * Math.min(1, p2.spd / 10) - (p2.bank || 0)) * Math.min(1, dt * 4);
         const up = (I.jump ? 1 : 0) - (I.use && !p2.ball ? 0 : 0);
         p2.pitch += ((I.ry || 0) * 0.8 + (I.jump ? 0.5 : 0) - (I.y < -0.3 ? 0.6 : 0) - p2.pitch) * Math.min(1, dt * 3);
         p2.x += Math.sin(p2.face) * p2.spd * dt * Math.cos(p2.pitch);
@@ -64282,12 +64479,18 @@ void main() {
           p2.z /= r;
           p2.face += Math.PI * dt * 2;
         }
+        const bob = Math.sin(W2.t * 2.3 + (p2.i || 0)) * 0.08;
+        p2.y += bob * dt * 3;
         p2.br.position.set(p2.x, p2.y + 0.75, p2.z);
         p2.br.rotation.set(0, p2.face + Math.PI / 2, 0);
         p2.br.rotateZ(-p2.pitch);
+        p2.br.rotateX(p2.bank);
         p2.br.scale.setScalar(1.5);
-        play(p2, "air");
-        p2.model.rotation.x = -p2.pitch * 0.6;
+        p2._brSit = !!p2.acts.sit;
+        play(p2, p2.acts.sit ? "sit" : "air", { fade: 0.3 });
+        p2.model.position.y = W2.brSitY ?? 0.5;
+        p2.model.rotation.x = -p2.pitch * 0.6 + 0.12;
+        p2.model.rotation.z = p2.bank;
         if ((press("cast") || press("use")) && p2.ball) throwBall(p2);
         else if (press("cast") && !p2.ball && W2.t - (p2._qh || 0) > 3) {
           p2._qh = W2.t;
