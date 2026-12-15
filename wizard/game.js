@@ -55155,6 +55155,30 @@ void main() {
       }
     }
   }
+  function splash(vol = 0.5, big = false) {
+    if (!AC || muted) return;
+    const t = AC.currentTime;
+    const len = AC.sampleRate * (big ? 0.9 : 0.35) | 0;
+    const b = AC.createBuffer(1, len, AC.sampleRate);
+    const d = b.getChannelData(0);
+    for (let i2 = 0; i2 < len; i2++) {
+      const k = i2 / len;
+      d[i2] = (Math.random() * 2 - 1) * Math.pow(1 - k, big ? 1.6 : 2.4) * (0.6 + 0.4 * Math.sin(k * 40 + Math.random()));
+    }
+    const s = AC.createBufferSource();
+    s.buffer = b;
+    s.playbackRate.value = 0.8 + Math.random() * 0.4;
+    const f = AC.createBiquadFilter();
+    f.type = "bandpass";
+    f.frequency.value = big ? 700 : 1100 + Math.random() * 500;
+    f.Q.value = 0.7;
+    const g = AC.createGain();
+    g.gain.value = vol;
+    s.connect(f);
+    f.connect(g);
+    g.connect(SG);
+    s.start(t);
+  }
 
   // src/interact.js
   var pickL = (a) => a[Math.floor(Math.random() * a.length)];
@@ -56982,13 +57006,6 @@ void main() {
     const rate = (1 - kr) * Math.max(0.55, sp / 2.9) / wd + kr * Math.max(0.8, sp / 5) / rd;
     const ph0 = p2.ph || 0;
     p2.ph = (ph0 + rate * p2._dt) % 1;
-    if (p2.lcw > 0.5 && p2._dt < 0.2) {
-      const c = (x2) => Math.floor((x2 + 0.08) * 2);
-      if (c(p2.ph) !== c(ph0)) try {
-        smp("step", 0.16 + kr * 0.14, 0.95 + kr * 0.15);
-      } catch (e) {
-      }
-    }
     p2.lcw = Math.min(1, (p2.lcw || 0) + p2._dt / 0.28);
     w.time = p2.ph * wd;
     r.time = (p2.ph + 0) % 1 * rd;
@@ -58629,6 +58646,40 @@ void main() {
     }
   }
   var _af = new Vector3();
+  function waterAt(x2, z) {
+    for (const w of W.waters || []) if (w.in(x2, z)) return w.y;
+    return null;
+  }
+  function waterFx(p2, wt, dep, dt) {
+    p2._wfx = (p2._wfx || 0) + dt * (p2.spd > 0.4 ? 1 : 0.25);
+    if (p2._wfx < (p2.swim ? 0.45 : 0.32)) return;
+    p2._wfx = 0;
+    const big = p2.spd > 2.5;
+    sparks(V(p2.x + Math.sin(p2.face) * 0.3, wt + 0.05, p2.z + Math.cos(p2.face) * 0.3), 14676223, p2.swim ? 8 : big ? 7 : 4, p2.swim ? 1.6 : 1.2);
+    if (p2.spd > 0.4 || p2.swim) try {
+      splash(p2.swim ? 0.22 : 0.12 + Math.min(0.2, dep * 0.18), false);
+    } catch (e) {
+    }
+    if (!W._rip) {
+      W._rip = [];
+    }
+    const r = new Mesh(new RingGeometry(0.25, 0.32, 24), new MeshBasicMaterial({ color: 16777215, transparent: true, opacity: 0.5, depthWrite: false }));
+    r.rotation.x = -Math.PI / 2;
+    r.position.set(p2.x, wt + 0.03, p2.z);
+    W.root.add(r);
+    const t02 = W.t;
+    W.upd.push(function f(t) {
+      const k = (t - t02) / 1.2;
+      if (k >= 1 || !r.parent) {
+        r.parent && r.parent.remove(r);
+        r.geometry.dispose();
+        W.upd.splice(W.upd.indexOf(f), 1);
+        return;
+      }
+      r.scale.setScalar(1 + k * 4);
+      r.material.opacity = 0.5 * (1 - k);
+    });
+  }
   function ambTick(p2, dt) {
     if ((W._ambT = (W._ambT || 0) + dt) < 0.2) return;
     W._ambT = 0;
@@ -58734,7 +58785,11 @@ void main() {
         if (W.boxes.some((b) => b.bot > p2.y + 0.95 && b.bot < p2.y + 1.6 && b.top > p2.y + 0.45 && Math.abs(p2.x - b.x) < b.hw + 0.3 && Math.abs(p2.z - b.z) < b.hd + 0.3)) p2.crouch = true;
       }
       p2.wasCrouch = p2.crouch;
-      let sp = (p2.crouch ? 1.3 : I.run ? 4.9 : 2.9) * (p2.slow || 1);
+      const wt0 = waterAt(p2.x, p2.z);
+      const wdep = wt0 == null ? 0 : wt0 - groundAt(p2.x, p2.z, p2.y + 0.5);
+      p2.swim = wdep > 1.15;
+      p2.wade = !p2.swim && wdep > 0.2 ? wdep : 0;
+      let sp = (p2.crouch ? 1.3 : I.run ? p2.swim ? 2.6 : p2.wade ? 3.2 : 4.9 : p2.swim ? 1.9 : 2.9) * (p2.slow || 1) * (p2.wade ? Math.max(0.55, 1 - p2.wade * 0.4) : 1);
       if (!free || p2.frozen > 0) sp = 0;
       const mg = Math.hypot(mx, mz);
       const am = Math.min(1, mg), tvx = mg > 0.1 && sp > 0 ? mx / Math.max(mg, 1e-6) * sp * am : 0, tvz = mg > 0.1 && sp > 0 ? mz / Math.max(mg, 1e-6) * sp * am : 0;
@@ -58743,7 +58798,7 @@ void main() {
       p2.vz = (p2.vz || 0) + (tvz - (p2.vz || 0)) * Math.min(1, dt * acc);
       p2.spd = Math.hypot(p2.vx, p2.vz);
       p2.lastSpd = Math.max(p2.spd, (p2.lastSpd || 0) - dt * 4);
-      if (p2.ground && p2.spd > 0.6) {
+      if (p2.ground && p2.spd > 0.6 && !p2.swim && !p2.wade) {
         p2.stepAcc = (p2.stepAcc || 0) + p2.spd * dt;
         const stride = p2.spd > 4 ? 1.1 : 0.66;
         if (p2.stepAcc > stride) {
@@ -58755,6 +58810,15 @@ void main() {
         const nx = p2.x + p2.vx * dt, nz = p2.z + p2.vz * dt;
         const o2 = W.players.find((q) => q !== p2);
         let ok = true;
+        if (p2.ground && !p2.swim && W.floor && !W.noSlope) {
+          const g0 = groundAt(p2.x, p2.z, p2.y + 0.5), g1 = groundAt(nx, nz, p2.y + 0.5);
+          const st = Math.hypot(nx - p2.x, nz - p2.z);
+          if (g1 - g0 > Math.max(0.55, st * 1.25)) {
+            ok = false;
+            p2.vx *= 0.3;
+            p2.vz *= 0.3;
+          }
+        }
         if (W.two && o2 && W.leash && W.mode === "boat") {
           const cx = (nx + o2.x) / 2, cz = (nz + o2.z) / 2;
           if (Math.hypot(nx - o2.x, nz - o2.z) > W.leash && Math.hypot(nx - o2.x, nz - o2.z) > Math.hypot(p2.x - o2.x, p2.z - o2.z)) ok = false;
@@ -58775,8 +58839,8 @@ void main() {
         }
       }
       const g = groundAt(p2.x, p2.z, p2.y);
-      if (p2.ground && free && press("jump") && p2.frozen <= 0) {
-        p2.vy = 8 * (p2.jumpK || 1);
+      if (p2.ground && free && press("jump") && p2.frozen <= 0 && !p2.swim) {
+        p2.vy = 8 * (p2.wade ? 0.75 : 1) * 0 + 8 * (p2.jumpK || 1);
         p2.ground = false;
         const rj = (p2.spd || 0) > 3.5 && p2.acts.jumprun, sj = !rj && p2.acts.jumpup;
         const jn = rj ? "jumprun" : sj ? "jumpup" : "jump";
@@ -58788,18 +58852,33 @@ void main() {
         p2.actT = 0.55;
         sfx("whoosh");
       }
-      p2.vy -= 24 * dt;
-      p2.y += p2.vy * dt;
-      if (p2.y <= g) {
-        if (!p2.ground && p2.vy < -9) {
-          play(p2, "land", { once: true, force: true, speed: 1.5, fade: 0.1 });
-          p2.act = "land";
-          p2.actT = 0.35;
+      if (p2.swim) {
+        const sy = wt0 - 1.22 + Math.sin(W.t * 2.2 + p2.i) * 0.04;
+        p2.vy = p2.vy > 0 && p2.y < sy + 0.6 ? p2.vy - 14 * dt : Math.min(p2.vy, 0);
+        p2.y += p2.vy * dt;
+        if (p2.y < sy) {
+          p2.y += (sy - p2.y) * Math.min(1, dt * 6);
+          p2.vy = 0;
         }
-        p2.y = g;
-        p2.vy = 0;
         p2.ground = true;
-      } else if (p2.y > g + 0.15) p2.ground = false;
+        if (press("jump") && free) {
+          p2.vy = 3.2;
+        }
+      } else {
+        p2.vy -= 24 * dt;
+        p2.y += p2.vy * dt;
+        if (p2.y <= g) {
+          if (!p2.ground && p2.vy < -9) {
+            play(p2, "land", { once: true, force: true, speed: 1.5, fade: 0.1 });
+            p2.act = "land";
+            p2.actT = 0.35;
+          }
+          p2.y = g;
+          p2.vy = 0;
+          p2.ground = true;
+        } else if (p2.y > g + 0.15) p2.ground = false;
+      }
+      if ((p2.swim || p2.wade) && wt0 != null) waterFx(p2, wt0, wdep, dt);
       if (p2.y < W.killY) {
         p2.y = W.spawn[p2.i].y + 2;
         p2.x = W.spawn[p2.i].x;
@@ -58808,7 +58887,12 @@ void main() {
         toast("Oops! Back to the start of this room.");
         sfx("bad");
       }
-      if (p2.actT > 0) {
+      if (p2.swim && p2.acts.swim) {
+        p2.act = null;
+        p2.actT = 0;
+        play(p2, "swim", { fade: 0.35 });
+        p2.acts.swim.timeScale = p2.spd > 0.3 ? Math.max(0.6, Math.min(1.3, p2.spd / 1.9)) : 0.35;
+      } else if (p2.actT > 0) {
         p2.actT -= dt;
       } else {
         p2.act = null;
@@ -59450,6 +59534,7 @@ void main() {
     W.robeAt = null;
     setSeed(L.seed || 7);
     REAL.on = realFor(L.id);
+    W.waters = [];
     W.fires = [];
     W.fireObjs = [];
     W._ambT = 0;
@@ -76984,10 +77069,10 @@ void main() {
         W2.players.forEach((p2) => p2.fly = craftFly(C, { sp: 16, mesh: D, minY: -30, maxY: 60, seat: (i2) => i2 ? [0.6, 4.4, -1] : [-0.6, 4.4, 0.4], after(dt) {
           const u = D.userData;
           u.wings.forEach((w, k) => w.rotation.z = (k ? -1 : 1) * Math.sin(W2.t * 4) * 0.7);
-          if (stage === "fly" && W2.lake && Math.hypot(C.x - 60, C.z + 380) < 36 && C.y < 0) splash();
+          if (stage === "fly" && W2.lake && Math.hypot(C.x - 60, C.z + 380) < 36 && C.y < 0) splash2();
         } }));
       } });
-      function splash() {
+      function splash2() {
         stage = "end";
         done("lake");
         W2.mode = "walk";
@@ -78718,11 +78803,14 @@ void main() {
       h = h * (1 - m) + -7 * m;
     }
     const cd = Math.hypot(x2, z + 430);
-    if (cd < 200 && z < -360) h = Math.max(h, 24 * (1 - smt(150, 195, cd)));
+    if (cd < 200 && z < -344) {
+      const w = (1 - smt(150, 195, cd)) * smt(-344, -366, z);
+      h = Math.max(h, h * (1 - w) + 24 * w);
+    }
     for (const R of ROADS) for (let i2 = 0; i2 < R.length - 1; i2++) {
       const d = segD(x2, z, R[i2], R[i2 + 1]);
-      if (d < 7) {
-        const m = 1 - smt(3, 7, d);
+      if (d < 16) {
+        const m = 1 - smt(3, 16, d);
         const a = R[i2], b = R[i2 + 1];
         const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
         const t = Math.max(0, Math.min(1, ((x2 - a[0]) * (b[0] - a[0]) + (z - a[1]) * (b[1] - a[1])) / (L * L)));
@@ -78731,7 +78819,13 @@ void main() {
       }
     }
     const Lq = PLACES.london;
-    if (Math.abs(x2 - Lq.x) < 82 && Math.abs(z - Lq.z) < 42) h = Lq.h;
+    {
+      const ex = Math.max(0, Math.abs(x2 - Lq.x) - 80), ez = Math.max(0, Math.abs(z - Lq.z) - 40), e = Math.hypot(ex, ez);
+      if (e < 18) {
+        const w = smt(0, 18, e);
+        h = Lq.h * (1 - w) + h * w;
+      }
+    }
     return h;
   }
   function landH0(x2, z) {
@@ -78763,10 +78857,8 @@ void main() {
       setBloom(0.42, 0.88);
       W2.killY = -40;
       W2.leash = 40;
-      W2.floor = (x2, z) => {
-        const h = landH(x2, z);
-        return Math.hypot(x2 - LAKE.x, z - LAKE.z) < LAKE.r - 12 ? -50 : h;
-      };
+      W2.floor = (x2, z) => landH(x2, z);
+      W2.waters = [{ y: -0.4, in: (x2, z) => Math.hypot(x2 - LAKE.x, z - LAKE.z) < LAKE.r + 20 }];
       W2.cam = { dist: 11, h: 7, yaw: 0, pitch: 0.42, fov: 58 };
       const sky = B.sky(3832016, 13163760, 9083504, true);
       const hemi = B.hemi(14675967, 5925434, 0.75);
@@ -78984,7 +79076,7 @@ void main() {
           for (const o of off) {
             const x2 = cx + o[0], z = cz + o[1];
             const h = landH(x2, z);
-            if (h < -0.8 || onRoad(x2, z, 3.2) || PLACES.castle && Math.hypot(x2, z + 430) < 70 || Math.abs(z - 300) < 6 && Math.abs(x2) < 80 || Math.hypot(x2 - PLACES.hogsmeade.x, z - PLACES.hogsmeade.z) < 90 || Math.abs(x2 - PLACES.london.x) < 80 && Math.abs(z - PLACES.london.z) < 40 || Math.hypot(x2 - PLACES.pitch.x, z - PLACES.pitch.z) < 12) continue;
+            if (h < -0.1 && Math.hypot(x2 - LAKE.x, z - LAKE.z) < LAKE.r + 20 || h < -0.8 || onRoad(x2, z, 3.2) || PLACES.castle && Math.hypot(x2, z + 430) < 70 || Math.abs(z - 300) < 6 && Math.abs(x2) < 80 || Math.hypot(x2 - PLACES.hogsmeade.x, z - PLACES.hogsmeade.z) < 90 || Math.abs(x2 - PLACES.london.x) < 80 && Math.abs(z - PLACES.london.z) < 40 || Math.hypot(x2 - PLACES.pitch.x, z - PLACES.pitch.z) < 12) continue;
             q.setFromAxisAngle(UP2, o[2]);
             s3.set(o[3], o[3], o[3]);
             p3.set(x2, h - 0.03, z);
