@@ -58830,8 +58830,8 @@ void main() {
     else if (/OPEN|DOOR|GATE|TRAPDOOR|LOCK|CHAINED|LID|CHEST/i.test(L)) steps.push({ anim: low ? p2.acts.kneeldown ? "kneeldown" : null : p2.acts.open ? "open" : null, reach: tp.clone(), dur: 1, speed: 1.3 });
     else if (/LEVER/i.test(L)) steps.push({ anim: p2.acts.lever ? "lever" : "push", dur: 1.4, speed: 1.2 });
     else if (/ROPE|BELL/i.test(L)) steps.push({ anim: p2.acts.rope ? "rope" : "push", dur: 1.6, speed: 1.3 });
-    else if (/DIAL|KNOB|TURN THE|SWITCH|BUTTON/i.test(L)) steps.push({ anim: low ? p2.acts.kneeldown ? "kneeldown" : null : p2.acts.button ? "button" : null, speed: 1.3, reach: tp.clone(), dur: 1.1 });
-    else if (/LIFT|PUSH|MOVE|HEAVY|PULL/i.test(L)) steps.push({ anim: /PULL|HEAVY/i.test(L) && p2.acts.pullheavy ? "pullheavy" : p2.acts.push ? "push" : null, reach: tp.clone(), reach2: tp.clone().add(new Vector3(0.15, 0, 0)), dur: 1, speed: 1.2 });
+    else if (/DIAL|KNOB|TURN THE|TURN ON|SWITCH|BUTTON/i.test(L)) steps.push({ anim: low ? p2.acts.kneeldown ? "kneeldown" : null : p2.acts.button ? "button" : null, speed: 1.3, reach: tp.clone(), dur: 1.1 });
+    else if (/LIFT|PUSH|MOVE|HEAVY|PULL|BOULDER/i.test(L)) steps.push({ anim: /PULL|HEAVY/i.test(L) && p2.acts.pullheavy ? "pullheavy" : p2.acts.push ? "push" : null, reach: tp.clone(), reach2: tp.clone().add(new Vector3(0.15, 0, 0)), dur: 1, speed: 1.2 });
     else if (/KNOCK/i.test(L)) {
       const T0 = performance.now();
       steps.push({ reach: () => tp.clone().add(new Vector3(Math.sin(p2.face), 0, Math.cos(p2.face)).multiplyScalar(-0.12 + 0.12 * Math.abs(Math.sin((performance.now() - T0) / 1e3 * 9)))), dur: 1.3, fn() {
@@ -58843,7 +58843,32 @@ void main() {
     else if (/READ|LETTER|PAGE|NOTEBOOK|BOOK|PAINTING|MIRROR/i.test(L)) steps.push({ reach: high || /PAINTING|MIRROR/i.test(L) ? null : tp.clone(), anim: /PAINTING|MIRROR/i.test(L) ? "look" : null, speed: 1.5, dur: 0.9 });
     else if (/SEARCH/i.test(L)) steps.push({ anim: low ? p2.acts.search ? "search" : null : p2.acts.lookaround ? "lookaround" : null, reach: low ? null : tp.clone(), dur: 1.6, speed: 1.3 });
     else if (/TAKE|GRAB|PICK|CARD|BROOM|BOTTLE|PRESENT|TROPHY|KEY|FEATHER|EGG|STONE|IT$/i.test(L) || t.carry || t.g) steps.push({ anim: low ? p2.acts.kneeldown ? "kneeldown" : null : p2.acts.take ? "take" : null, speed: 1.3, reach: tp.clone(), dur: 1 });
-    else steps.push({ anim: p2.acts.lookaround ? "lookaround" : "look", speed: 1.6, dur: 0.9 });
+    else {
+      const A2 = (n) => p2.acts[n] ? n : null;
+      const R = [
+        [/^EAT|HAVE SOME FEAST|MINCE PIE|PASTY|CARROT|CHOCOLATE|TOAST/i, () => ({ anim: A2("eat"), reach: low ? null : tp.clone(), dur: 1.6, speed: 1.1 })],
+        [/DRINK|SNIFF/i, () => ({ anim: A2("drink") || A2("eat"), dur: 1.6, speed: 1.1 })],
+        [/SIT|WRITE/i, () => ({ anim: A2("sitdown") || A2("sit"), dur: 1.3, speed: 1.1 })],
+        [/LIE DOWN|SLEEP/i, () => ({ anim: A2("liedown"), dur: 1.6 })],
+        [/STAND UP/i, () => ({ anim: A2("standup"), dur: 1.2 })],
+        [/CLIMB|GET ON|GET INTO|JUMP INTO|INTO THE PIPE|STEP INTO|UP TO THE|UPSTAIRS|DOWNSTAIRS|GO BACK DOWN|STAIRS/i, () => ({ anim: A2("stairs") || A2("jumpup"), dur: 0.9, speed: 1.2 })],
+        [/UNDER|PEEK|LOOK IN|LOOK INSIDE|CAGE|FRIDGE|SHED|CAULDRON|FEEL AROUND|WATER|WASH/i, () => ({ anim: low ? A2("crouchlook") || A2("kneeldown") : A2("look"), reach: /FEEL|WASH|FRIDGE|CAGE|LOOK INSIDE/i.test(L) ? tp.clone() : null, dur: 1.5, speed: 1.2 })],
+        [/TELESCOPE|OMNIOCULARS|LOOK AT|LOOK OUT|LOOK DOWN|WATCH|PENSIEVE|MOON|THE CASTLE|TREE|PHOTO|COIN/i, () => ({ anim: A2("look"), reach: /PHOTO|COIN|OMNIOCULARS/i.test(L) && !high ? tp.clone() : null, dur: 1.3, speed: 1.1 })],
+        [/LISTEN|THINK|REPEAT AFTER|SAY THE|PASSWORD|LIBRARIAN|HARP/i, () => ({ anim: /SAY|REPEAT/i.test(L) ? A2("talk") : A2("idle"), dur: 1.2 })],
+        [/WAVE/i, () => ({ anim: A2("wave"), dur: 1.4 })],
+        [/CHEER/i, () => ({ anim: A2("cheer") || A2("clap"), dur: 1.6 })],
+        [/DANCE/i, () => ({ anim: A2("dance"), dur: 1.6 })],
+        [/KICK/i, () => ({ anim: A2("kick"), dur: 1 })],
+        [/THROW|SPIN AND/i, () => ({ anim: A2("throw"), dur: 1, speed: 1.2 })],
+        [/STRIKE|STAB|SWORD/i, () => ({ anim: A2("chop") || A2("hook"), dur: 1, speed: 1.2 })],
+        [/FILL|POUR|PUT|KETTLE|MICROWAVE|TEA|BREW|POTION|SPRAY|PLUCK|PRESS|FEED|UNTIE|PLAY|SNAP|CHESS|PASS THE|TRY ON|EARMUFFS|CARRY|TROLLEY|NEWSPAPER|ICE CREAM|SHOP|BUY|STOOL|DESK|POT$|USE$/i, () => ({ anim: low ? A2("kneeldown") : A2("take") || A2("button"), reach: tp.clone(), dur: 1.1, speed: 1.2 })],
+        [/PHONE/i, () => ({ anim: A2("phone"), dur: 1.6 })],
+        [/HIDE/i, () => ({ anim: A2("crouch") || A2("sneak"), dur: 1 })],
+        [/WARM UP|FIRE/i, () => ({ anim: A2("crouch") || A2("idle"), reach: tp.clone(), dur: 1.6 })]
+      ];
+      const hit2 = R.find((r) => r[0].test(L));
+      steps.push(hit2 ? hit2[1]() : { anim: A2("lookaround") || "look", speed: 1.6, dur: 0.9 });
+    }
     return steps;
   }
   var camT = V();
