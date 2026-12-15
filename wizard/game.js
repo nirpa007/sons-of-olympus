@@ -61658,7 +61658,9 @@ void main() {
       const boost = I.run ? 1.55 : 1;
       const top = o.sp * (o.S && o.S.broom === 2 ? 1.25 : 1);
       p2.spd += ((I.y >= -0.3 ? top : top * 0.45) * boost - p2.spd) * Math.min(1, dt * 1.2);
-      p2.face -= I.x * 1.9 * dt;
+      p2.tr = (p2.tr || 0) + (-I.x * 1.9 - (p2.tr || 0)) * Math.min(1, dt * 5);
+      p2.face += p2.tr * dt;
+      p2.bank = (p2.bank || 0) + (-p2.tr * 0.32 * Math.min(1, (p2.spd || 8) / 10) - (p2.bank || 0)) * Math.min(1, dt * 4);
       p2.pitch += ((I.ry || 0) * 0.8 + (I.jump ? 0.5 : 0) - (I.y < -0.3 ? 0.6 : 0) - p2.pitch) * Math.min(1, dt * 3);
       p2.x += Math.sin(p2.face) * p2.spd * dt * Math.cos(p2.pitch);
       p2.z += Math.cos(p2.face) * p2.spd * dt * Math.cos(p2.pitch);
@@ -61673,8 +61675,12 @@ void main() {
       p2.br.rotation.set(0, p2.face + Math.PI / 2, 0);
       p2.br.rotateZ(-p2.pitch);
       p2.br.scale.setScalar(1.5);
-      play(p2, p2.acts.fly ? "fly" : "air");
-      p2.model.rotation.x = -p2.pitch * 0.6;
+      p2.br.rotateX(p2.bank || 0);
+      p2._brSit = !!p2.acts.sit;
+      play(p2, p2.acts.sit ? "sit" : "air", { fade: 0.3 });
+      p2.model.position.y = W.brSitY ?? 0.5;
+      p2.model.rotation.z = p2.bank || 0;
+      p2.model.rotation.x = -p2.pitch * 0.6 + 0.12;
       o.after && o.after(p2, I, dt, press);
     };
   }
@@ -65242,7 +65248,9 @@ void main() {
         });
         const flyK = (p2, I, dt, press) => {
           p2.spd = Math.max(2, Math.min(9, (p2.spd || 5) + (I.y > 0.3 ? 6 : I.y < -0.3 ? -6 : 0) * dt));
-          p2.face -= I.x * 2.2 * dt;
+          p2.tr = (p2.tr || 0) + (-I.x * 2.2 - (p2.tr || 0)) * Math.min(1, dt * 5);
+          p2.face += p2.tr * dt;
+          p2.bank = (p2.bank || 0) + (-p2.tr * 0.32 * Math.min(1, (p2.spd || 8) / 10) - (p2.bank || 0)) * Math.min(1, dt * 4);
           const up = (I.jump ? 1 : 0) - (I.run ? 1 : 0);
           p2.x += Math.sin(p2.face) * p2.spd * dt;
           p2.z += Math.cos(p2.face) * p2.spd * dt;
@@ -65251,7 +65259,11 @@ void main() {
           p2.z = Math.max(KZ - 8.4, Math.min(KZ + 8.4, p2.z));
           p2.br.position.set(p2.x, p2.y + 0.75, p2.z);
           p2.br.rotation.set(0, p2.face + Math.PI / 2, 0);
-          play(p2, "air");
+          p2.br.rotateX(p2.bank || 0);
+          p2._brSit = !!p2.acts.sit;
+          play(p2, p2.acts.sit ? "sit" : "air", { fade: 0.3 });
+          p2.model.position.y = W2.brSitY ?? 0.5;
+          p2.model.rotation.z = p2.bank || 0;
           if (press("use")) useNear(p2);
         };
         B.thing({ x: -5.4, z: KZ + 7, r: 2.2, label: "BROOMSTICK", use(p2) {
@@ -70656,7 +70668,9 @@ void main() {
       }
       const boost = I.run ? 1.5 : 1;
       p2.spd += ((I.y >= -0.3 ? o.sp : o.sp * 0.45) * boost - p2.spd) * Math.min(1, dt * 1.2);
-      p2.face -= I.x * 1.9 * dt;
+      p2.tr = (p2.tr || 0) + (-I.x * 1.9 - (p2.tr || 0)) * Math.min(1, dt * 5);
+      p2.face += p2.tr * dt;
+      p2.bank = (p2.bank || 0) + (-p2.tr * 0.32 * Math.min(1, (p2.spd || 8) / 10) - (p2.bank || 0)) * Math.min(1, dt * 4);
       p2.pitch += ((I.ry || 0) * 0.8 + (I.jump ? 0.5 : 0) - (I.crouch ? 0.6 : 0) - p2.pitch) * Math.min(1, dt * 3);
       p2.x += Math.sin(p2.face) * p2.spd * dt * Math.cos(p2.pitch);
       p2.z += Math.cos(p2.face) * p2.spd * dt * Math.cos(p2.pitch);
@@ -70671,8 +70685,12 @@ void main() {
       p2.br.rotation.set(0, p2.face + Math.PI / 2, 0);
       p2.br.rotateZ(-p2.pitch);
       p2.br.scale.setScalar(1.5);
-      play(p2, p2.acts.fly ? "fly" : "air");
-      p2.model.rotation.x = -p2.pitch * 0.6;
+      p2.br.rotateX(p2.bank || 0);
+      p2._brSit = !!p2.acts.sit;
+      play(p2, p2.acts.sit ? "sit" : "air", { fade: 0.3 });
+      p2.model.position.y = W.brSitY ?? 0.5;
+      p2.model.rotation.z = p2.bank || 0;
+      p2.model.rotation.x = -p2.pitch * 0.6 + 0.12;
       o.after && o.after(p2, I, dt);
     };
   }
@@ -75723,7 +75741,11 @@ void main() {
         p2.br.position.set(p2.x, p2.y + 0.75, p2.z);
         p2.br.rotation.set(0, p2.face + Math.PI / 2, 0);
         p2.br.scale.setScalar(1.5);
-        play(p2, p2.acts.fly ? "fly" : "air");
+        p2.br.rotateX(p2.bank || 0);
+        p2._brSit = !!p2.acts.sit;
+        play(p2, p2.acts.sit ? "sit" : "air", { fade: 0.3 });
+        p2.model.position.y = W2.brSitY ?? 0.5;
+        p2.model.rotation.z = p2.bank || 0;
       };
       W2.upd.push(() => W2.players.forEach((p2, i2) => {
         if (!p2.fly) {
