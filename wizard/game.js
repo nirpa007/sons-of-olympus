@@ -54507,9 +54507,9 @@ void main() {
   var K = {};
   addEventListener("keydown", (e) => {
     K[e.code] = true;
-    if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Slash", "Quote", "Tab"].includes(e.code)) e.preventDefault();
+    if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Slash", "Quote", "Tab", "PageDown", "PageUp", "End", "Home", "Insert"].includes(e.code) || e.code.startsWith("Numpad")) e.preventDefault();
     const ae = document.activeElement;
-    if (["Enter", "NumpadEnter", "Space", "Period", "Comma", "Slash"].includes(e.code) && ae && ae.tagName === "BUTTON" && ae.closest("#hud,#bag,#bcam")) {
+    if (["Enter", "NumpadEnter", "Space", "Period", "Comma", "Slash", "Numpad0", "Numpad1", "Numpad2", "Numpad3", "Numpad4", "Insert", "End", "PageDown"].includes(e.code) && ae && ae.tagName === "BUTTON" && ae.closest("#hud,#bag,#bcam")) {
       e.preventDefault();
       ae.blur();
     }
@@ -54524,9 +54524,27 @@ void main() {
   addEventListener("blur", () => {
     for (const k in K) K[k] = false;
   });
+  var TAP = {};
+  var DR = [false, false];
+  window.__DR = DR;
+  window.__TAP = TAP;
+  addEventListener("keydown", (e) => {
+    if (e.repeat) return;
+    for (let i2 = 0; i2 < 2; i2++) {
+      const k = KEYS[i2];
+      if (![k.up, k.down, k.left, k.right].includes(e.code)) continue;
+      const t = performance.now();
+      if (TAP[e.code] && t - TAP[e.code] < 320) DR[i2] = true;
+      TAP[e.code] = t;
+    }
+  }, true);
+  function dblRun(p2, k) {
+    if (DR[p2] && !(K[k.up] || K[k.down] || K[k.left] || K[k.right])) DR[p2] = false;
+    return DR[p2];
+  }
   var KEYS = [
-    { up: "KeyW", down: "KeyS", left: "KeyA", right: "KeyD", jump: "Space", use: "KeyE", cast: "KeyF", spell: "KeyQ", run: "ShiftLeft", crouch: "KeyX", crouch2: "ControlLeft", name: "W A S D \xB7 SPACE jump \xB7 E use \xB7 F cast \xB7 Q change spell \xB7 X crouch" },
-    { up: "ArrowUp", down: "ArrowDown", left: "ArrowLeft", right: "ArrowRight", jump: "Enter", use: "Slash", cast: "Period", spell: "Comma", run: "ShiftRight", crouch: "ControlRight", crouch2: "Quote", name: "ARROWS \xB7 ENTER jump \xB7 / use \xB7 . cast \xB7 , change spell \xB7 ' crouch" }
+    { up: "KeyW", down: "KeyS", left: "KeyA", right: "KeyD", jump: "Space", use: "KeyE", cast: "KeyF", spell: "KeyQ", run: "ShiftLeft", crouch: "KeyX", crouch2: "ControlLeft", cam: "KeyC", name: "W A S D \xB7 SPACE jump \xB7 E use \xB7 F cast \xB7 Q change spell \xB7 C camera \xB7 X crouch" },
+    { up: "ArrowUp", down: "ArrowDown", left: "ArrowLeft", right: "ArrowRight", jump: "Numpad0", jumpB: "Insert", use: "Numpad1", useB: "End", cast: "Numpad2", spell: "Numpad3", spellB: "PageDown", cam: "Numpad4", run: "ShiftRight", crouch: "ControlRight", crouch2: "Quote", name: "ARROWS \xB7 0 jump \xB7 1 use \xB7 2 cast \xB7 3 change spell \xB7 4 camera \xB7 ' crouch" }
   ];
   var JC = [];
   var jcPk = 0;
@@ -54633,9 +54651,10 @@ void main() {
       o.ry += s.ry;
       for (const b of ["jump", "use", "cast", "spell", "run", "hint", "bag", "cam", "crouch"]) o[b] = o[b] || s[b];
     };
-    add({ x: (K[k.right] ? 1 : 0) - (K[k.left] ? 1 : 0), y: (K[k.up] ? 1 : 0) - (K[k.down] ? 1 : 0), rx: 0, ry: 0, jump: K[k.jump], use: K[k.use], cast: K[k.cast], spell: K[k.spell], run: K[k.run], hint: K.KeyH, bag: K.KeyB || K.Tab, cam: K.KeyC, crouch: K[k.crouch] || K[k.crouch2] });
+    add({ x: (K[k.right] ? 1 : 0) - (K[k.left] ? 1 : 0), y: (K[k.up] ? 1 : 0) - (K[k.down] ? 1 : 0), rx: 0, ry: 0, jump: K[k.jump] || k.jumpB && K[k.jumpB], use: K[k.use] || k.useB && K[k.useB], cast: K[k.cast], spell: K[k.spell] || k.spellB && K[k.spellB], run: K[k.run] || dblRun(p2, k), hint: p2 === 0 && K.KeyH, bag: p2 === 0 ? K.KeyB || K.Tab : K.NumpadAdd, cam: K[k.cam], crouch: K[k.crouch] || K[k.crouch2] });
     if (!two && p2 === 0) {
-      add({ x: (K.ArrowRight ? 1 : 0) - (K.ArrowLeft ? 1 : 0), y: (K.ArrowUp ? 1 : 0) - (K.ArrowDown ? 1 : 0), rx: 0, ry: 0, jump: K.Enter, use: K.Slash, cast: K.Period, spell: K.Comma, run: false, hint: false });
+      const k2 = KEYS[1];
+      add({ x: (K.ArrowRight ? 1 : 0) - (K.ArrowLeft ? 1 : 0), y: (K.ArrowUp ? 1 : 0) - (K.ArrowDown ? 1 : 0), rx: 0, ry: 0, jump: K.Enter || K[k2.jump] || K[k2.jumpB], use: K.Slash || K[k2.use] || K[k2.useB], cast: K.Period || K[k2.cast], spell: K.Comma || K[k2.spell] || K[k2.spellB], run: false, hint: false, cam: K[k2.cam] });
       add(padState(0));
       add(padState(1));
     } else add(padState(p2));
@@ -57943,7 +57962,12 @@ void main() {
     $("goals").innerHTML = W.goals.map((g) => '<div class="g' + (g.done ? " ok" : "") + '">' + (g.done ? "\u2714" : "\u25C7") + " " + g.text + (g.n && !g.done ? " <i>" + g.k + "/" + g.n + "</i>" : "") + "</div>").join("");
   }
   var MODAL = null;
+  var modalFor = (p2) => !!MODAL && (!MODAL.owner || MODAL.owner === p2);
   function panel(html, setup, o = {}) {
+    if (MODAL && MODAL.owner && o.owner && MODAL.owner !== o.owner) {
+      toast("Wait a moment - your brother is still choosing!");
+      return $("panel");
+    }
     if (MODAL && MODAL.ins) {
       INS && (INS.hidden = 1);
     } else closePanel();
@@ -57951,7 +57975,11 @@ void main() {
     const ov = $("panel");
     ov.innerHTML = '<div class="pbox ' + (o.cls || "") + '">' + html + (o.noClose ? "" : '<button class="pbtn pclose" data-x>\u2716 CLOSE</button>') + "</div>";
     ov.classList.remove("hide");
-    MODAL = { el: ov, focus: 0, onClose: () => {
+    const own = o.owner && W.two && W.players.length === 2 ? o.owner : null;
+    ov.classList.toggle("own0", own === W.players[0]);
+    ov.classList.toggle("own1", !!own && own === W.players[1]);
+    MODAL = { el: ov, focus: 0, owner: own, onClose: () => {
+      ov.classList.remove("own0", "own1");
       if (prevIns) {
         MODAL = prevIns;
         drawHots();
@@ -58145,12 +58173,12 @@ void main() {
     $("bag").innerHTML = '<button id="bagb" class="bagb' + (n ? " has" : "") + '">\u{1F392}<b>' + n + "</b></button>" + W.bag.slice(-6).map((b) => '<div class="it" title="' + b.n + '"><span>' + b.ico + "</span></div>").join("");
     $("bagb").onclick = () => openBag();
   }
-  function openBag() {
+  function openBag(q) {
     if (MODAL && !MODAL.bag) {
       return;
     }
     if (MODAL && MODAL.bag) {
-      closePanel();
+      if (!MODAL.owner || !q || MODAL.owner === q) closePanel();
       return;
     }
     sfx("pick");
@@ -58164,7 +58192,7 @@ void main() {
         bt.onclick = sh;
         bt.onfocus = sh;
       });
-    });
+    }, { owner: q });
     if (MODAL) MODAL.bag = 1;
   }
   function giveFly(ico) {
@@ -58625,7 +58653,12 @@ void main() {
   }
   function upPlayer(p2, I, dt) {
     p2._dt = dt;
-    upPlayer0(p2, I, dt);
+    CAMP = p2;
+    try {
+      upPlayer0(p2, I, dt);
+    } finally {
+      CAMP = null;
+    }
     try {
       robeTick(p2, dt);
     } catch (e) {
@@ -58652,7 +58685,7 @@ void main() {
     }
     if (p2.shield > 0) p2.shield -= dt;
     const press = (b) => I[b] && !p2.prev[b];
-    const free = !MODAL && !W.busy;
+    const free = !modalFor(p2) && !W.busy;
     if (p2.seq && W.mode === "walk") {
       p2.mixer.update(0);
       runSeq(p2, I, dt);
@@ -58674,7 +58707,7 @@ void main() {
       p2.lastSpd = 0;
       if (P2.anim) play(p2, P2.anim, { fade: 0.45, once: !!P2.once });
       P2.upd && P2.upd(p2, dt);
-      const leave = P2.t > (P2.min || 0.7) && !MODAL && !W.busy && (Math.hypot(I.x, I.y) > 0.4 || press("jump") || press("use") || P2.dur && P2.t > P2.dur);
+      const leave = P2.t > (P2.min || 0.7) && !modalFor(p2) && !W.busy && (Math.hypot(I.x, I.y) > 0.4 || press("jump") || press("use") || P2.dur && P2.t > P2.dur);
       if (leave) {
         p2.pose = null;
         p2.x = P2.ox;
@@ -59000,10 +59033,20 @@ void main() {
     CAMI = +(localStorage.getItem("wq_cam") || 0) % CAMS.length;
   } catch (e) {
   }
-  var camMode = () => W.mode === "fly" || W.mode === "boat" ? "MOVIE" : CAMS[CAMI][0];
+  var CAMP = null;
+  var camMode = () => W.mode === "fly" || W.mode === "boat" ? "MOVIE" : CAMP && CAMP.cami != null && splitNow() ? CAMS[CAMP.cami][0] : CAMS[CAMI][0];
   var splitNow = () => W.two && W.players.length === 2 && !INS && W.mode !== "boat" && !W.dbgLook;
-  function nextCam() {
+  function nextCam(pl) {
+    if (pl && W.two && W.players.length === 2 && splitNow()) {
+      pl.cami = ((pl.cami ?? CAMI) + 1) % CAMS.length;
+      pl.cs = null;
+      pl.model.visible = true;
+      camInit = true;
+      toast(((HEROES[W.players.indexOf(pl)] || {}).name || "") + ": " + CAMS[pl.cami][1]);
+      return;
+    }
     CAMI = (CAMI + 1) % CAMS.length;
+    W.players.forEach((q) => q.cami = null);
     try {
       localStorage.setItem("wq_cam", CAMI);
     } catch (e) {
@@ -59219,11 +59262,13 @@ void main() {
     if (splitNow()) {
       W.players.forEach((p2, i2) => {
         p2.cs = p2.cs || {};
+        CAMP = p2;
         if (W.mode === "fly") flyFollow(SPC[i2], p2, p2.cs, dt);
         else {
           if (camMode() !== "EYES") p2.model.visible = true;
           camPose(p2.cs, [p2], dt, SPC[i2], camInit);
         }
+        CAMP = null;
       });
       camInit = false;
       if (W.mode !== "fly") fadeSplit(dt);
@@ -59363,7 +59408,7 @@ void main() {
     for (let i2 = 0; i2 < 2; i2++) {
       const el = $("pr" + i2);
       const p2 = W.players[i2];
-      if (!p2 || MODAL) {
+      if (!p2 || modalFor(p2)) {
         el.classList.add("hide");
         continue;
       }
@@ -59550,8 +59595,6 @@ void main() {
   var last = performance.now();
   var hintPrev = false;
   var modalPrev = {};
-  var bagPrev = false;
-  var camPrev = false;
   function frame() {
     requestAnimationFrame(frame);
     const now = performance.now();
@@ -59566,7 +59609,8 @@ void main() {
     const ins = W.players.map((p2, i2) => readInput(i2, W.two));
     W.players.forEach((p2, i2) => p2.lastI = ins[i2]);
     if (MODAL) {
-      const I = ins[0], J = ins[1] || {};
+      const oi = MODAL.owner ? W.players.indexOf(MODAL.owner) : -1;
+      const I = oi >= 0 ? ins[oi] : ins[0], J = oi >= 0 ? {} : ins[1] || {};
       const ax = Math.abs(I.x) > 0.5 ? Math.sign(I.x) : Math.abs(J.x || 0) > 0.5 ? Math.sign(J.x) : 0, ay = Math.abs(I.y) > 0.5 ? -Math.sign(I.y) : Math.abs(J.y || 0) > 0.5 ? -Math.sign(J.y) : 0;
       const pr = I.use || I.jump || J.use || J.jump;
       const key2 = ax + "," + ay + "," + pr;
@@ -59576,25 +59620,31 @@ void main() {
         modalPrev = { k: key2, pr };
       }
       W.players.forEach((p2) => {
-        p2.prev = { ...p2.lastI };
+        if (modalFor(p2)) p2.prev = { ...p2.lastI };
       });
     }
     const hp = ins.some((I) => I.hint);
     if (hp && !hintPrev && !MODAL) hint();
     hintPrev = hp;
-    const cp = ins.some((I) => I.cam);
-    if (cp && !camPrev && !MODAL) nextCam();
-    camPrev = cp;
-    const bp = ins.some((I) => I.bag);
-    if (bp && !bagPrev && (!MODAL || MODAL.bag)) openBag();
-    bagPrev = bp;
+    W.players.forEach((q, i2) => {
+      const c = !!(ins[i2] && ins[i2].cam);
+      if (c && !q._camPrev && !modalFor(q)) nextCam(q);
+      q._camPrev = c;
+    });
+    W.players.forEach((q, i2) => {
+      const b = !!(ins[i2] && ins[i2].bag);
+      if (b && !q._bagPrev && (!MODAL || MODAL.bag || MODAL.owner && MODAL.owner !== q)) openBag(q);
+      q._bagPrev = b;
+    });
     if (talking) {
       if (ins.some((I, i2) => I.jump && !W.players[i2].prev.jump)) talkUpd(true);
       talkUpd(false);
     }
     for (let st = 0; st < NS; st++) {
       if (st) W.t += dt;
-      if (!MODAL) W.players.forEach((p2, i2) => upPlayer(p2, ins[i2], dt));
+      W.players.forEach((p2, i2) => {
+        if (!modalFor(p2)) upPlayer(p2, ins[i2], dt);
+      });
       for (const f of W.upd.slice()) f(W.t, dt);
       if (W.magicUpd) W.magicUpd(W.t, dt);
       if (LV.update) LV.update(W, dt);
@@ -61623,6 +61673,18 @@ void main() {
     sfx("spark");
     applyLooks(S);
   }
+  var heroIdx = (p2) => {
+    const i2 = W.players.indexOf(p2);
+    return W.two ? Math.max(0, i2) : W.solo || 0;
+  };
+  function petsOf(S) {
+    S.pets = S.pets || {};
+    if (S.pet) {
+      if (S.pets[0] == null) S.pets[0] = S.pet;
+      delete S.pet;
+    }
+    return S.pets;
+  }
   function applyLooks(S) {
     if (!W.players.length) return;
     const P0 = W.players;
@@ -61693,7 +61755,13 @@ void main() {
         if (fx === "soot") sparks(V(p2.x, p2.y + 1.7, p2.z), 3355443, 1, 0.3);
       }
     });
-    if (S.pet) addPet(S.pet);
+    {
+      const PS = petsOf(S);
+      for (const p2 of P0) {
+        const k2 = PS[heroIdx(p2)];
+        if (k2) addPet(k2, p2);
+      }
+    }
   }
   function headOf(p2) {
     let h = null;
@@ -61718,8 +61786,8 @@ void main() {
     h.add(g);
     W.looks.push(g);
   }
-  function addPet(kind) {
-    const p0 = W.players[0];
+  function addPet(kind, owner) {
+    const p0 = owner || W.players[0];
     if (!p0) return;
     let o;
     if (kind === "owl" && A.pk && A.pk.owl) {
@@ -61762,10 +61830,11 @@ void main() {
     W.looks.push(o);
     const st = { x: p0.x, z: p0.z, y: p0.y, hop: 0 };
     const air = kind === "owl" || kind === "dragon";
+    const side = W.players.indexOf(p0) === 1 ? -1 : 1;
     W.upd.push((t, dt) => {
-      const p2 = W.players[0];
-      if (!p2) return;
-      const fx = p2.x - Math.sin(p2.face) * 1.2 + Math.cos(p2.face) * 0.9, fz = p2.z - Math.cos(p2.face) * 1.2 - Math.sin(p2.face) * 0.9;
+      const p2 = p0;
+      if (!p2 || !W.players.includes(p2)) return;
+      const fx = p2.x - Math.sin(p2.face) * 1.2 + Math.cos(p2.face) * 0.9 * side, fz = p2.z - Math.cos(p2.face) * 1.2 - Math.sin(p2.face) * 0.9 * side;
       const d = Math.hypot(fx - st.x, fz - st.z);
       const k = Math.min(1, dt * (d > 6 ? 6 : 2.5));
       st.x += (fx - st.x) * k;
@@ -62385,7 +62454,7 @@ void main() {
             closePanel();
             brew(p2, pick3);
           };
-        });
+        }, { owner: p2 });
         act(p2, [...approach(p2, 0, -1, 1.05), { anim: p2.acts.lookaround ? "lookaround" : "look", speed: 1.3, dur: 1.2 }], { end: draw });
       } });
       function brew(p2, pick3) {
@@ -62795,7 +62864,7 @@ void main() {
       return;
     }
     if (id.startsWith("pet_")) {
-      S.pet = id.slice(4);
+      petsOf(S)[heroIdx(p2)] = id.slice(4);
       toast("Your new pet follows you everywhere!");
       applyLooks(S);
       return;
@@ -62820,7 +62889,7 @@ void main() {
   function shopPanel(S, key2, p2, save) {
     const Sh = SHOP[key2];
     const draw = () => panel("<h2>" + Sh.n + "</h2><p>\u{1FA99} You have <b>" + (S.gold || 0) + '</b> Galleons</p><div class="opts">' + Sh.items.map(([id, n, pr, d]) => {
-      const own = id === "nimbus" && S.broom === 2 || id.startsWith("pet_") && S.pet === id.slice(4);
+      const own = id === "nimbus" && S.broom === 2 || id.startsWith("pet_") && petsOf(S)[heroIdx(p2)] === id.slice(4);
       return '<button class="pbtn" data-b="' + id + '" ' + ((S.gold || 0) < pr || own ? 'disabled style="opacity:.45"' : "") + ">" + n + "<br><small>" + d + "<br>" + (own ? "\u2714 yours" : "\u{1FA99} " + pr) + "</small></button>";
     }).join("") + "</div>", (el) => {
       el.querySelectorAll("[data-b]").forEach((b) => b.onclick = () => {
@@ -62839,7 +62908,7 @@ void main() {
           save();
         }
       });
-    });
+    }, { owner: p2 });
     draw();
   }
   var SHOPS = {
@@ -63246,7 +63315,12 @@ void main() {
         if (warm >= 40) {
           hatched = true;
           S.dragon = 1;
-          S.pet = "dragon";
+          {
+            const PS = petsOf(S);
+            const ks = W2.two ? [0, 1] : [W2.solo || 0];
+            const free = ks.filter((k) => !PS[k]);
+            (free.length ? free : [ks[0]]).forEach((k) => PS[k] = "dragon");
+          }
           applyLooks(S);
           done("egg");
           banner("\u{1F409} THE EGG HATCHED!", "A baby dragon! It follows you now - shh, do not tell anyone!", 5);
@@ -63839,6 +63913,8 @@ void main() {
             p2.y = 0.4;
             p2.boat && (p2.boat.v = 0);
           });
+          W2.spawn = W2.players.map((p2, i2) => V((i2 - 0.5) * 1.4, 0.4, -139));
+          W2.spawnFace = Math.PI;
           banner("HOGWARTS", "", 3);
         }
       });
@@ -78120,6 +78196,7 @@ void main() {
             wd.got = 1;
             wd.wd.visible = false;
             toast("\u2728 GOLDEN SPARKS! The " + WD[i2] + " wand chose you!");
+            sparks(V(wd.x, 2, wd.z), 16773280, 40, 6);
             if (pickW.every((k) => wands[k].got)) {
               done("wand");
               talk([["ollivander", "Curious... very curious. I think we must expect great things from you."], ["ollivander", "And take this spell with you: ALOHOMORA. It opens locks."]], () => {
@@ -78130,8 +78207,8 @@ void main() {
           } else {
             sfx("bad");
             const bad = ["A vase EXPLODES!", "All the boxes fly off the shelves!", "The lamp goes out with a puff of smoke!", "Flowers on the counter wilt and die!", "A loud BANG! Definitely not your wand."];
-            burst(V(wd.x, 1.5, wd.z), 16736320, 3);
-            toast(bad[i2 % bad.length]);
+            sparks(V(wd.x, 1.4, wd.z), 4473924, 8, 0.35);
+            toast("\u{1F4A8} Only grey smoke - no sparks. " + bad[i2 % bad.length]);
           }
         }, { keep: false });
       } });
