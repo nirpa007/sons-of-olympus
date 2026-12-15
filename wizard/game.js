@@ -51153,6 +51153,7 @@ void main() {
     return p2;
   }
   function realFire(W2, x2, y, z, s = 1) {
+    (W2.fires = W2.fires || []).push([x2, y, z]);
     const g = new Group();
     g.position.set(x2, y, z);
     W2.root.add(g);
@@ -51627,19 +51628,31 @@ void main() {
       tick();
       res();
     }))));
-    const U = (n) => G2.ual.animations.find((a) => a.name === n) || G2.ualx && G2.ualx.animations.find((a) => a.name === n), S = (n) => G2.sol.animations.find((a) => a.name === n);
+    try {
+      G2.ual2 = await GL.loadAsync("a2/ual2.glb");
+      G2.ual2.scene.traverse((o) => {
+        if (o !== G2.ual2.scene && !o.isMesh && /^[a-zA-Z_0-9]+$/.test(o.name) && !/^(Armature|Mannequin|Scene)$/.test(o.name)) o.isBone = true;
+      });
+    } catch (e) {
+      console.warn("ual2", e);
+    }
+    const U = (n) => G2.ual.animations.find((a) => a.name === n) || G2.ualx && G2.ualx.animations.find((a) => a.name === n) || G2.ual2 && G2.ual2.animations.find((a) => a.name === n), U2 = (n) => !!(G2.ual2 && G2.ual2.animations.find((a) => a.name === n) && !G2.ual.animations.find((a) => a.name === n)), S = (n) => G2.sol.animations.find((a) => a.name === n);
     G2.sol.scene.rotation.y = Math.PI;
     G2.sol.scene.updateMatrixWorld(true);
-    const HC = { idle: ["S", "Idle"], walk: ["S", "Walk"], run: ["S", "Run"], a1: ["U", "Sword_Regular_A"], a1r: ["U", "Sword_Regular_A_Rec"], a2: ["U", "Sword_Regular_B"], a2r: ["U", "Sword_Regular_B_Rec"], a3: ["U", "Sword_Regular_C"], heavy: ["U", "Sword_Heavy_Combo"], dash: ["U", "Sword_Dash"], slide: ["U", "Slide_Start"], slideX: ["U", "Slide_Exit"], jump: ["U", "NinjaJump_Start"], air: ["U", "NinjaJump_Idle_Loop"], land: ["U", "NinjaJump_Land"], throw: ["U", "OverhandThrow"], hit: ["U", "Hit_Knockback"], getup: ["U", "LayToIdle"], hook: ["U", "Melee_Hook"], yes: ["U", "Yes"], shield: ["U", "Idle_Shield_Loop"], block: ["U", "Sword_Block"], hookR: ["U", "Melee_Hook_Rec"], bash: ["U", "Shield_OneShot"], sdash: ["U", "Shield_Dash"], combo: ["U", "Sword_Regular_Combo"], scratch: ["U", "Zombie_Scratch"], shbreak: ["U", "Idle_Shield_Break"], chop: ["U", "TreeChopping_Loop"], eat: ["U", "Consume"] };
+    const HC = { idle: ["S", "Idle"], walk: ["S", "Walk"], run: ["S", "Run"], a1: ["U", "Sword_Regular_A"], a1r: ["U", "Sword_Regular_A_Rec"], a2: ["U", "Sword_Regular_B"], a2r: ["U", "Sword_Regular_B_Rec"], a3: ["U", "Sword_Regular_C"], heavy: ["U", "Sword_Heavy_Combo"], dash: ["U", "Sword_Dash"], slide: ["U", "Slide_Start"], slideX: ["U", "Slide_Exit"], jump: ["U", "NinjaJump_Start"], air: ["U", "NinjaJump_Idle_Loop"], land: ["U", "NinjaJump_Land"], throw: ["U", "OverhandThrow"], hit: ["U", "Hit_Knockback"], getup: ["U", "LayToIdle"], hook: ["U", "Melee_Hook"], yes: ["U", "Yes"], shield: ["U", "Idle_Shield_Loop"], block: ["U", "Sword_Block"], hookR: ["U", "Melee_Hook_Rec"], bash: ["U", "Shield_OneShot"], sdash: ["U", "Shield_Dash"], combo: ["U", "Sword_Regular_Combo"], scratch: ["U", "Zombie_Scratch"], shbreak: ["U", "Idle_Shield_Break"], chop: ["U", "TreeChopping_Loop"], eat: ["U", "Consume"], harvest: ["U", "Farm_Harvest"], chestopen: ["U", "Chest_Open"], water: ["U", "Farm_Watering"], plant: ["U", "Farm_PlantSeed"], folda: ["U", "Idle_FoldArms_Loop"], lantern: ["U", "Idle_Lantern_Loop"], nope: ["U", "Idle_No_Loop"], phone2: ["U", "Idle_TalkingPhone_Loop"], carryw: ["U", "Walk_Carry_Loop"], climb1: ["U", "ClimbUp_1m"], call: ["U", "Idle_Rail_Call"] };
     A.heroes = {};
     for (const k of ["shaked", "rotem"]) {
       const g = G2[k];
       const clips = {};
       for (const n in HC) {
         const [s, c] = HC[n];
-        const src2 = s === "S" ? G2.sol.scene : G2.ual.scene, clip = s === "S" ? S(c) : U(c);
+        const src2 = s === "S" ? G2.sol.scene : U2(c) ? G2.ual2.scene : G2.ual.scene, clip = s === "S" ? S(c) : U(c);
         if (!clip) continue;
-        clips[n] = retarget(src2, clip, g.scene, s === "S" ? MX2MX : ((x2) => UE2MX[x2]), { inPlace: true, srcHead: s === "S" ? "mixamorigHead" : "Head", name: n });
+        try {
+          clips[n] = retarget(src2, clip, g.scene, s === "S" ? MX2MX : ((x2) => UE2MX[x2]), { inPlace: true, srcHead: s === "S" ? "mixamorigHead" : "Head", name: n });
+        } catch (e) {
+          console.warn("retarget " + n + ": " + e.message);
+        }
       }
       A.heroes[k] = { scene: g.scene, clips };
       g.scene.traverse((o) => {
@@ -55090,6 +55103,39 @@ void main() {
       src2.start();
     });
   }
+  var AMB = {};
+  function amb(name, vol) {
+    if (!AC || muted && vol > 0) vol = 0;
+    let a = AMB[name];
+    if (!a) {
+      if (!AC || vol <= 0) return;
+      a = AMB[name] = { g: null, src: null, loading: false, v: 0 };
+    }
+    if (!a.g && !a.loading && AC) {
+      a.loading = true;
+      fetch("a2/sfx/amb_" + name + ".ogg").then((r) => r.arrayBuffer()).then((b) => AC.decodeAudioData(b)).then((buf) => {
+        const g = AC.createGain();
+        g.gain.value = 0;
+        g.connect(SG);
+        const s = AC.createBufferSource();
+        s.buffer = buf;
+        s.loop = true;
+        s.connect(g);
+        s.start();
+        a.g = g;
+        a.src = s;
+      }).catch(() => {
+      });
+    }
+    if (a.g) {
+      const t = AC.currentTime;
+      const v = Math.max(0, Math.min(1, vol));
+      if (Math.abs(v - a.v) > 0.01) {
+        a.g.gain.setTargetAtTime(v, t, 0.25);
+        a.v = v;
+      }
+    }
+  }
 
   // src/interact.js
   var pickL = (a) => a[Math.floor(Math.random() * a.length)];
@@ -55556,7 +55602,7 @@ void main() {
       tex3.needsUpdate = true;
       L.intensity = 1.6 + Math.sin(tt * 7) * 0.3;
     });
-    const bx = x2 + Math.sin(ry) * 0.3 + Math.cos(ry) * (w / 2 - 0.08), bz = z + Math.cos(ry) * 0.3 - Math.sin(ry) * (w / 2 - 0.08), by = y - h / 2 - 0.05;
+    const bx = x2 + Math.sin(ry) * 0.3 + Math.cos(ry) * (w / 2 - 0.08), bz = z + Math.cos(ry) * 0.3 - Math.sin(ry) * (w / 2 - 0.08), by = REAL.on ? y + h / 2 + 0.02 : y - h / 2 - 0.05;
     const LINES2 = [["The news is all about owls... and people in cloaks!", "Uncle Vernon would switch this off right now."], ["Rain, rain and more rain. Typical.", "The weather lady looks worried about the owls."], ["GOAL! ...Quidditch is better.", "Football is fun, but nobody is flying."], ["A cooking show! Now I am hungry.", "Pancakes! Can we make pancakes?"]];
     return fun({ x: x2 + Math.sin(ry) * 1.4, z: z + Math.cos(ry) * 1.4, r: 1.8, label: "TURN ON THE TV", labelFn: () => on ? ch === SHOWS.length - 1 ? "TURN OFF THE TV" : "CHANGE THE CHANNEL" : "TURN ON THE TV", use(p2) {
       act(p2, [...approach(p2, bx, bz, 0.55), { anim: "button", speed: 1.3, reach: P3(bx, by, bz), dur: 0.8 }, { fn() {
@@ -56915,7 +56961,15 @@ void main() {
     }
     const kr = Math.max(0, Math.min(1, (sp - 3.1) / 1.5));
     const rate = (1 - kr) * Math.max(0.55, sp / 2.9) / wd + kr * Math.max(0.8, sp / 5) / rd;
-    p2.ph = (p2.ph + rate * p2._dt) % 1;
+    const ph0 = p2.ph || 0;
+    p2.ph = (ph0 + rate * p2._dt) % 1;
+    if (p2.lcw > 0.5 && p2._dt < 0.2) {
+      const c = (x2) => Math.floor((x2 + 0.08) * 2);
+      if (c(p2.ph) !== c(ph0)) try {
+        smp("step", 0.16 + kr * 0.14, 0.95 + kr * 0.15);
+      } catch (e) {
+      }
+    }
     p2.lcw = Math.min(1, (p2.lcw || 0) + p2._dt / 0.28);
     w.time = p2.ph * wd;
     r.time = (p2.ph + 0) % 1 * rd;
@@ -57515,6 +57569,7 @@ void main() {
         f.scale.set(0.18 * s * (1 + Math.sin(t * 13 + ph) * 0.08), 0.34 * s * (1 + Math.sin(t * 17 + ph) * 0.12), 1);
         gl.material.opacity = 0.4 + 0.15 * Math.sin(t * 9 + ph);
       });
+      (W.fireObjs = W.fireObjs || []).push([f, s]);
       return f;
     },
     candle(par, x2, y, z, o = {}) {
@@ -58425,6 +58480,7 @@ void main() {
     let st = S.steps[S.i];
     if (!st) {
       p2.seq = null;
+      if (W.dbgProbe) (W._plog = W._plog || []).push({ r: S.rmin, f: S.fmax, ty: S.tgy });
       if (!p2.held && p2.wand && !p2.noWand && !p2.carry && !W.noCast) p2.wand.visible = true;
       S.end && S.end(p2);
       if (!p2.seq) play(p2, p2.pose && p2.pose.anim || "idle", { fade: 0.3, force: true });
@@ -58434,6 +58490,16 @@ void main() {
       S.started = true;
       S.t = 0;
       if (st.fn) st.fn(p2);
+      if (st.anim === "kneeldown" && st.reach && p2.acts.harvest && !st._h) {
+        let tg = typeof st.reach === "function" ? st.reach(p2) : st.reach;
+        if (Array.isArray(tg)) tg = new Vector3(...tg);
+        if (tg && tg.y - p2.y < 0.45) {
+          st.anim = "harvest";
+          st.dur = Math.max(st.dur || 1, 1.4);
+          st.speed = 1.5;
+        }
+        st._h = 1;
+      }
       if (st.anim) {
         const sp = st.speed || 1;
         play(p2, st.anim, { once: !st.loop, force: true, fade: 0.25, speed: sp });
@@ -58479,7 +58545,32 @@ void main() {
     if (st.reach) {
       let tg = typeof st.reach === "function" ? st.reach(p2) : st.reach;
       if (Array.isArray(tg)) tg = new Vector3(...tg);
+      if (!p2.pose && !st.noStep && b.ua) {
+        const fa = Math.atan2(tg.x - p2.x, tg.z - p2.z);
+        p2.face += flatA(fa - p2.face) * Math.min(1, dt * 8);
+        b.ua.getWorldPosition(_t1);
+        const dh = Math.hypot(tg.x - _t1.x, tg.z - _t1.z), dv = tg.y - _t1.y;
+        const want = Math.sqrt(Math.max(0.01, 0.5 * 0.5 - Math.min(0.24, dv * dv * 0.6)));
+        if (dh > want + 0.04 && S.t < S.dur * 0.6) {
+          const mv = Math.min(dh - want, 1.4 * dt), hx = tg.x - p2.x, hz2 = tg.z - p2.z, hl = Math.hypot(hx, hz2) || 1;
+          if (hl > 0.22) {
+            p2.x += hx / hl * mv;
+            p2.z += hz2 / hl * mv;
+            p2.root.position.set(p2.x, p2.y, p2.z);
+          }
+        }
+        p2.root.rotation.y = p2.face;
+        p2.root.updateMatrixWorld(true);
+      }
       reachArm(b.ua, b.fa, b.ha, tg, Math.max(0, env));
+      if (W.dbgProbe && env > 0.85 && b.ha) {
+        b.ha.getWorldPosition(_t1);
+        const d = _t1.distanceTo(tg);
+        S.rmin = Math.min(S.rmin ?? 9, d);
+        const ang = Math.abs(flatA(Math.atan2(tg.x - p2.x, tg.z - p2.z) - p2.face));
+        S.fmax = Math.max(S.fmax ?? 0, ang);
+        S.tgy = tg.y - p2.y;
+      }
     }
     if (st.reach2) {
       let tg = typeof st.reach2 === "function" ? st.reach2(p2) : st.reach2;
@@ -58510,11 +58601,37 @@ void main() {
       if (st.after) st.after(p2);
     }
   }
+  var _af = new Vector3();
+  function ambTick(p2, dt) {
+    if ((W._ambT = (W._ambT || 0) + dt) < 0.2) return;
+    W._ambT = 0;
+    let fv = 0;
+    for (const [x2, y, z] of W.fires || []) {
+      const d = Math.hypot(p2.x - x2, p2.y - y, p2.z - z);
+      fv = Math.max(fv, 1.1 / (1 + d * d * 0.18));
+    }
+    for (const [f, s] of W.fireObjs || []) {
+      if (!f.parent || !f.visible) continue;
+      f.getWorldPosition(_af);
+      const d = Math.hypot(p2.x - _af.x, p2.y + 1 - _af.y, p2.z - _af.z);
+      if (d > 12) continue;
+      fv = Math.max(fv, (s >= 1 ? 0.9 : 0.35) * Math.min(1, s) / (1 + d * d * 0.25));
+    }
+    amb("fire", Math.min(0.75, fv));
+    let wv = 0;
+    if (W.mode === "fly" && p2.fly) wv = 0.15 + Math.min(0.65, (p2.spd || 0) / 22);
+    else if (W._sky) wv = 0.06;
+    amb("wind", wv);
+  }
   function upPlayer(p2, I, dt) {
     p2._dt = dt;
     upPlayer0(p2, I, dt);
     try {
       robeTick(p2, dt);
+    } catch (e) {
+    }
+    if (p2 === W.players[0]) try {
+      ambTick(p2, dt);
     } catch (e) {
     }
     try {
@@ -58827,7 +58944,7 @@ void main() {
     else if (/TAP|WAND|GLOWING WORD|COMMAND|SPELL/i.test(L)) steps.push({ fn(q) {
       if (q.wand && !W.noCast && !q.noWand) q.wand.visible = true;
     }, anim: p2.acts.cast1h ? "cast1h" : "cast", speed: 1.4, dur: 0.8 });
-    else if (/OPEN|DOOR|GATE|TRAPDOOR|LOCK|CHAINED|LID|CHEST/i.test(L)) steps.push({ anim: low ? p2.acts.kneeldown ? "kneeldown" : null : p2.acts.open ? "open" : null, reach: tp.clone(), dur: 1, speed: 1.3 });
+    else if (/OPEN|DOOR|GATE|TRAPDOOR|LOCK|CHAINED|LID|CHEST/i.test(L)) steps.push({ anim: low ? p2.acts.chestopen ? "chestopen" : p2.acts.kneeldown ? "kneeldown" : null : p2.acts.open ? "open" : null, reach: low && p2.acts.chestopen ? null : tp.clone(), dur: low && p2.acts.chestopen ? 1.3 : 1, speed: 1.3 });
     else if (/LEVER/i.test(L)) steps.push({ anim: p2.acts.lever ? "lever" : "push", dur: 1.4, speed: 1.2 });
     else if (/ROPE|BELL/i.test(L)) steps.push({ anim: p2.acts.rope ? "rope" : "push", dur: 1.6, speed: 1.3 });
     else if (/DIAL|KNOB|TURN THE|TURN ON|SWITCH|BUTTON/i.test(L)) steps.push({ anim: low ? p2.acts.kneeldown ? "kneeldown" : null : p2.acts.button ? "button" : null, speed: 1.3, reach: tp.clone(), dur: 1.1 });
@@ -58842,7 +58959,7 @@ void main() {
     } else if (/RING/i.test(L)) steps.push({ anim: "button", reach: tp.clone(), dur: 0.8 });
     else if (/READ|LETTER|PAGE|NOTEBOOK|BOOK|PAINTING|MIRROR/i.test(L)) steps.push({ reach: high || /PAINTING|MIRROR/i.test(L) ? null : tp.clone(), anim: /PAINTING|MIRROR/i.test(L) ? "look" : null, speed: 1.5, dur: 0.9 });
     else if (/SEARCH/i.test(L)) steps.push({ anim: low ? p2.acts.search ? "search" : null : p2.acts.lookaround ? "lookaround" : null, reach: low ? null : tp.clone(), dur: 1.6, speed: 1.3 });
-    else if (/TAKE|GRAB|PICK|CARD|BROOM|BOTTLE|PRESENT|TROPHY|KEY|FEATHER|EGG|STONE|IT$/i.test(L) || t.carry || t.g) steps.push({ anim: low ? p2.acts.kneeldown ? "kneeldown" : null : p2.acts.take ? "take" : null, speed: 1.3, reach: tp.clone(), dur: 1 });
+    else if (/TAKE|GRAB|PICK|CARD|BROOM|BOTTLE|PRESENT|TROPHY|KEY|FEATHER|EGG|STONE|IT$/i.test(L) || t.carry || t.g) steps.push({ anim: low ? p2.acts.harvest ? "harvest" : p2.acts.kneeldown ? "kneeldown" : null : p2.acts.take ? "take" : null, speed: low && p2.acts.harvest ? 1.5 : 1.3, reach: tp.clone(), dur: low && p2.acts.harvest ? 1.5 : 1 });
     else {
       const A2 = (n) => p2.acts[n] ? n : null;
       const R = [
@@ -58851,10 +58968,13 @@ void main() {
         [/SIT|WRITE/i, () => ({ anim: A2("sitdown") || A2("sit"), dur: 1.3, speed: 1.1 })],
         [/LIE DOWN|SLEEP/i, () => ({ anim: A2("liedown"), dur: 1.6 })],
         [/STAND UP/i, () => ({ anim: A2("standup"), dur: 1.2 })],
+        [/CLIMB THE|CLIMB UP|CLIMB OVER/i, () => ({ anim: A2("climb1") || A2("stairs"), dur: 0.8, speed: 1.1 })],
         [/CLIMB|GET ON|GET INTO|JUMP INTO|INTO THE PIPE|STEP INTO|UP TO THE|UPSTAIRS|DOWNSTAIRS|GO BACK DOWN|STAIRS/i, () => ({ anim: A2("stairs") || A2("jumpup"), dur: 0.9, speed: 1.2 })],
         [/UNDER|PEEK|LOOK IN|LOOK INSIDE|CAGE|FRIDGE|SHED|CAULDRON|FEEL AROUND|WATER|WASH/i, () => ({ anim: low ? A2("crouchlook") || A2("kneeldown") : A2("look"), reach: /FEEL|WASH|FRIDGE|CAGE|LOOK INSIDE/i.test(L) ? tp.clone() : null, dur: 1.5, speed: 1.2 })],
         [/TELESCOPE|OMNIOCULARS|LOOK AT|LOOK OUT|LOOK DOWN|WATCH|PENSIEVE|MOON|THE CASTLE|TREE|PHOTO|COIN/i, () => ({ anim: A2("look"), reach: /PHOTO|COIN|OMNIOCULARS/i.test(L) && !high ? tp.clone() : null, dur: 1.3, speed: 1.1 })],
-        [/LISTEN|THINK|REPEAT AFTER|SAY THE|PASSWORD|LIBRARIAN|HARP/i, () => ({ anim: /SAY|REPEAT/i.test(L) ? A2("talk") : A2("idle"), dur: 1.2 })],
+        [/LISTEN|THINK|REPEAT AFTER|SAY THE|PASSWORD|LIBRARIAN|HARP/i, () => ({ anim: /SAY|REPEAT/i.test(L) ? A2("talk") : A2("folda") || A2("idle"), dur: 1.4 })],
+        [/WATER THE|POUR|FILL THE|SPRAY/i, () => ({ anim: A2("water") || A2("take"), dur: 1.8, speed: 1.2 })],
+        [/PLANT/i, () => ({ anim: A2("plant") || A2("kneeldown"), dur: 1.8, speed: 1.2 })],
         [/WAVE/i, () => ({ anim: A2("wave"), dur: 1.4 })],
         [/CHEER/i, () => ({ anim: A2("cheer") || A2("clap"), dur: 1.6 })],
         [/DANCE/i, () => ({ anim: A2("dance"), dur: 1.6 })],
@@ -59286,6 +59406,14 @@ void main() {
     W.robeAt = null;
     setSeed(L.seed || 7);
     REAL.on = realFor(L.id);
+    W.fires = [];
+    W.fireObjs = [];
+    W._ambT = 0;
+    try {
+      amb("fire", 0);
+      amb("wind", 0);
+    } catch (e) {
+    }
     W._sky = false;
     W._skyNight = false;
     STY.on = styleFor(L.id) && !(REAL.on && L.id === "letters");
@@ -79280,6 +79408,11 @@ void main() {
   var QUEST = YEAR2_READY ? QUEST_ALL : QUEST_ALL.slice(0, 11);
   var YEAR_END = { 11: ["THE END OF YEAR ONE", "Your house won the House Cup!"], 24: ["THE END OF YEAR TWO", "You closed the Chamber of Secrets!"], 33: ["THE END OF YEAR THREE", "You saved Sirius and Buckbeak!"], 41: ["THE END OF YEAR FOUR", "Triwizard champions!"], 49: ["THE END OF YEAR FIVE", "Dumbledore's Army forever!"], 55: ["THE END OF YEAR SIX", "The hunt for the Horcruxes begins..."], 60: ["THE END OF YEAR SEVEN", "All seven years complete!"] };
   function show(id) {
+    if (id) try {
+      amb("fire", 0);
+      amb("wind", 0);
+    } catch (e) {
+    }
     ["title", "endc", "who"].forEach((k) => $(k).classList.toggle("hide", k !== id));
   }
   function fade(on) {
