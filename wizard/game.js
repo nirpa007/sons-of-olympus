@@ -55911,7 +55911,7 @@ void main() {
 
   // src/toon.js
   var TAU2 = Math.PI * 2;
-  var TOON_LEVELS = ["letters"];
+  var TOON_LEVELS = [];
   var Q2 = (() => {
     try {
       return new URLSearchParams(location.search).get("toon");
