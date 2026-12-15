@@ -57007,7 +57007,6 @@ void main() {
   function robeGeo() {
     const g = new CylinderGeometry(0.19, 0.36, 1.42, 56, 14, true, Math.PI * 0.16, Math.PI * 1.68);
     g.translate(0, -0.6, 0);
-    g.rotateY(Math.PI);
     const pa = g.attributes.position;
     for (let i2 = 0; i2 < pa.count; i2++) {
       const x2 = pa.getX(i2), y = pa.getY(i2), z = pa.getZ(i2);
@@ -74122,7 +74121,9 @@ void main() {
         W2.upd.push(f);
       } });
       B.thing({ x: 0, z: -5.6, r: 1.4, label: "PRESS THE KNOT", raw: true, cond: () => stage === "tree", use(p2) {
-        act(p2, [{ anim: p2.acts.kneeldown ? "kneeldown" : null, reach: knot.position.clone(), dur: 0.8 }], { end() {
+        const kp = knot.getWorldPosition(new Vector3());
+        const dx = p2.x - kp.x, dz2 = p2.z - kp.z, dd = Math.hypot(dx, dz2) || 1;
+        act(p2, [{ go: [kp.x + dx / dd * 0.6, kp.z + dz2 / dd * 0.6] }, { face: Math.atan2(-dx, -dz2), dur: 0.25 }, { anim: p2.acts.kneeldown ? "kneeldown" : null, reach: kp.clone(), dur: 1 }], { end() {
           freeze();
         } });
       } });
