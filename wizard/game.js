@@ -6605,23 +6605,23 @@
     	 * @param {boolean} [reversedDepth=false] - Whether to use a reversed depth.
     	 * @return {Matrix4} A reference to this matrix.
     	 */
-    makePerspective(left, right, top, bottom, near, far, coordinateSystem = WebGLCoordinateSystem, reversedDepth = false) {
+    makePerspective(left, right, top, bottom, near5, far, coordinateSystem = WebGLCoordinateSystem, reversedDepth = false) {
       const te = this.elements;
-      const x2 = 2 * near / (right - left);
-      const y = 2 * near / (top - bottom);
+      const x2 = 2 * near5 / (right - left);
+      const y = 2 * near5 / (top - bottom);
       const a = (right + left) / (right - left);
       const b = (top + bottom) / (top - bottom);
       let c, d;
       if (reversedDepth) {
-        c = near / (far - near);
-        d = far * near / (far - near);
+        c = near5 / (far - near5);
+        d = far * near5 / (far - near5);
       } else {
         if (coordinateSystem === WebGLCoordinateSystem) {
-          c = -(far + near) / (far - near);
-          d = -2 * far * near / (far - near);
+          c = -(far + near5) / (far - near5);
+          d = -2 * far * near5 / (far - near5);
         } else if (coordinateSystem === WebGPUCoordinateSystem) {
-          c = -far / (far - near);
-          d = -far * near / (far - near);
+          c = -far / (far - near5);
+          d = -far * near5 / (far - near5);
         } else {
           throw new Error("THREE.Matrix4.makePerspective(): Invalid coordinate system: " + coordinateSystem);
         }
@@ -6658,7 +6658,7 @@
     	 * @param {boolean} [reversedDepth=false] - Whether to use a reversed depth.
     	 * @return {Matrix4} A reference to this matrix.
     	 */
-    makeOrthographic(left, right, top, bottom, near, far, coordinateSystem = WebGLCoordinateSystem, reversedDepth = false) {
+    makeOrthographic(left, right, top, bottom, near5, far, coordinateSystem = WebGLCoordinateSystem, reversedDepth = false) {
       const te = this.elements;
       const x2 = 2 / (right - left);
       const y = 2 / (top - bottom);
@@ -6666,15 +6666,15 @@
       const b = -(top + bottom) / (top - bottom);
       let c, d;
       if (reversedDepth) {
-        c = 1 / (far - near);
-        d = far / (far - near);
+        c = 1 / (far - near5);
+        d = far / (far - near5);
       } else {
         if (coordinateSystem === WebGLCoordinateSystem) {
-          c = -2 / (far - near);
-          d = -(far + near) / (far - near);
+          c = -2 / (far - near5);
+          d = -(far + near5) / (far - near5);
         } else if (coordinateSystem === WebGPUCoordinateSystem) {
-          c = -1 / (far - near);
-          d = -near / (far - near);
+          c = -1 / (far - near5);
+          d = -near5 / (far - near5);
         } else {
           throw new Error("THREE.Matrix4.makeOrthographic(): Invalid coordinate system: " + coordinateSystem);
         }
@@ -9137,11 +9137,11 @@
      * @param {number} [near=1] - The minimum distance to start applying fog.
      * @param {number} [far=1000] - The maximum distance at which fog stops being calculated and applied.
      */
-    constructor(color, near = 1, far = 1e3) {
+    constructor(color, near5 = 1, far = 1e3) {
       this.isFog = true;
       this.name = "";
       this.color = new Color(color);
-      this.near = near;
+      this.near = near5;
       this.far = far;
     }
     /**
@@ -25365,13 +25365,13 @@
      * @param {number} [near=0.1] - The camera's near plane.
      * @param {number} [far=2000] - The camera's far plane.
      */
-    constructor(fov2 = 50, aspect2 = 1, near = 0.1, far = 2e3) {
+    constructor(fov2 = 50, aspect2 = 1, near5 = 0.1, far = 2e3) {
       super();
       this.isPerspectiveCamera = true;
       this.type = "PerspectiveCamera";
       this.fov = fov2;
       this.zoom = 1;
-      this.near = near;
+      this.near = near5;
       this.far = far;
       this.focus = 10;
       this.aspect = aspect2;
@@ -25548,8 +25548,8 @@
      * camera properties.
      */
     updateProjectionMatrix() {
-      const near = this.near;
-      let top = near * Math.tan(DEG2RAD * 0.5 * this.fov) / this.zoom;
+      const near5 = this.near;
+      let top = near5 * Math.tan(DEG2RAD * 0.5 * this.fov) / this.zoom;
       let height = 2 * top;
       let width = this.aspect * height;
       let left = -0.5 * width;
@@ -25562,8 +25562,8 @@
         height *= view.height / fullHeight;
       }
       const skew = this.filmOffset;
-      if (skew !== 0) left += near * skew / this.getFilmWidth();
-      this.projectionMatrix.makePerspective(left, left + width, top, top - height, near, this.far, this.coordinateSystem, this.reversedDepth);
+      if (skew !== 0) left += near5 * skew / this.getFilmWidth();
+      this.projectionMatrix.makePerspective(left, left + width, top, top - height, near5, this.far, this.coordinateSystem, this.reversedDepth);
       this.projectionMatrixInverse.copy(this.projectionMatrix).invert();
     }
     toJSON(meta) {
@@ -25754,7 +25754,7 @@
      * @param {number} [near=0.1] - The camera's near plane.
      * @param {number} [far=2000] - The camera's far plane.
      */
-    constructor(left = -1, right = 1, top = 1, bottom = -1, near = 0.1, far = 2e3) {
+    constructor(left = -1, right = 1, top = 1, bottom = -1, near5 = 0.1, far = 2e3) {
       super();
       this.isOrthographicCamera = true;
       this.type = "OrthographicCamera";
@@ -25764,7 +25764,7 @@
       this.right = right;
       this.top = top;
       this.bottom = bottom;
-      this.near = near;
+      this.near = near5;
       this.far = far;
       this.updateProjectionMatrix();
     }
@@ -27461,28 +27461,28 @@
      * @param {number} far - The camera's far plane.
      * @param {WebGLCubeRenderTarget} renderTarget - The cube render target.
      */
-    constructor(near, far, renderTarget) {
+    constructor(near5, far, renderTarget) {
       super();
       this.type = "CubeCamera";
       this.renderTarget = renderTarget;
       this.coordinateSystem = null;
       this.activeMipmapLevel = 0;
-      const cameraPX = new PerspectiveCamera(fov, aspect, near, far);
+      const cameraPX = new PerspectiveCamera(fov, aspect, near5, far);
       cameraPX.layers = this.layers;
       this.add(cameraPX);
-      const cameraNX = new PerspectiveCamera(fov, aspect, near, far);
+      const cameraNX = new PerspectiveCamera(fov, aspect, near5, far);
       cameraNX.layers = this.layers;
       this.add(cameraNX);
-      const cameraPY = new PerspectiveCamera(fov, aspect, near, far);
+      const cameraPY = new PerspectiveCamera(fov, aspect, near5, far);
       cameraPY.layers = this.layers;
       this.add(cameraPY);
-      const cameraNY = new PerspectiveCamera(fov, aspect, near, far);
+      const cameraNY = new PerspectiveCamera(fov, aspect, near5, far);
       cameraNY.layers = this.layers;
       this.add(cameraNY);
-      const cameraPZ = new PerspectiveCamera(fov, aspect, near, far);
+      const cameraPZ = new PerspectiveCamera(fov, aspect, near5, far);
       cameraPZ.layers = this.layers;
       this.add(cameraPZ);
-      const cameraNZ = new PerspectiveCamera(fov, aspect, near, far);
+      const cameraNZ = new PerspectiveCamera(fov, aspect, near5, far);
       cameraNZ.layers = this.layers;
       this.add(cameraNZ);
     }
@@ -30384,9 +30384,9 @@
      * @param {number} [near=0] - All results returned are further away than near. Near can't be negative.
      * @param {number} [far=Infinity] - All results returned are closer than far. Far can't be lower than near.
      */
-    constructor(origin, direction, near = 0, far = Infinity) {
+    constructor(origin, direction, near5 = 0, far = Infinity) {
       this.ray = new Ray(origin, direction);
-      this.near = near;
+      this.near = near5;
       this.far = far;
       this.camera = null;
       this.layers = new Layers();
@@ -34516,7 +34516,7 @@
      * @param {Vector3} [options.position=origin] - The position of the internal cube camera that renders the scene.
      * @return {WebGLCubeRenderTarget} The resulting PMREM.
      */
-    fromScene(scene3, sigma = 0, near = 0.1, far = 100, options = {}) {
+    fromScene(scene3, sigma = 0, near5 = 0.1, far = 100, options = {}) {
       const {
         size: size2 = 256,
         position = _origin
@@ -34538,7 +34538,7 @@
       renderer2.autoClearDepth = true;
       renderer2.autoClearStencil = true;
       if (background === null) scene3.background = renderer2.getClearColor(_clearColor);
-      const cubeCamera = new CubeCamera(near, far, sourceTarget);
+      const cubeCamera = new CubeCamera(near5, far, sourceTarget);
       cubeCamera.position.copy(position);
       cubeCamera.update(renderer2, scene3);
       renderer2.autoClear = autoClear;
@@ -44129,6 +44129,52 @@ void main() {
   };
 
   // ../g4/node_modules/three/examples/jsm/utils/BufferGeometryUtils.js
+  function mergeVertices(geometry, tolerance = 1e-4) {
+    tolerance = Math.max(tolerance, Number.EPSILON);
+    const hashToIndex = {};
+    const indices = geometry.getIndex();
+    const positions = geometry.getAttribute("position");
+    const vertexCount = indices ? indices.count : positions.count;
+    let nextIndex = 0;
+    const attributeNames = Object.keys(geometry.attributes);
+    const sourceIndices = [];
+    const buffers = /* @__PURE__ */ new Map();
+    const newIndices = [];
+    const getters = ["getX", "getY", "getZ", "getW"];
+    const halfTolerance = tolerance * 0.5;
+    const exponent = Math.log10(1 / tolerance);
+    const hashMultiplier = Math.pow(10, exponent);
+    const hashAdditive = halfTolerance * hashMultiplier;
+    for (let i2 = 0; i2 < vertexCount; i2++) {
+      const index = indices ? indices.getX(i2) : i2;
+      let hash = "";
+      for (let j = 0, l = attributeNames.length; j < l; j++) {
+        const name = attributeNames[j];
+        const attribute = geometry.getAttribute(name);
+        const itemSize = attribute.itemSize;
+        for (let k = 0; k < itemSize; k++) {
+          hash += `${Math.trunc(attribute[getters[k]](index) * hashMultiplier + hashAdditive)},`;
+        }
+      }
+      if (hash in hashToIndex) {
+        newIndices.push(hashToIndex[hash]);
+      } else {
+        sourceIndices.push(index);
+        hashToIndex[hash] = nextIndex;
+        newIndices.push(nextIndex);
+        nextIndex++;
+      }
+    }
+    const result = geometry.clone();
+    for (const name in geometry.attributes) {
+      result.setAttribute(name, remapAttribute(geometry.attributes[name], sourceIndices, buffers));
+    }
+    for (const name in geometry.morphAttributes) {
+      result.morphAttributes[name] = geometry.morphAttributes[name].map((attribute) => remapAttribute(attribute, sourceIndices, buffers));
+    }
+    result.setIndex(newIndices);
+    return result;
+  }
   function toTrianglesDrawMode(geometry, drawMode) {
     if (drawMode === TrianglesDrawMode) {
       console.warn("THREE.BufferGeometryUtils.toTrianglesDrawMode(): Geometry already defined as triangles.");
@@ -44181,6 +44227,25 @@ void main() {
       console.error("THREE.BufferGeometryUtils.toTrianglesDrawMode(): Unknown draw mode:", drawMode);
       return geometry;
     }
+  }
+  function remapAttribute(attribute, sourceIndices, buffers = /* @__PURE__ */ new Map()) {
+    const interleaved = attribute.isInterleavedBufferAttribute;
+    const source = interleaved ? attribute.data : attribute;
+    const stride = interleaved ? source.stride : attribute.itemSize;
+    let data = interleaved ? buffers.get(source) : void 0;
+    if (data === void 0) {
+      const array = new source.array.constructor(sourceIndices.length * stride);
+      for (let i2 = 0; i2 < sourceIndices.length; i2++) {
+        for (let j = 0; j < stride; j++) array[i2 * stride + j] = source.array[sourceIndices[i2] * stride + j];
+      }
+      data = interleaved ? new source.constructor(array, stride, source.meshPerAttribute) : new attribute.constructor(array, attribute.itemSize, attribute.normalized, attribute.meshPerAttribute);
+      data.setUsage(source.usage);
+      if (interleaved) buffers.set(source, data);
+    }
+    const result = interleaved ? new attribute.constructor(data, attribute.itemSize, attribute.offset, attribute.normalized) : data;
+    result.name = attribute.name;
+    if (!interleaved) result.gpuType = attribute.gpuType;
+    return result;
   }
 
   // ../g4/node_modules/three/examples/jsm/utils/SkeletonUtils.js
@@ -49531,16 +49596,16 @@ void main() {
           const E1 = new Euler(...initialValueRad, eulerOrder);
           const E2 = new Euler(...currentValueRad, eulerOrder);
           const Q1 = new Quaternion().setFromEuler(E1);
-          const Q2 = new Quaternion().setFromEuler(E2);
-          if (Q1.dot(Q2) < 0) {
-            Q2.set(-Q2.x, -Q2.y, -Q2.z, -Q2.w);
+          const Q22 = new Quaternion().setFromEuler(E2);
+          if (Q1.dot(Q22) < 0) {
+            Q22.set(-Q22.x, -Q22.y, -Q22.z, -Q22.w);
           }
           const initialTime = curvex.times[i2 - 1];
           const timeSpan = curvex.times[i2] - initialTime;
           const Q3 = new Quaternion();
           const E = new Euler();
           for (let t = 0; t < 1; t += 1 / numSubIntervals) {
-            Q3.copy(Q1.clone().slerp(Q2.clone(), t));
+            Q3.copy(Q1.clone().slerp(Q22.clone(), t));
             times.push(initialTime + t * timeSpan);
             E.setFromQuaternion(Q3, eulerOrder);
             values.push(E.x);
@@ -51170,22 +51235,22 @@ void main() {
     A.man = { scene: man, clips: mc };
     A.fox = { scene: G2.fox.scene, clips: Object.fromEntries(G2.fox.animations.map((c) => [c.name, c])) };
     for (const k of ["qcat", "qdog"]) A[k] = { scene: G2[k].scene };
-    const tops = (sc7) => {
+    const tops = (sc11) => {
       const m = {};
-      sc7.children.forEach((c) => {
+      sc11.children.forEach((c) => {
         m[c.name] = c;
       });
       return m;
     };
     A.nat = tops(G2.nature.scene);
     A.prop = tops(G2.props.scene);
-    const Q2 = "a2/";
+    const Q3 = "a2/";
     const packs = ["village", "fprops", "nature2", "furn", "rest", "hallo", "dungeon", "train", "owl", "boat", "chess", "down", "sub", "castle", "beast", "broom", "mirror"];
     A.pk = {};
     A.pkAnim = {};
     await Promise.all(packs.map(async (k) => {
       try {
-        const g = await GL.loadAsync(Q2 + k + ".glb");
+        const g = await GL.loadAsync(Q3 + k + ".glb");
         g.scene.updateMatrixWorld(true);
         if (["castle", "beast", "broom", "mirror", "train", "owl", "boat", "chess"].includes(k)) g.scene.traverse((o) => {
           if (o.isMesh) {
@@ -51212,7 +51277,7 @@ void main() {
     A.farm = {};
     await Promise.all(["Horse", "Sheep", "Pig", "Cow", "Pug"].map(async (n) => {
       try {
-        const f = await FL.loadAsync(Q2 + "farm/" + n + ".fbx");
+        const f = await FL.loadAsync(Q3 + "farm/" + n + ".fbx");
         f.traverse((o) => {
           if (o.isMesh) {
             o.castShadow = true;
@@ -51227,7 +51292,7 @@ void main() {
       }
     }));
     const TL2 = new TextureLoader();
-    await Promise.all(Object.values(PBRMAP).map((n) => Promise.all(["d", "n", "a"].map((s) => new Promise((res) => TL2.load(Q2 + "tex/" + n + "_" + s + ".jpg", (t) => {
+    await Promise.all(Object.values(PBRMAP).map((n) => Promise.all(["d", "n", "a"].map((s) => new Promise((res) => TL2.load(Q3 + "tex/" + n + "_" + s + ".jpg", (t) => {
       t.wrapS = t.wrapT = RepeatWrapping;
       t.anisotropy = 8;
       if (s === "d") t.colorSpace = SRGBColorSpace;
@@ -51240,14 +51305,14 @@ void main() {
     const mf = {};
     let kM = null;
     try {
-      kM = await FL.loadAsync(Q2 + "mix/k_model.fbx");
+      kM = await FL.loadAsync(Q3 + "mix/k_model.fbx");
     } catch (e) {
     }
     A.kModel = kM;
     A.kClips = mf;
     await Promise.all(MIX.map(async (n) => {
       try {
-        mf[n] = await FL.loadAsync(Q2 + "mix/" + n + ".fbx");
+        mf[n] = await FL.loadAsync(Q3 + "mix/" + n + ".fbx");
       } catch (e) {
         console.warn("mix", n, e);
       }
@@ -51295,7 +51360,7 @@ void main() {
       const MIX2 = ["drink", "kneeldown", "kneel", "search", "pockets", "button", "take", "liedown", "sleep", "phone", "throw", "kick", "pet", "lever", "rope", "pullheavy", "clap", "sitdown", "standup", "sittalk", "sitlaugh", "carry", "lookaround", "nervous", "crouchlook", "dance", "dance2", "laugh", "fall", "knocked", "getup", "hang", "talk2"];
       const one = async (n) => {
         try {
-          const f = await FL.loadAsync(Q2 + "mix/" + n + ".fbx");
+          const f = await FL.loadAsync(Q3 + "mix/" + n + ".fbx");
           mf[n] = f;
           const clip = f.animations && f.animations[0];
           if (!clip) return;
@@ -51336,7 +51401,7 @@ void main() {
     A.guards = [];
     for (const gn of ["npc_guard", "npc_guard2"]) {
       try {
-        const gg = await GL.loadAsync(Q2 + gn + ".glb");
+        const gg = await GL.loadAsync(Q3 + gn + ".glb");
         gg.scene.traverse((o) => {
           if (o.isMesh) {
             o.castShadow = true;
@@ -51352,7 +51417,7 @@ void main() {
     const NPCS = ["npc_remy", "npc_ch07", "npc_ch31", "npc_ch22", "npc_ch08", "npc_ch21", "npc_ch06", "npc_ch39", "npc_ch12", "npc_ch28", "npc_ch41", "npc_ch13", "npc_ch27", "npc_ch37", "npc_ch38", "npc_ch23", "npc_ch26", "npc_ch33", "npc_ch42", "npc_ch01", "npc_ch02"];
     const ldN = async (n) => {
       try {
-        const g = await GL.loadAsync(Q2 + n + ".glb");
+        const g = await GL.loadAsync(Q3 + n + ".glb");
         g.scene.traverse((o) => {
           if (o.isMesh) {
             o.castShadow = true;
@@ -51395,7 +51460,7 @@ void main() {
     A.kidsReady = (async () => {
       for (const n of ["kid_Male_Child_01", "kid_Female_Child_01", "kid_Male_Child_02", "kid_Female_Child_02"]) {
         try {
-          const g = await GL.loadAsync(Q2 + n + ".glb");
+          const g = await GL.loadAsync(Q3 + n + ".glb");
           g.scene.traverse((o) => {
             if (o.isMesh) {
               o.castShadow = true;
@@ -51422,7 +51487,7 @@ void main() {
     A.cars = {};
     await Promise.all(["NormalCar1", "NormalCar2", "SUV", "SportsCar", "Taxi"].map(async (n) => {
       try {
-        const f = await FL.loadAsync(Q2 + "cars/" + n + ".fbx");
+        const f = await FL.loadAsync(Q3 + "cars/" + n + ".fbx");
         f.traverse((o) => {
           if (o.isMesh) {
             o.castShadow = true;
@@ -51440,7 +51505,7 @@ void main() {
     }));
     const RL = new RGBELoader();
     A.sky = {};
-    await Promise.all(["sunset", "night", "overcast"].map((n) => new Promise((res) => RL.load(Q2 + n + ".hdr", (t) => {
+    await Promise.all(["sunset", "night", "overcast"].map((n) => new Promise((res) => RL.load(Q3 + n + ".hdr", (t) => {
       t.mapping = EquirectangularReflectionMapping;
       A.sky[n] = t;
       res();
@@ -54143,6 +54208,276 @@ void main() {
     return o;
   }
 
+  // src/toon.js
+  var TOON_LEVELS = ["letters"];
+  var Q2 = (() => {
+    try {
+      return new URLSearchParams(location.search).get("toon");
+    } catch (e) {
+      return null;
+    }
+  })();
+  var toonFor = (id) => Q2 === "0" ? false : Q2 === "1" ? true : TOON_LEVELS.includes(id);
+  var GRAD = null;
+  function grad() {
+    if (GRAD) return GRAD;
+    const d = new Uint8Array([60, 60, 60, 255, 125, 125, 125, 255, 190, 190, 190, 255, 232, 232, 232, 255]);
+    GRAD = new DataTexture(d, 4, 1, RGBAFormat);
+    GRAD.minFilter = GRAD.magFilter = NearestFilter;
+    GRAD.generateMipmaps = false;
+    GRAD.needsUpdate = true;
+    return GRAD;
+  }
+  function inkMat(col, w) {
+    return new ShaderMaterial({
+      side: BackSide,
+      uniforms: { col: { value: new Color(col) }, w: { value: w } },
+      vertexShader: "uniform float w;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);mv.xyz+=n*w*max(1.,-mv.z)*.0028;gl_Position=projectionMatrix*mv;}",
+      fragmentShader: "uniform vec3 col;void main(){gl_FragColor=vec4(col,1.);}"
+    });
+  }
+  var smoothCache = /* @__PURE__ */ new WeakMap();
+  function smoothGeo(g) {
+    let s = smoothCache.get(g);
+    if (s) return s;
+    try {
+      const c = new BufferGeometry();
+      c.setAttribute("position", g.attributes.position.clone());
+      if (g.index) c.setIndex(g.index.clone());
+      s = mergeVertices(c, 1e-3);
+      s.computeVertexNormals();
+    } catch (e) {
+      s = g;
+    }
+    smoothCache.set(g, s);
+    return s;
+  }
+  var FLAT = ["PlaneGeometry", "CircleGeometry", "RingGeometry", "ShapeGeometry"];
+  function toonWorld(W2, o = {}) {
+    W2.root.traverse((m) => {
+      if (m.isSprite && m.material && !m.userData.tg) {
+        m.userData.tg = 1;
+        m.material.opacity *= 0.45;
+      }
+    });
+    const ink = inkMat(o.ink || 1971214, o.w || (W2.inkW || 2.6)), done2 = /* @__PURE__ */ new Map();
+    let n = 0;
+    const meshes = [];
+    W2.root.traverse((m) => {
+      if (m.isMesh && !m.isSkinnedMesh && !m.userData.player && !m.userData.ink && !m.isInstancedMesh) meshes.push(m);
+    });
+    for (const m of meshes) {
+      const wasArr = Array.isArray(m.material);
+      const ms = wasArr ? m.material : [m.material];
+      let solid = true;
+      m.material = ms.map((q) => {
+        if (!q || !(q.isMeshStandardMaterial || q.isMeshPhongMaterial || q.isMeshLambertMaterial)) return q;
+        if (done2.has(q)) return done2.get(q);
+        const t = new MeshToonMaterial({ color: q.color.clone(), map: q.map || null, gradientMap: grad(), emissive: q.emissive ? q.emissive.clone() : new Color(0), emissiveMap: q.emissiveMap || null, emissiveIntensity: (q.emissiveIntensity ?? 1) * 0.6, transparent: q.transparent, opacity: q.opacity, side: q.side, alphaTest: q.alphaTest || 0, depthWrite: q.depthWrite, alphaMap: q.alphaMap || null });
+        t.userData = q.userData;
+        if (q.transparent && q.opacity < 0.95) solid = false;
+        done2.set(q, t);
+        return t;
+      });
+      if (!wasArr) m.material = m.material[0];
+      else continue;
+      const g = m.geometry;
+      if (W2.occ && W2.occ.includes(m) || !solid || !g || FLAT.includes(g.type) || m.material.transparent || m.material.isMeshBasicMaterial || m.material.isShaderMaterial || m.material.isPointsMaterial) continue;
+      if (!g.boundingSphere) g.computeBoundingSphere();
+      const s = new Vector3();
+      m.getWorldScale(s);
+      const r = g.boundingSphere.radius * Math.max(s.x, s.y, s.z);
+      if (r < 0.06 || r > 7) continue;
+      const h = new Mesh(smoothGeo(g), ink);
+      h.userData.ink = 1;
+      h.castShadow = false;
+      h.receiveShadow = false;
+      h.raycast = () => {
+      };
+      m.add(h);
+      n++;
+    }
+    return n;
+  }
+  function dustMotes(W2, x2, y, z, sx, sy, sz, n = 160, col = 16773320) {
+    const geo = new BufferGeometry();
+    const p2 = new Float32Array(n * 3), ph = [];
+    for (let i2 = 0; i2 < n; i2++) {
+      p2[i2 * 3] = x2 + (Math.random() - 0.5) * sx;
+      p2[i2 * 3 + 1] = y + Math.random() * sy;
+      p2[i2 * 3 + 2] = z + (Math.random() - 0.5) * sz;
+      ph.push(Math.random() * 6);
+    }
+    geo.setAttribute("position", new BufferAttribute(p2, 3));
+    const pts = new Points(geo, new PointsMaterial({ color: col, size: 0.035, transparent: true, opacity: 0.55, depthWrite: false, blending: AdditiveBlending }));
+    W2.root.add(pts);
+    W2.upd.push((t, dt) => {
+      for (let i2 = 0; i2 < n; i2++) {
+        p2[i2 * 3] += Math.sin(t * 0.3 + ph[i2]) * dt * 0.04;
+        p2[i2 * 3 + 1] += Math.sin(t * 0.2 + ph[i2] * 2) * dt * 0.03;
+        p2[i2 * 3 + 2] += Math.cos(t * 0.25 + ph[i2]) * dt * 0.04;
+      }
+      geo.attributes.position.needsUpdate = true;
+    });
+    return pts;
+  }
+  function shaftTex() {
+    const c = document.createElement("canvas");
+    c.width = 64;
+    c.height = 256;
+    const x2 = c.getContext("2d");
+    const g = x2.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0, "rgba(110,150,255,.32)");
+    g.addColorStop(0.6, "rgba(100,140,255,.12)");
+    g.addColorStop(1, "rgba(150,180,255,0)");
+    x2.fillStyle = g;
+    x2.fillRect(0, 0, 64, 256);
+    const h = x2.createLinearGradient(0, 0, 64, 0);
+    h.addColorStop(0, "rgba(0,0,0,1)");
+    h.addColorStop(0.25, "rgba(0,0,0,0)");
+    h.addColorStop(0.75, "rgba(0,0,0,0)");
+    h.addColorStop(1, "rgba(0,0,0,1)");
+    x2.globalCompositeOperation = "destination-out";
+    x2.fillStyle = h;
+    x2.fillRect(0, 0, 64, 256);
+    const t = new CanvasTexture(c);
+    t.colorSpace = SRGBColorSpace;
+    return t;
+  }
+  function moonShaft(W2, x2, y, z, w, len, ry, tilt) {
+    const g = new Group();
+    g.position.set(x2, y, z);
+    g.rotation.y = ry;
+    W2.root.add(g);
+    const m = new MeshBasicMaterial({ map: shaftTex(), transparent: true, depthWrite: false, blending: AdditiveBlending, side: DoubleSide, opacity: 0.55 });
+    for (let k = 0; k < 3; k++) {
+      const p2 = new Mesh(new PlaneGeometry(w * (1 - k * 0.15), len), m);
+      p2.position.set(0, -len / 2 * Math.cos(tilt), len / 2 * Math.sin(tilt));
+      p2.rotation.x = tilt - Math.PI / 2 * 0;
+      p2.rotation.x = -(Math.PI / 2 - tilt);
+      p2.rotation.y = k * 0.6;
+      p2.userData.ink = 1;
+      g.add(p2);
+    }
+    W2.upd.push((t) => {
+      m.opacity = 0.38 + Math.sin(t * 0.7) * 0.05;
+    });
+    return g;
+  }
+  function curtains(W2, x2, z, ry, w, col) {
+    const g = new Group();
+    g.position.set(x2, 0, z);
+    g.rotation.y = ry;
+    W2.root.add(g);
+    const cm = new MeshStandardMaterial({ color: col, roughness: 0.9, side: DoubleSide });
+    const pieces = [];
+    for (const s of [-1, 1]) {
+      const geo = new PlaneGeometry(w * 0.32, 2.3, 8, 10);
+      const pa = geo.attributes.position;
+      for (let i2 = 0; i2 < pa.count; i2++) {
+        const u = pa.getX(i2);
+        pa.setZ(i2, Math.sin(u * 28) * 0.05);
+      }
+      geo.computeVertexNormals();
+      const c = new Mesh(geo, cm);
+      c.position.set(s * (w * 0.5 + 0.05), 1.75, 0.12);
+      g.add(c);
+      pieces.push({ c, pa, base: Float32Array.from(pa.array) });
+    }
+    const rod = new Mesh(new CylinderGeometry(0.03, 0.03, w + 0.9, 8), new MeshStandardMaterial({ color: 6965802, roughness: 0.5 }));
+    rod.rotation.z = Math.PI / 2;
+    rod.position.set(0, 2.92, 0.14);
+    g.add(rod);
+    W2.upd.push((t) => {
+      for (const p2 of pieces) {
+        const a = p2.pa.array;
+        for (let i2 = 0; i2 < p2.pa.count; i2++) {
+          const y = p2.base[i2 * 3 + 1];
+          const k = (1.15 - y) / 2.3;
+          a[i2 * 3 + 2] = p2.base[i2 * 3 + 2] + Math.sin(t * 1.3 + y * 2 + p2.base[i2 * 3] * 6) * 0.04 * Math.max(0, k);
+        }
+        p2.pa.needsUpdate = true;
+      }
+    });
+    return g;
+  }
+  function flames(W2, x2, y, z, s = 1) {
+    const g = new Group();
+    g.position.set(x2, y, z);
+    W2.root.add(g);
+    const cols = [16734736, 16748576, 16764992];
+    const fl2 = [];
+    for (let i2 = 0; i2 < 7; i2++) {
+      const m = new MeshBasicMaterial({ color: cols[i2 % 3], transparent: true, opacity: 0.92 });
+      const c = new Mesh(new ConeGeometry(0.12 * s * (1 - i2 % 3 * 0.22), 0.55 * s * (1 - i2 % 3 * 0.2), 7), m);
+      c.position.set((i2 - 3) * 0.09 * s, 0.25 * s, i2 % 2 * 0.06);
+      c.userData.ink = 1;
+      g.add(c);
+      fl2.push({ c, ph: i2 * 1.7 });
+    }
+    const L = new PointLight(16747056, 6, 9, 1.6);
+    L.position.set(0, 0.6, 0.4);
+    g.add(L);
+    W2.upd.push((t) => {
+      for (const f of fl2) {
+        const k = 1 + Math.sin(t * 11 + f.ph) * 0.18 + Math.sin(t * 23 + f.ph * 2) * 0.08;
+        f.c.scale.set(1, k, 1);
+        f.c.position.y = 0.25 * s * k;
+      }
+      L.intensity = 5 + Math.sin(t * 9) * 1.2 + Math.sin(t * 17) * 0.8;
+    });
+    return g;
+  }
+  function polishL1(W2) {
+    const trim = new MeshStandardMaterial({ color: 16050902, roughness: 0.7 }), rail = new MeshStandardMaterial({ color: 9067066, roughness: 0.6 });
+    const run = (x2, z, len, ry) => {
+      for (const [h, y, d, m] of [[0.16, 0.08, 0.05, trim], [0.06, 1.05, 0.04, rail], [0.12, 3.12, 0.08, trim]]) {
+        const b = new Mesh(new BoxGeometry(len, h, d), m);
+        b.position.set(x2, y, z);
+        b.rotation.y = ry;
+        W2.root.add(b);
+      }
+    };
+    run(-4.5, -5.93, 8.8, 0);
+    run(4.5, -5.93, 8.8, 0);
+    run(-8.93, 0, 11.8, Math.PI / 2);
+    run(8.93, 0, 11.8, Math.PI / 2);
+    W2.root.traverse((o) => {
+      if (o.isMesh && o.material && o.material.emissive && o.geometry && o.geometry.type === "CylinderGeometry" && o.material.emissiveIntensity >= 0.5 && o.material.color.getHex() === 15784104) {
+        o.material = o.material.clone();
+        o.material.color.set(15245408);
+        o.material.emissive.set(12607520);
+        o.material.emissiveIntensity = 0.5;
+      }
+    });
+    moonShaft(W2, -8.7, 2.7, -1.8, 1.6, 4.6, Math.PI / 2, 0.75);
+    moonShaft(W2, -2.2, 2.6, -5.7, 1.4, 4.2, 0, 0.72);
+    dustMotes(W2, -6.4, 0.4, -1.8, 3.5, 2.2, 2.6, 120, 13162751);
+    dustMotes(W2, -2.2, 0.4, -3.6, 2.4, 2.2, 3, 90, 13162751);
+    dustMotes(W2, -4.5, 0.3, -4.2, 3, 1.6, 2, 60, 16763024);
+    curtains(W2, -8.82, -1.8, Math.PI / 2, 1.6, 8006202);
+    curtains(W2, -2.2, -5.82, 0, 1.4, 8006202);
+    flames(W2, -4.5, 0.08, -5.45, 1);
+    const sky = new Mesh(new SphereGeometry(60, 24, 12), new MeshBasicMaterial({ color: 792120, side: BackSide, fog: false }));
+    sky.userData.ink = 1;
+    W2.root.add(sky);
+    const n = 600, pp = new Float32Array(n * 3);
+    for (let i2 = 0; i2 < n; i2++) {
+      const a = Math.random() * Math.PI * 2, e = Math.random() * 1.2 + 0.15;
+      pp[i2 * 3] = Math.cos(a) * Math.cos(e) * 55;
+      pp[i2 * 3 + 1] = Math.sin(e) * 55;
+      pp[i2 * 3 + 2] = Math.sin(a) * Math.cos(e) * 55;
+    }
+    const sg = new BufferGeometry();
+    sg.setAttribute("position", new BufferAttribute(pp, 3));
+    W2.root.add(new Points(sg, new PointsMaterial({ color: 16777215, size: 1.6, sizeAttenuation: false, fog: false })));
+    const moon = new Mesh(new CircleGeometry(4, 32), new MeshBasicMaterial({ color: 16052444, fog: false }));
+    moon.position.set(-50, 28, -14);
+    moon.lookAt(0, 0, 0);
+    moon.userData.ink = 1;
+    W2.root.add(moon);
+  }
+
   // src/portraits.js
   var PORT = { "S": "data:image/jpeg;base64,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", "R": "data:image/jpeg;base64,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" };
 
@@ -54452,7 +54787,7 @@ void main() {
   var VC = {};
   function pick(k) {
     if (VC[k]) return VC[k];
-    const sc7 = (v2) => {
+    const sc11 = (v2) => {
       const n = v2.name;
       let s = 0;
       if (/en[-_]GB/i.test(v2.lang)) s += 45;
@@ -54464,7 +54799,7 @@ void main() {
       if (/Albert|Bad News|Bells|Boing|Bubbles|Cellos|Wobble|Whisper|Zarvox|Trinoids|Jester|Organ|Superstar|Hysterical|Junior|Kathy|Princess|Grandpa|Grandma|Eddy|Flo|Reed|Rocko|Sandy|Shelley|Fred|Ralph|Good News/i.test(n)) s -= 200;
       return s;
     };
-    const v = VO.slice().sort((a, b) => sc7(b) - sc7(a))[0] || null;
+    const v = VO.slice().sort((a, b) => sc11(b) - sc11(a))[0] || null;
     if (v) VC[k] = v;
     return v;
   }
@@ -54920,6 +55255,9 @@ void main() {
     stupefy: { n: "Stupefy", ico: "\u{1F4AB}", col: 16740560, d: "Stuns an enemy." },
     protego: { n: "Protego", ico: "\u{1F6E1}\uFE0F", col: 8440063, d: "A magic shield that blocks spells.", self: 1 },
     riddikulus: { n: "Riddikulus", ico: "\u{1F921}", col: 16756960, d: "Turns a Boggart's scary shape into something funny." },
+    bubblehead: { n: "Bubble-Head Charm", ico: "\u{1FAE7}", col: 13168895, d: "A big bubble of air around your head, so you can breathe underwater.", self: 1 },
+    pointme: { n: "Point Me", ico: "\u{1F9ED}", col: 10543359, d: "Your wand spins and points the way to your goal.", self: 1 },
+    reducto: { n: "Reducto", ico: "\u{1F4A5}", col: 16748624, d: "Blasts solid things to pieces." },
     patronus: { n: "Expecto Patronum", ico: "\u{1F98C}", col: 14217471, d: "A shining silver guardian that drives Dementors away." },
     immobulus: { n: "Immobulus", ico: "\u2744\uFE0F", col: 10545407, d: "Freezes small flying creatures in mid-air." },
     cloak: { n: "Invisibility Cloak", ico: "\u{1F9E5}", col: 13689087, d: "Makes you invisible. Two people fit under it only when standing very close.", self: 1 }
@@ -55312,7 +55650,19 @@ void main() {
     wall: { n: "A VOICE IN THE WALLS", ico: "\u{1F40D}", v: "d", p: 0.7, r: 0.85 },
     stan: { n: "STAN THE CONDUCTOR", ico: "\u{1F68C}", v: "m", p: 1.05, r: 1.08 },
     lupin: { n: "PROFESSOR LUPIN", ico: "\u{1F36B}", v: "m", p: 0.95, r: 0.95 },
-    sirius: { n: "SIRIUS BLACK", ico: "\u{1F415}", v: "d", p: 0.85, r: 0.95 }
+    sirius: { n: "SIRIUS BLACK", ico: "\u{1F415}", v: "d", p: 0.85, r: 0.95 },
+    bagman: { n: "LUDO BAGMAN", ico: "\u{1F4E3}", v: "m", p: 1.05, r: 1.08 },
+    moody: { n: "MAD-EYE MOODY", ico: "\u{1F441}\uFE0F", v: "d", p: 0.8, r: 0.92 },
+    dark: { n: "A COLD VOICE", ico: "\u{1F40D}", v: "d", p: 0.7, r: 0.85 },
+    sphinx: { n: "THE SPHINX", ico: "\u{1F981}", v: "f", p: 0.9, r: 0.88 },
+    mer: { n: "THE MERPEOPLE", ico: "\u{1F9DC}", v: "f", p: 1.2, r: 0.95 },
+    fleur: { n: "FLEUR DELACOUR", ico: "\u{1F338}", v: "f", p: 1.15, r: 1 },
+    umbridge: { n: "PROFESSOR UMBRIDGE", ico: "\u{1F380}", v: "f", p: 1.3, r: 0.95 },
+    tonks: { n: "TONKS", ico: "\u{1F497}", v: "f", p: 1.1, r: 1.05 },
+    kreacher: { n: "KREACHER", ico: "\u{1F9E6}", v: "m", p: 0.8, r: 0.9 },
+    mrsblack: { n: "THE SCREAMING PORTRAIT", ico: "\u{1F5BC}\uFE0F", v: "f", p: 1.2, r: 1.1 },
+    luna: { n: "LUNA LOVEGOOD", ico: "\u{1F319}", v: "f", p: 1.15, r: 0.9 },
+    mrsfigg: { n: "MRS FIGG", ico: "\u{1F408}", v: "f", p: 1, r: 1 }
   };
   function talk(lines, done2) {
     for (const l of lines) {
@@ -56752,6 +57102,29 @@ void main() {
         styleWorld(W, renderer, grade, { hq: HQ, night: ["letters", "lake", "cloak", "trapdoor", "stone", "elfwarn", "flycar", "knockturn", "writing", "spiders", "chamber"].includes(L.id), clouds: L.ow ? [150, 0, -60, 26, 420] : null, ow: !!L.ow });
       } catch (e) {
         console.warn("style", e);
+      }
+    }
+    W.toon = toonFor(L.id);
+    if (W.toon) {
+      try {
+        const n = toonWorld(W);
+        W.toonN = n;
+        if (AO) AO.blendIntensity = 0.3;
+        bloom.strength = 0.3;
+        bloom.threshold = 0.97;
+        renderer.toneMappingExposure = 1.02;
+        W.root.traverse((o) => {
+          if (o.isPointLight && !o.userData.tk) {
+            o.userData.tk = 1;
+            o.intensity *= 0.75;
+          }
+          if (o.isHemisphereLight && !o.userData.tk) {
+            o.userData.tk = 1;
+            o.intensity *= 1.7;
+          }
+        });
+      } catch (e) {
+        console.warn("toon", e);
       }
     }
     W.isOW = !!L.ow;
@@ -59532,14 +59905,14 @@ void main() {
     for (const side of [1, -1]) {
       const team = T.all.filter((a) => a.side === side);
       const chasers = team.filter((a) => a.role === "chaser" && a.stun <= 0);
-      let go2 = null;
+      let go6 = null;
       if (ballFree) {
         let bd = 1e9;
         for (const c of chasers) {
           const d = Math.hypot(c.x - qf.x, c.y - qf.y, c.z - qf.z);
           if (d < bd) {
             bd = d;
-            go2 = c;
+            go6 = c;
           }
         }
       }
@@ -59575,7 +59948,7 @@ void main() {
               sfx("whoosh");
               ev("shot", a);
             }
-          } else if (go2 === a && a.cd <= 0) {
+          } else if (go6 === a && a.cd <= 0) {
             moveTo(a, qf.x, qf.y, qf.z, sp, dt);
             if (Math.hypot(a.x - qf.x, a.y - qf.y, a.z - qf.z) < 1.7 && M2.qv.length() < 26) {
               M2.aiHolder = a;
@@ -59617,24 +59990,24 @@ void main() {
         } else if (a.role === "beater") {
           const mates = T.all.filter((b) => b.side === side && b.role !== "keeper").concat(side > 0 ? players : []);
           const c = mates.reduce((m, b) => m.add(V(b.x, b.y, b.z)), V()).multiplyScalar(1 / Math.max(1, mates.length));
-          let near = null, nd = 1e9;
+          let near5 = null, nd = 1e9;
           for (const b of M2.bl) {
             const d = b.m.position.distanceTo(V(a.x, a.y, a.z));
             if (d < nd) {
               nd = d;
-              near = b;
+              near5 = b;
             }
           }
-          if (near && nd < 14) moveTo(a, near.m.position.x, near.m.position.y, near.m.position.z, sp * 1.05, dt);
+          if (near5 && nd < 14) moveTo(a, near5.m.position.x, near5.m.position.y, near5.m.position.z, sp * 1.05, dt);
           else moveTo(a, c.x + a.home.x * 0.5, c.y + 2, c.z, sp * 0.8, dt);
-          if (near && nd < 2 && a.cd <= 0) {
+          if (near5 && nd < 2 && a.cd <= 0) {
             a.cd = 1.2;
             const targets = T.all.filter((b) => b.side !== side && b.role !== "keeper").concat(side < 0 ? players.filter((p2) => p2.br) : []);
             const tg = targets[Math.floor(Math.random() * targets.length)];
             if (tg) {
-              near.v.copy(V(tg.x, tg.y + 1, tg.z).sub(near.m.position).normalize().multiplyScalar(20));
-              near.cd = 0;
-              near.tgt = tg;
+              near5.v.copy(V(tg.x, tg.y + 1, tg.z).sub(near5.m.position).normalize().multiplyScalar(20));
+              near5.cd = 0;
+              near5.tgt = tg;
             }
             sfx("hit");
             if (a.g.userData.bat) a.g.userData.bat.rotation.z = 0.9;
@@ -59810,13 +60183,13 @@ void main() {
       for (let i2 = 0; i2 < N2; i2++) {
         const a = Math.random() * Math.PI * 2, r = 1.45 + Math.random() * 0.55;
         const x2 = Math.cos(a) * rx * r * 1.6, z = Math.sin(a) * rz * r * 1.05;
-        const sc7 = 0.8 + Math.random() * 0.9;
-        d.position.set(x2, 1.2 * sc7, z);
-        d.scale.setScalar(sc7);
+        const sc11 = 0.8 + Math.random() * 0.9;
+        d.position.set(x2, 1.2 * sc11, z);
+        d.scale.setScalar(sc11);
         d.rotation.set(0, Math.random() * 6, 0);
         d.updateMatrix();
         tt.setMatrixAt(i2, d.matrix);
-        d.position.y = (2.4 + 4.5) * sc7;
+        d.position.y = (2.4 + 4.5) * sc11;
         d.updateMatrix();
         tg.setMatrixAt(i2, d.matrix);
         tg.setColorAt(i2, new Color().setHSL(0.3 + Math.random() * 0.06, 0.45, 0.2 + Math.random() * 0.1));
@@ -59873,7 +60246,7 @@ void main() {
       const staff = i2 === Math.round(N * 0.75);
       const H = staff ? 22 : i2 % 4 === 0 ? 19 : 15;
       const hk = staff ? null : HK3[i2 % 4];
-      const H2 = hk ? HOUSES[hk] : { c: 5909114, c2: 13676624 };
+      const H2 = o.cols ? staff ? { c: 5909114, c2: 13676624 } : o.cols[i2 % o.cols.length] : hk ? HOUSES[hk] : { c: 5909114, c2: 13676624 };
       const g = new Group();
       g.position.set(cx, 0, cz);
       g.rotation.y = ry;
@@ -59895,7 +60268,7 @@ void main() {
         g.add(b);
       }
       const cl = mat(H2.c, { roughness: 0.9, side: DoubleSide }), cl2 = mat(H2.c2, { roughness: 0.9, side: DoubleSide });
-      const clS = new MeshStandardMaterial({ map: clothTex(H2.c, H2.c2, hk), roughness: 0.85, side: DoubleSide });
+      const clS = new MeshStandardMaterial({ map: clothTex(H2.c, H2.c2, o.cols ? H2.l : hk), roughness: 0.85, side: DoubleSide });
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
         const br = new Mesh(new BoxGeometry(0.14, Math.hypot(H - 6, 6.8), 0.14), dark);
         br.position.set(sx * 4.6, (H - 6) / 2, sz * 3.4 * 0 + sz * 0);
@@ -60529,12 +60902,12 @@ void main() {
             Sn.t = 0;
             Sn.tgt.set(rnd2(-40, 40), rnd2(3, 30), rnd2(-85, 85));
           }
-          const near = W2.players.reduce((m, p2) => Math.min(m, Sn.s.position.distanceTo(V(p2.x, p2.y + 1, p2.z))), 99);
+          const near5 = W2.players.reduce((m, p2) => Math.min(m, Sn.s.position.distanceTo(V(p2.x, p2.y + 1, p2.z))), 99);
           const d = Sn.tgt.clone().sub(Sn.s.position);
-          Sn.v.lerp(d.normalize().multiplyScalar(near < 6 ? 12.5 : 9), Math.min(1, dt * 3));
+          Sn.v.lerp(d.normalize().multiplyScalar(near5 < 6 ? 12.5 : 9), Math.min(1, dt * 3));
           Sn.s.position.addScaledVector(Sn.v, dt);
           Sn.s.position.y = Math.max(1, Sn.s.position.y);
-          if (near < 1.4) endMatch(true);
+          if (near5 < 1.4) endMatch(true);
         }
       });
       function endMatch(we, who3) {
@@ -60811,8 +61184,8 @@ void main() {
               draw();
             }
           });
-          const go2 = el.querySelector("[data-go]");
-          if (go2) go2.onclick = () => {
+          const go6 = el.querySelector("[data-go]");
+          if (go6) go6.onclick = () => {
             closePanel();
             brew(p2, pick3);
           };
@@ -62363,15 +62736,15 @@ void main() {
       B.thing({ x: 0, z: -15.8, r: 2.4, label: "THE STOOL", raw: true, cond: () => !isDone("sort"), use(p2) {
         if (p2.seq) return;
         if (p2.pose) {
-          go2();
+          go6();
           return;
         }
         act(p2, [...sitSteps(p2, 0, -16.8, 0.8 + 0.64, 0), { fn(q2) {
           sHat = hatOn(q2);
           sfx("whoosh");
-        }, dur: 0.8 }], { end: go2 });
+        }, dur: 0.8 }], { end: go6 });
       } });
-      function go2() {
+      function go6() {
         if (q === 0) talk([["hat", "Hmm... difficult. Very difficult. Plenty of courage, I see. Not a bad mind either. Let me ask you a few things..."]]);
         ask();
       }
@@ -62393,8 +62766,8 @@ void main() {
           talk([["hat", "Better be... " + H.n + "!"], ["narr", "Your robes turn " + H.n.toLowerCase() + ' colours. A prefect waves at you: "This way to the common room! Mind the staircases - they like to change."']], () => stairs());
           return;
         }
-        const Q2 = QS[q];
-        choice("The Sorting Hat", Q2[0], Q2[1], (i2) => {
+        const Q3 = QS[q];
+        choice("The Sorting Hat", Q3[0], Q3[1], (i2) => {
           answers[i2]++;
           q++;
           setTimeout(ask, 250);
@@ -63221,18 +63594,18 @@ void main() {
           S.t = 0;
           S.tgt.set(rnd2(-40, 40), rnd2(2, 30), rnd2(-85, 85));
         }
-        const near = W2.players.reduce((m, p2) => Math.min(m, S.s.position.distanceTo(V(p2.x, p2.y + 1, p2.z))), 99);
-        if (near < 6) {
+        const near5 = W2.players.reduce((m, p2) => Math.min(m, S.s.position.distanceTo(V(p2.x, p2.y + 1, p2.z))), 99);
+        if (near5 < 6) {
           const p2 = W2.players.reduce((a, b) => S.s.position.distanceTo(V(b.x, b.y + 1, b.z)) < S.s.position.distanceTo(V(a.x, a.y + 1, a.z)) ? b : a);
           const away = S.s.position.clone().sub(V(p2.x, p2.y + 1, p2.z)).normalize();
           S.tgt.copy(S.s.position).addScaledVector(away, 10).add(V(rnd2(-4, 4), rnd2(-3, 3), rnd2(-4, 4)));
         }
         const d = S.tgt.clone().sub(S.s.position);
-        S.v.lerp(d.normalize().multiplyScalar(near < 6 ? 13 : 9), Math.min(1, dt * 3));
+        S.v.lerp(d.normalize().multiplyScalar(near5 < 6 ? 13 : 9), Math.min(1, dt * 3));
         S.s.position.addScaledVector(S.v, dt);
         S.s.position.y = Math.max(1, S.s.position.y);
         S.s.visible = Math.sin(t * 1.3) > -0.85;
-        if (near < 1.4 && !isDone("snitch")) {
+        if (near5 < 1.4 && !isDone("snitch")) {
           done("snitch");
           sfx("win");
           W2.root.remove(S.s);
@@ -64390,7 +64763,7 @@ void main() {
       B.light(-8, 4, 6, 16767136, 12, 16, false);
       B.light(8, 4, 6, 16767136, 12, 16, false);
     }
-    const tables = HKEY2.map((k, i2) => {
+    const tables = o.noTables ? [] : HKEY2.map((k, i2) => {
       const x2 = -8.4 + i2 * 5.6;
       P.table(x2, 2, 1.4, 30, 0.8, mat(5912600, { roughness: 0.5 }));
       for (const s of [-1, 1]) {
@@ -66739,7 +67112,7 @@ void main() {
         } });
       } });
       const FZ = -1e3, C = { x: 0, y: 20, z: FZ + 40, face: Math.PI, v: 16, stun: 0 }, trk = (s) => V(Math.sin(s / 180) * 60, 0, FZ - s);
-      let train = null, ts = 60, G2 = null, phase = "follow", near = 0, lost = 0, wil = null;
+      let train = null, ts = 60, G2 = null, phase = "follow", near5 = 0, lost = 0, wil = null;
       function takeOff() {
         stage = "fly";
         done("car");
@@ -66843,8 +67216,8 @@ void main() {
         warnT -= dt;
         if (phase === "follow") {
           if (d < 70) {
-            near += dt;
-            prog("follow", Math.floor(near));
+            near5 += dt;
+            prog("follow", Math.floor(near5));
           } else if (d > 110 && warnT <= 0) {
             warnT = 5;
             toast("\u{1F682} You are losing the train! Turn back towards it!");
@@ -66856,7 +67229,7 @@ void main() {
             C.face = Math.PI;
             talk([["ron", "Where did it go? Ah - there it is! Stay closer this time!"]]);
           }
-          if (near >= 60) {
+          if (near5 >= 60) {
             phase = "clouds";
             done("follow");
             talk([["narr", "Then, with a cough and a splutter, the Invisibility Booster breaks. Down below, a whole field of Muggles is pointing up at the sky!"], ["ron", "Up! Up into the clouds, where nobody can see us!"]], () => goal("up2", "Climb up ABOVE the clouds!"));
@@ -66993,7 +67366,7 @@ void main() {
           stage = "car";
           takeOff();
         }
-        near = 60;
+        near5 = 60;
       };
       W2.dbgStages.willow = () => {
         if (!G2) {
@@ -67117,11 +67490,11 @@ void main() {
             talk([["lockhart", "Tut, tut! Hardly any of you remembered that my favourite colour is lilac. Never mind!"], ["lockhart", "Now - be warned! It is my job to arm you against the foulest creatures known to wizardkind. Do not scream. It might provoke them."], ["lockhart", "Freshly caught... Cornish pixies!"]], () => release());
             return;
           }
-          const Q2 = QZ[qi];
-          choice("Lockhart's Test - question " + (qi + 1), Q2[0], Q2[1], (i2) => {
-            if (i2 === Q2[2]) score++;
+          const Q3 = QZ[qi];
+          choice("Lockhart's Test - question " + (qi + 1), Q3[0], Q3[1], (i2) => {
+            if (i2 === Q3[2]) score++;
             qi++;
-            sfx(i2 === Q2[2] ? "good" : "pick");
+            sfx(i2 === Q3[2] ? "good" : "pick");
             setTimeout(ask, 250);
           }, { noClose: true });
         };
@@ -67306,8 +67679,8 @@ void main() {
       const open = (x2, z) => COR.some(([cx, cz, L, d]) => L && (d ? Math.abs(z - cz) < 2.01 && Math.abs(x2 - cx) <= L / 2 : Math.abs(x2 - cx) < 2.01 && Math.abs(z - cz) <= L / 2));
       for (let gx = -24; gx <= 36; gx += 4) for (let gz = 4; gz >= -60; gz -= 4) {
         if (open(gx, gz)) continue;
-        const near = [[4, 0], [-4, 0], [0, 4], [0, -4]].some(([a, b]) => open(gx + a, gz + b));
-        if (!near) continue;
+        const near5 = [[4, 0], [-4, 0], [0, 4], [0, -4]].some(([a, b]) => open(gx + a, gz + b));
+        if (!near5) continue;
         const wb = B.wallBox(W2.root, 4, 5, 4, st, gx, 2.5, gz);
       }
       const L110 = [[0, -2], [8, -22], [18, -30], [18, -42], [22, -46], [-8, -22], [-14, -34]];
@@ -67723,7 +68096,7 @@ void main() {
         B.solid(SR.x + 1.2, SR.z - 2.6, 1, 1, 1.6);
       }
       let stage = "recipe";
-      const go2 = (x2, z, face, cb) => {
+      const go6 = (x2, z, face, cb) => {
         setTint(0.05, 0.05, 0.08);
         setTimeout(() => {
           W2.players.forEach((p2, i2) => {
@@ -67742,12 +68115,12 @@ void main() {
       goal("ing", "Get the four ingredients from the student stores in the Potions classroom", 4);
       W2.hints = ["The recipe is in your bag. Go to the Potions classroom (the door of this bathroom) and open the student stores."];
       B.thing({ x: 0, z: 4.4, r: 1.8, label: "TO THE POTIONS CLASSROOM", cond: () => stage === "recipe" || stage === "distract", use() {
-        go2(PX, 4.6, Math.PI, () => {
+        go6(PX, 4.6, Math.PI, () => {
           if (stage === "distract") potionClass();
         });
       } });
       B.thing({ x: PX, z: 5.4, r: 1.6, label: "BACK TO THE BATHROOM", cond: () => stage === "recipe" && ingN >= 4 || stage === "brew", use() {
-        go2(0, 3.4, Math.PI);
+        go6(0, 3.4, Math.PI);
       } });
       let ingN = 0;
       ING22.forEach(([id, n, ico], k) => B.thing({ x: PX + 5.2 - 0.6 + k * 0.4, z: -4.9, r: 1.2, label: "TAKE " + n.toUpperCase(), raw: true, cond: () => stage === "recipe" && !hasItem(id), use(p2) {
@@ -67764,7 +68137,7 @@ void main() {
               giveItem("firework", "A Filibuster firework", "\u{1F386}", "Lights itself and goes BANG");
               goal("dis", "In the Potions lesson: throw the firework into a cauldron, then sneak into Snape's cupboard");
               W2.hints = ["Throw the firework into a Slytherin's cauldron (stand near it). Then, in all the chaos, slip into the PRIVATE cupboard at the back."];
-              go2(PX, 4.6, Math.PI, () => potionClass());
+              go6(PX, 4.6, Math.PI, () => potionClass());
             });
           }
         } });
@@ -67866,7 +68239,7 @@ void main() {
           talk([["narr", "A whole month later, the potion is ready: thick, dark and bubbling like mud."], ["S", "Now the last ingredient: a bit of the people we turn into. Two Slytherins. Big ones, who never say much."], ["R", "Easy. Chocolate cakes with a Sleeping Draught inside. Nobody can resist a floating chocolate cake."]], () => {
             giveItem("cakes", "Two chocolate cakes (with a Sleeping Draught)", "\u{1F9C1}", "Put them where two greedy Slytherins will find them");
             goal("hair", "Trick two Slytherins with the cakes and get a hair from each");
-            go2(CX, 8, Math.PI, () => bigBoys());
+            go6(CX, 8, Math.PI, () => bigBoys());
           });
         } });
       }
@@ -67929,7 +68302,7 @@ void main() {
         });
       });
       B.thing({ x: CX, z: 10, r: 2, label: "BACK TO THE BATHROOM", cond: () => stage === "drink", use() {
-        go2(-4.5, -2.6, Math.PI);
+        go6(-4.5, -2.6, Math.PI);
       } });
       B.thing({ x: -4.5, z: -3.1, r: 1.4, label: "DRINK THE POLYJUICE POTION", raw: true, cond: () => stage === "drink", use(p2) {
         if (p2.seq) return;
@@ -67955,7 +68328,7 @@ void main() {
           stage = "find";
           tLeft = 3600;
           goal("find", "Find the Slytherin common room (somewhere in the dungeons)");
-          go2(CX, 10, Math.PI);
+          go6(CX, 10, Math.PI);
           W2.hints = ["The common room entrance is hidden in a bare stone wall at the end of the dungeon corridor. You need the password - ask a Slytherin."];
         });
       }
@@ -67982,7 +68355,7 @@ void main() {
             stage = "room";
             done("find");
             goal("spy", "Find out what the Slytherins know");
-            go2(SR.x, SR.z + 3.5, Math.PI);
+            go6(SR.x, SR.z + 3.5, Math.PI);
           } else {
             sfx("bad");
             toast(pw ? "The wall stays shut. That is not what the prefect said..." : "The wall stays shut. Ask a Slytherin for the password!");
@@ -68019,25 +68392,25 @@ void main() {
         ingN = 4;
         stage = "distract";
         giveItem("firework", "fw", "\u{1F386}", "");
-        go2(PX, 4.6, Math.PI);
+        go6(PX, 4.6, Math.PI);
       };
       W2.dbgStages.brew = () => {
         stage = "brew";
-        go2(-4.5, -2.6, Math.PI);
+        go6(-4.5, -2.6, Math.PI);
       };
       W2.dbgStages.hairs = () => {
         stage = "hairs";
         giveItem("cakes", "c", "\u{1F9C1}", "");
-        go2(CX, 8, Math.PI, () => bigBoys());
+        go6(CX, 8, Math.PI, () => bigBoys());
       };
       W2.dbgStages.drink = () => {
         stage = "drink";
-        go2(-4.5, -2.6, Math.PI);
+        go6(-4.5, -2.6, Math.PI);
       };
       W2.dbgStages.find = () => {
         stage = "find";
         tLeft = 3600;
-        go2(CX, 6, Math.PI);
+        go6(CX, 6, Math.PI);
       };
       W2.spawn = [V(-0.6, 0, 3.4), V(0.6, 0, 3.4)];
       W2.spawnFace = Math.PI;
@@ -68126,14 +68499,14 @@ void main() {
       B.solid(DX + 3.6, -1.6, 0.6, 0.6, 0.7);
       const quill = box(W2.root, 0.01, 0.01, 0.25, mat(15790320), DX + 3.6, 0.75, -1.6);
       B.thing({ x: 0, z: 4.4, r: 1.8, label: "UP TO THE DORMITORY", cond: () => stage === "got", use() {
-        go2(DX + 2.4, 1.5, Math.PI, () => {
+        go6(DX + 2.4, 1.5, Math.PI, () => {
           stage = "write";
           done("dorm");
           goal("write", "Sit on your bed and write in the diary");
           talk([["narr", "Midnight. Everyone else is fast asleep. You light your wand, dip your quill in the ink... and write."]]);
         });
       } });
-      const go2 = (x2, z, face, cb) => {
+      const go6 = (x2, z, face, cb) => {
         setTint(0.05, 0.05, 0.08);
         setTimeout(() => {
           W2.players.forEach((p2, i2) => {
@@ -68180,7 +68553,7 @@ void main() {
         setTint(1.15, 0.95, 0.7);
         sc5().fog = new Fog(3811864, 10, 40);
         sc5().background = new Color(2760724);
-        go2(MX, 10, Math.PI, () => {
+        go6(MX, 10, Math.PI, () => {
           goal("follow2", "Follow the footsteps of the young prefect");
           talk([["narr", "You are standing in a corridor of the castle... but everything is golden and faded, like an old photograph. Fifty years ago. A tall, dark-haired prefect walks past, right through you. Nobody here can see you."], ["riddle", "Follow me. I will show you what I saw."]]);
         });
@@ -68264,7 +68637,7 @@ void main() {
       };
       W2.dbgStages.write = () => {
         stage = "write";
-        go2(DX + 2.4, 1.5, Math.PI);
+        go6(DX + 2.4, 1.5, Math.PI);
       };
       W2.dbgStages.memory = () => memory2();
       W2.dbgDia = dAt;
@@ -69195,9 +69568,1985 @@ void main() {
     }
   };
 
-  // src/levels6.js
+  // src/levels7.js
   var sc6 = () => W.scene;
   var go = (x2, z, face, cb) => {
+    setTint(0.05, 0.05, 0.08);
+    setTimeout(() => {
+      W.players.forEach((p2, i2) => {
+        p2.pose = null;
+        p2.seq = null;
+        p2.x = x2 + (i2 ? 0.9 : 0);
+        p2.z = z;
+        p2.y = 0;
+        p2.face = face;
+      });
+      setTint(1, 1, 1);
+      cb && cb();
+    }, 600);
+  };
+  function toNight(sky, top = 395288, mid = 1317424, bot = 658452, sunK = 0.25) {
+    if (sky && sky.material.uniforms) {
+      sky.material.uniforms.a.value.set(top);
+      sky.material.uniforms.b.value.set(mid);
+      sky.material.uniforms.c.value.set(bot);
+    }
+    W.root.traverse((o) => {
+      if (o.isDirectionalLight || o.isHemisphereLight) o.intensity *= sunK;
+    });
+  }
+  var near = (x2, z, r) => W.players.some((p2) => Math.hypot(p2.x - x2, p2.z - z) < r);
+  var allNear = (x2, z, r) => W.players.every((p2) => Math.hypot(p2.x - x2, p2.z - z) < r);
+  function broomFly(o) {
+    return (p2, I, dt) => {
+      if (!p2.br) {
+        p2.br = P.broom(W.root, 0, 0, 0);
+        p2.spd = 8;
+        p2.pitch = 0;
+        p2.y = Math.max(p2.y, 2.5);
+      }
+      if (p2.stun > 0) {
+        p2.stun -= dt;
+        p2.y = Math.max(1.2, p2.y - dt * 4);
+      }
+      const boost = I.run ? 1.5 : 1;
+      p2.spd += ((I.y >= -0.3 ? o.sp : o.sp * 0.45) * boost - p2.spd) * Math.min(1, dt * 1.2);
+      p2.face -= I.x * 1.9 * dt;
+      p2.pitch += ((I.ry || 0) * 0.8 + (I.jump ? 0.5 : 0) - (I.crouch ? 0.6 : 0) - p2.pitch) * Math.min(1, dt * 3);
+      p2.x += Math.sin(p2.face) * p2.spd * dt * Math.cos(p2.pitch);
+      p2.z += Math.cos(p2.face) * p2.spd * dt * Math.cos(p2.pitch);
+      p2.y = Math.max(1.2, Math.min(o.maxH || 40, p2.y + Math.sin(p2.pitch) * p2.spd * dt + (I.jump ? 5 * dt : 0) - (I.crouch ? 5 * dt : 0)));
+      const r = Math.hypot(p2.x / o.rx, p2.z / o.rz);
+      if (r > 1) {
+        p2.x /= r;
+        p2.z /= r;
+        p2.face += Math.PI * dt * 2;
+      }
+      p2.br.position.set(p2.x, p2.y + 0.75, p2.z);
+      p2.br.rotation.set(0, p2.face + Math.PI / 2, 0);
+      p2.br.rotateZ(-p2.pitch);
+      p2.br.scale.setScalar(1.5);
+      play(p2, p2.acts.fly ? "fly" : "air");
+      p2.model.rotation.x = -p2.pitch * 0.6;
+      o.after && o.after(p2, I, dt);
+    };
+  }
+  function endFly() {
+    W.players.forEach((p2) => {
+      if (p2.br) {
+        W.root.remove(p2.br);
+        p2.br = null;
+      }
+      p2.fly = null;
+      p2.model.rotation.x = 0;
+      p2.y = 0;
+    });
+    W.mode = "walk";
+    W.broom = false;
+    W.cam = { dist: 10, h: 7, yaw: 0, pitch: 0.55, fov: 55 };
+  }
+  function tentMesh(col, col2) {
+    const g = new Group();
+    const c = mat(col, { roughness: 0.9, side: DoubleSide }), c2 = mat(col2, { roughness: 0.9 });
+    const t = mesh(g, new ConeGeometry(2.4, 2.6, 4, 1, true), c, 0, 1.3, 0);
+    t.rotation.y = Math.PI / 4;
+    mesh(g, new PlaneGeometry(1, 1.5), mat(1709072), 0, 0.75, 1.72, 0, false);
+    cyl(g, 0.05, 0.05, 3.2, c2, 0, 1.6, 0, 6);
+    const fl2 = mesh(g, new PlaneGeometry(0.6, 0.35), c2, 0.32, 3.05, 0, 0, false);
+    return g;
+  }
+  function dragonMesh() {
+    const g = new Group();
+    const sk = new MeshStandardMaterial({ color: 2898474, roughness: 0.55, metalness: 0.15 }), bel = mat(6974024, { roughness: 0.7 }), hn = mat(14208160, { roughness: 0.5 }), wm = new MeshStandardMaterial({ color: 3811874, roughness: 0.8, side: DoubleSide, transparent: true, opacity: 0.95 });
+    const body = mesh(g, new SphereGeometry(1, 24, 16), sk, 0, 3.2, 0);
+    body.scale.set(2.2, 2, 3.6);
+    const bl = mesh(g, new SphereGeometry(1, 20, 12), bel, 0, 2.6, 0.2);
+    bl.scale.set(1.9, 1.5, 3.2);
+    for (let i2 = 0; i2 < 14; i2++) {
+      const s = mesh(g, new ConeGeometry(0.22, 0.9, 6), hn, 0, 5.1 - Math.abs(i2 - 4) * 0.12, -3 + i2 * 0.55);
+      s.rotation.x = -0.3;
+    }
+    const legs = [];
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const l = new Group();
+      l.position.set(sx * 1.7, 2.4, sz * 1.9);
+      g.add(l);
+      const th = mesh(l, new CylinderGeometry(0.55, 0.4, 2.2, 10), sk, 0, -1, 0);
+      const ft = mesh(l, new SphereGeometry(0.55, 10, 8), sk, 0, -2.1, 0.25);
+      ft.scale.set(1, 0.5, 1.4);
+      for (let k = -1; k <= 1; k++) {
+        const c = mesh(l, new ConeGeometry(0.1, 0.45, 5), hn, k * 0.25, -2.2, 0.85);
+        c.rotation.x = Math.PI / 2;
+      }
+      legs.push(l);
+    }
+    const neck = new Group();
+    neck.position.set(0, 4, 3.1);
+    g.add(neck);
+    const nk = [];
+    let par = neck;
+    for (let i2 = 0; i2 < 5; i2++) {
+      const s = new Group();
+      s.position.set(0, 0.55, 0.45);
+      par.add(s);
+      const m = mesh(s, new SphereGeometry(0.75 - i2 * 0.07, 14, 10), sk, 0, 0, 0);
+      m.scale.z = 1.3;
+      par = s;
+      nk.push(s);
+    }
+    const head = new Group();
+    head.position.set(0, 0.4, 0.6);
+    par.add(head);
+    const hd = mesh(head, new BoxGeometry(1.1, 0.8, 1.7), sk, 0, 0, 0.5);
+    const jaw = new Group();
+    jaw.position.set(0, -0.35, 0);
+    head.add(jaw);
+    box(jaw, 1, 0.25, 1.6, bel, 0, 0, 0.75);
+    for (const s of [-1, 1]) {
+      const e = mesh(head, new SphereGeometry(0.12, 10, 8), new MeshBasicMaterial({ color: 16756768 }), s * 0.45, 0.25, 0.85);
+      const h = mesh(head, new ConeGeometry(0.13, 1.2, 7), hn, s * 0.35, 0.6, -0.3);
+      h.rotation.x = -1.1;
+      for (let k = 0; k < 4; k++) {
+        const t = mesh(head, new ConeGeometry(0.05, 0.22, 4), hn, s * 0.4, -0.25, 0.4 + k * 0.3);
+        t.rotation.x = Math.PI;
+      }
+    }
+    const nost = glow(16740384, 0.5, 0);
+    nost.position.set(0, 0.1, 1.45);
+    head.add(nost);
+    const wings = [];
+    for (const s of [-1, 1]) {
+      const w = new Group();
+      w.position.set(s * 1.6, 4.6, 0.4);
+      g.add(w);
+      const sh = new Shape();
+      sh.moveTo(0, 0);
+      sh.lineTo(s * 7, 2.4);
+      sh.lineTo(s * 6.2, -0.6);
+      sh.lineTo(s * 4.6, 0.2);
+      sh.lineTo(s * 4, -1.6);
+      sh.lineTo(s * 2.4, -0.6);
+      sh.lineTo(s * 1.4, -2);
+      sh.lineTo(0, -1);
+      const m = new Mesh(new ShapeGeometry(sh), wm);
+      m.rotation.x = -Math.PI / 2;
+      m.castShadow = true;
+      w.add(m);
+      const bone2 = cyl(w, 0.1, 0.06, 7.4, sk, s * 3.5, 0.05, -1.2, 6);
+      bone2.rotation.z = Math.PI / 2;
+      bone2.rotation.y = s * 0.33;
+      wings.push(w);
+    }
+    const tail2 = [];
+    par = g;
+    let tp = new Group();
+    tp.position.set(0, 3, -3.4);
+    g.add(tp);
+    par = tp;
+    for (let i2 = 0; i2 < 8; i2++) {
+      const s = new Group();
+      s.position.set(0, -0.05, -0.7);
+      par.add(s);
+      mesh(s, new SphereGeometry(0.6 - i2 * 0.06, 10, 8), sk, 0, 0, 0).scale.z = 1.4;
+      const sp = mesh(s, new ConeGeometry(0.12, 0.5, 5), hn, 0, 0.5 - i2 * 0.04, 0);
+      par = s;
+      tail2.push(s);
+    }
+    const tip = mesh(par, new ConeGeometry(0.3, 1.1, 4), hn, 0, 0, -0.8);
+    tip.rotation.x = -Math.PI / 2;
+    g.traverse((o) => {
+      if (o.isMesh) {
+        o.castShadow = true;
+      }
+    });
+    g.userData = { legs, neck: nk, head, jaw, wings, tail: tail2, nost };
+    return g;
+  }
+  function dragonAnim(d, t, mood) {
+    const u = d.userData;
+    u.wings.forEach((w, i2) => {
+      w.rotation.z = (i2 ? -1 : 1) * (mood === "fly" ? Math.sin(t * 5) * 0.7 : 0.25 + Math.sin(t * 1.2) * 0.08);
+    });
+    u.tail.forEach((s, i2) => {
+      s.rotation.y = Math.sin(t * 1.6 - i2 * 0.5) * 0.18;
+      s.rotation.x = 0.05;
+    });
+    u.neck.forEach((s, i2) => {
+      s.rotation.x = -0.1 + Math.sin(t * 1.1 + i2) * 0.03;
+    });
+  }
+  var L35 = {
+    id: "worldcup",
+    ch: 7,
+    ico: "\u{1F3DF}\uFE0F",
+    name: "The Quidditch World Cup",
+    sub: "A Portkey, a hundred thousand wizards... and a mark in the sky",
+    music: "adventure",
+    seed: 351,
+    robe: false,
+    intro: [["narr", "The summer before your fourth year. Before dawn, you climb a misty hill with Mr Weasley. Somewhere at the top is a Portkey - an ordinary old object that will whisk you away to the Quidditch World Cup."], ["arthur", "It could be anything, a Portkey. Muggles would walk right past it. Look for something old and useless lying about - and when we find it, everyone must hold on at the same moment!"]],
+    build(W2, two) {
+      W2.dbgStages = {};
+      sc6().background = new Color(14207200);
+      sc6().fog = new Fog(13682904, 20, 120);
+      const SKY = B.sky(8032456, 15782080, 6982234, false);
+      B.hemi(16771296, 4876858, 0.95);
+      B.sun(V(60, 14, 40), 16763040, 1.6, { size: 70 });
+      W2.sunDir = V(60, 14, 40);
+      setBloom(0.5, 0.85);
+      W2.cam = { dist: 10, h: 6, yaw: 0, pitch: 0.5, fov: 55 };
+      W2.leash = 24;
+      const gr = mesh(W2.root, new PlaneGeometry(220, 220), M("grass", { rep: [44, 44] }), 0, 0, 0, 0, false);
+      gr.rotation.x = -Math.PI / 2;
+      for (let i2 = 0; i2 < 40; i2++) {
+        const x2 = rnd2(-60, 60), z = rnd2(-60, 60);
+        if (Math.hypot(x2, z) < 12) continue;
+        const r = mesh(W2.root, new DodecahedronGeometry(rnd2(0.4, 1.1), 0), mat(9079424, { roughness: 1 }), x2, 0.3, z);
+      }
+      for (let i2 = 0; i2 < 20; i2++) P.tree(rnd2(-70, 70), rnd2(-70, -30), rnd2(1.3, 2), 3824176);
+      const junk = [["A RUSTY TIN CAN", -6, 4, 9075306], ["AN OLD NEWSPAPER", 5, 6, 14209216], ["A BROKEN UMBRELLA", -4, -7, 2763322], ["A MOULDY OLD BOOT", 7, -5, 4861984]];
+      let stage = "find";
+      goal("find", "Find the Portkey - something old and useless on the hill");
+      for (const [lab, x2, z, c] of junk) {
+        let m;
+        if (lab.includes("BOOT")) {
+          m = new Group();
+          box(m, 0.35, 0.5, 0.3, mat(c, { roughness: 0.9 }), 0, 0.25, 0);
+          box(m, 0.36, 0.22, 0.75, mat(c, { roughness: 0.9 }), 0, 0.11, 0.2);
+          m.position.set(x2, 0, z);
+          m.rotation.y = 0.7;
+          W2.root.add(m);
+          W2.boot = m;
+        } else if (lab.includes("CAN")) m = cyl(W2.root, 0.12, 0.12, 0.3, mat(c, { metalness: 0.6, roughness: 0.5 }), x2, 0.12, z, 10);
+        else if (lab.includes("NEWS")) m = box(W2.root, 0.6, 0.04, 0.45, mat(c), x2, 0.03, z);
+        else {
+          m = cyl(W2.root, 0.02, 0.02, 1.2, mat(c), x2, 0.12, z, 6);
+          m.rotation.z = Math.PI / 2;
+        }
+        const glowM = glow(16773312, 0.9, 0.35);
+        glowM.position.set(x2, 0.4, z);
+        W2.root.add(glowM);
+        B.thing({ x: x2, z, r: 1.6, label: "LOOK AT " + lab, raw: true, cond: () => stage === "find", use(p2) {
+          if (lab.includes("BOOT")) {
+            stage = "hold";
+            done("find");
+            W2.root.remove(glowM);
+            talk([["arthur", "That is it! A good old boot. Everybody gather round - one finger on it each. Ready? On three!"]], () => {
+              goal("hold", two ? "BOTH of you: stand right by the boot and hold on (press E)" : "Hold on to the boot (press E)");
+            });
+          } else {
+            W2.root.remove(glowM);
+            toast(["Just a tin can. Muggle rubbish.", "An old newspaper - but it does not glow when you touch it.", "A broken umbrella. Not this one."][junk.findIndex((j) => j[0] === lab)]);
+          }
+        } });
+      }
+      const held = /* @__PURE__ */ new Set();
+      B.thing({ x: 7, z: -5, r: 1.6, label: "HOLD ON TO THE PORTKEY", raw: true, cond: (p2) => stage === "hold" && !held.has(p2), use(p2) {
+        if (p2.seq) return;
+        act(p2, [{ go: [7 + (W2.players.indexOf(p2) ? 0.8 : -0.8), -5] }, { face: Math.atan2(7 - p2.x, -5 - p2.z), dur: 0.2 }, { anim: p2.acts.kneeldown ? "kneeldown" : null, reach: V(7, 0.3, -5), dur: 0.8 }], { end() {
+          held.add(p2);
+          if (held.size >= W2.players.length) spin();
+        } });
+      } });
+      function spin() {
+        stage = "spin";
+        done("hold");
+        sfx("magic");
+        let k = 0;
+        const f = (t, dt) => {
+          k += dt;
+          W2.cam.yaw = (W2.cam.yaw || 0) + dt * k * 6;
+          setTint(1 + k * 0.3, 1 + k * 0.3, 1 + k * 0.4);
+          if (k > 2) {
+            W2.upd.splice(W2.upd.indexOf(f), 1);
+            W2.cam.yaw = 0;
+            camp();
+          }
+        };
+        W2.upd.push(f);
+      }
+      const CX = 0, CZ = 140;
+      let campBuilt = false;
+      const water2 = { got: false };
+      function camp() {
+        setTint(1, 1, 1);
+        if (!campBuilt) {
+          campBuilt = true;
+          const cols = [[13123626, 15781952], [2775752, 15790320], [2787898, 15788224], [9054904, 15777856], [14715424, 3811866], [3836554, 15769760]];
+          for (let i2 = 0; i2 < 46; i2++) {
+            const a = rnd2(0, TAU), r = rnd2(10, 55);
+            const x2 = CX + Math.cos(a) * r, z = CZ + Math.sin(a) * r;
+            const c = cols[i2 % cols.length];
+            const t2 = tentMesh(c[0], c[1]);
+            t2.position.set(x2, 0, z);
+            t2.rotation.y = rnd2(0, TAU);
+            t2.scale.setScalar(rnd2(0.9, 1.6));
+            W2.root.add(t2);
+            W2.circles.push({ x: x2, z, r: 1.8 * t2.scale.x });
+          }
+          const big = new Group();
+          big.position.set(CX + 18, 0, CZ - 14);
+          W2.root.add(big);
+          for (let k = 0; k < 3; k++) {
+            const c = mesh(big, new ConeGeometry(3.2 - k * 0.6, 4, 12), mat([15786232, 12094168, 15781984][k], { roughness: 0.8 }), k * 2 - 2, 2, 0);
+          }
+          W2.circles.push({ x: CX + 18, z: CZ - 14, r: 5 });
+          for (let i2 = 0; i2 < 14; i2++) person({ x: CX + rnd2(-30, 30), z: CZ + rnd2(-30, 30), kind: "wizard", mode: "walk", r: 12, talk: true, lines: ["Ireland are going to win, mark my words!", "Bulgaria have the best Seeker in the world!", "Two hundred kettles boiling at once - can you smell the bacon?", "My tent has three bedrooms and a bathroom. Magic, you see."] });
+          const tap = new Group();
+          tap.position.set(CX - 12, 0, CZ + 10);
+          W2.root.add(tap);
+          cyl(tap, 0.08, 0.08, 1.1, mat(9079440, { metalness: 0.7 }), 0, 0.55, 0, 8);
+          box(tap, 0.5, 0.1, 0.1, mat(9079440, { metalness: 0.7 }), 0.2, 1.1, 0);
+          W2.circles.push({ x: CX - 12, z: CZ + 10, r: 0.4 });
+          const t = tentMesh(9075290, 5917242);
+          t.position.set(CX, 0, CZ);
+          t.scale.setScalar(1.2);
+          W2.root.add(t);
+          W2.circles.push({ x: CX, z: CZ, r: 2.2 });
+          const fp = new Group();
+          fp.position.set(CX + 3.5, 0, CZ + 2);
+          W2.root.add(fp);
+          for (let k = 0; k < 8; k++) mesh(fp, new DodecahedronGeometry(0.18, 0), mat(6974054), Math.cos(k / 8 * TAU) * 0.6, 0.12, Math.sin(k / 8 * TAU) * 0.6);
+          for (let k = 0; k < 4; k++) {
+            const l = cyl(fp, 0.06, 0.06, 0.8, mat(5913122), 0, 0.2, 0, 6);
+            l.rotation.z = 1.2;
+            l.rotation.y = k * 0.8;
+          }
+          W2.fireGlow = glow(16744496, 2.2, 0);
+          W2.fireGlow.position.set(CX + 3.5, 0.5, CZ + 2);
+          W2.root.add(W2.fireGlow);
+          B.target({ x: CX + 3.5, z: CZ + 2, y: 0.4, r: 1.2, range: 14, spells: ["incendio"], onSpell() {
+            if (stage !== "fire") return;
+            stage = "kettle";
+            W2.fireGlow.material.opacity = 0.9;
+            const fl2 = new PointLight(16744496, 6, 8);
+            fl2.position.set(CX + 3.5, 1, CZ + 2);
+            W2.root.add(fl2);
+            sfx("magic");
+            done("fire");
+            talk([["arthur", "Splendid! A real fire! Now, the kettle - fetch some water from the tap over there, would you?"]], () => goal("water", "Fill the kettle at the tap and bring it back to the fire"));
+          } });
+        }
+        go(CX - 2, CZ + 6, Math.PI, () => {
+          stage = "fire";
+          talk([["narr", "THUMP. You land in a heap on a misty field. All around you, as far as you can see: tents. Hundreds and hundreds of them. Witches and wizards from all over the world have come."], ["arthur", "Now, we must try to look like Muggles - no magic in the campsite. Well... except a tiny little fire. Light it for me?"]], () => {
+            if (!W2.spells.includes("incendio")) learn("incendio");
+            goal("fire", "Light the camp fire (cast INCENDIO at the fire pit)");
+          });
+        });
+      }
+      B.thing({ x: CX - 12, z: CZ + 10, r: 1.8, label: "FILL THE KETTLE", raw: true, cond: () => stage === "kettle" && !water2.got, use(p2) {
+        if (p2.seq) return;
+        act(p2, [{ go: [CX - 11.4, CZ + 10.6] }, { face: -Math.PI * 0.75, dur: 0.2 }, { reach: V(CX - 12, 1, CZ + 10), dur: 1.3 }], { end() {
+          water2.got = true;
+          const k = new Group();
+          cyl(k, 0.16, 0.2, 0.3, mat(3816e3, { metalness: 0.7, roughness: 0.35 }), 0, 0, 0, 12);
+          holdItem(p2, k);
+          sfx("bubble");
+          toast("The kettle is full of cold water.");
+        } });
+      } });
+      B.thing({ x: CX + 3.5, z: CZ + 2, r: 1.9, label: "PUT THE KETTLE ON THE FIRE", raw: true, cond: () => stage === "kettle" && water2.got, use(p2) {
+        if (p2.seq) return;
+        act(p2, [{ go: [CX + 2.6, CZ + 2.8] }, { reach: V(CX + 3.5, 0.6, CZ + 2), dur: 0.8 }], { end() {
+          W2.players.forEach((q) => dropItem(q));
+          done("water");
+          stage = "walk";
+          talk([["narr", "Soon the kettle is whistling, breakfast is sizzling, and the day flies past. As the sun sets, a golden light flares up through the trees: the stadium is open!"], ["arthur", "Come on, everyone! Up to the Top Box - the best seats in the house!"]], () => {
+            goal("stad", "Walk up the path to the stadium (follow the lanterns)");
+            lanterns();
+          });
+        } });
+      } });
+      function lanterns() {
+        toNight(SKY, 1712208, 5917296, 1710634, 0.6);
+        for (let i2 = 0; i2 < 12; i2++) {
+          const l = glow(16765024, 1.4, 0.9);
+          l.position.set(CX + i2 * 2.5, 2.2, CZ - 12 - i2 * 7);
+          W2.root.add(l);
+        }
+        sc6().background = new Color(2764896);
+        sc6().fog = new Fog(2764896, 40, 180);
+        setTint(0.8, 0.82, 1);
+      }
+      W2.upd.push(() => {
+        if (stage === "walk" && near(CX + 28, CZ - 90, 12)) match();
+      });
+      const SX = 0, SZ = -260;
+      let snitch = null, spotted = 0, box2 = null;
+      function match() {
+        stage = "match";
+        done("stad");
+        go(SX, SZ + 82, Math.PI, () => {
+          setTint(1, 1, 1);
+          sc6().background = new Color(923184);
+          sc6().fog = new Fog(923184, 120, 400);
+          toNight(SKY, 660528, 2764896, 1053726, 0.7);
+          for (let i2 = 0; i2 < 6; i2++) {
+            const fl3 = new SpotLight(16774368, 60, 200, 0.5, 0.5);
+            fl3.position.set(SX + (i2 % 2 ? 60 : -60), 40, SZ - 90 + Math.floor(i2 / 2) * 90);
+            fl3.target.position.set(SX, 0, SZ);
+            W2.root.add(fl3, fl3.target);
+          }
+          const g = new Group();
+          g.position.set(SX, 0, SZ);
+          W2.root.add(g);
+          const save = W2.root;
+          W2.root = g;
+          try {
+            stadium({ cols: [{ c: 1477178, c2: 15790320, l: "I" }, { c: 12065306, c2: 1315860, l: "B" }] });
+          } finally {
+            W2.root = save;
+          }
+          for (let i2 = 0; i2 < 40; i2++) {
+            const a = i2 / 40 * TAU;
+            const l = glow([3211104, 16724016][i2 % 2], 3, 0.7);
+            l.position.set(SX + Math.cos(a) * 70, 24, SZ + Math.sin(a) * 120);
+            W2.root.add(l);
+          }
+          box2 = box(W2.root, 14, 1, 6, mat(6957610), SX, 14, SZ + 80);
+          box(W2.root, 14, 0.9, 0.2, mat(13676624, { metalness: 0.6, roughness: 0.4 }), SX, 14.95, SZ + 77.1);
+          box(W2.root, 14, 5, 0.4, mat(4856346), SX, 16.5, SZ + 83);
+          for (let i2 = 0; i2 < 7; i2++) box(W2.root, 1.4, 0.5, 1, mat(9054762), SX - 6 + i2 * 2, 14.75, SZ + 82);
+          for (const s of [-1, 1]) for (const z of [-1, 1]) cyl(W2.root, 0.3, 0.3, 14, mat(4864554), SX + s * 6.5, 7, SZ + 80 + z * 2.6, 8);
+          for (let i2 = 0; i2 < 12; i2++) person({ x: SX + rnd2(-6, 6), z: SZ + 81 + rnd2(-1, 2), kind: "wizard", mode: "stand", face: Math.PI, talk: false, y0: 14.5 });
+          W2.players.forEach((p2, i2) => {
+            p2.y = 14.5;
+            p2.x = SX - 1 + i2 * 1.6;
+            p2.z = SZ + 80;
+            p2.face = Math.PI;
+          });
+          W2.floor = (x2, z) => Math.abs(x2 - SX) < 7 && Math.abs(z - SZ - 80) < 3 ? 14.5 : 0;
+          const fl2 = [];
+          for (let i2 = 0; i2 < 14; i2++) {
+            const r = new Group();
+            const m = mat(i2 < 7 ? 1743424 : 12591136, { roughness: 0.6 });
+            mesh(r, new CapsuleGeometry(0.3, 0.8, 4, 8), m, 0, 0.9, 0);
+            mesh(r, new SphereGeometry(0.22, 10, 8), mat(15255720), 0, 1.7, 0);
+            const br = cyl(r, 0.04, 0.04, 2, mat(6965802), 0, 0.55, 0, 6);
+            br.rotation.x = Math.PI / 2;
+            r.scale.setScalar(1.6);
+            W2.root.add(r);
+            fl2.push({ r, ph: i2 * 0.9, sp: rnd2(0.2, 0.4) });
+          }
+          W2.upd.push((t) => {
+            fl2.forEach((f, i2) => {
+              const a = t * f.sp + f.ph;
+              f.r.position.set(SX + Math.sin(a * 1.3) * 40, 10 + Math.sin(a * 2) * 6, SZ + Math.cos(a) * 80);
+              f.r.rotation.y = Math.atan2(Math.cos(a * 1.3) * 1.3 * 40, -Math.sin(a) * 80);
+            });
+          });
+          snitch = glow(16764960, 1.4, 1);
+          W2.root.add(snitch);
+          talk([["bagman", "Ladies and gentlemen... welcome! Welcome to the final of the four hundred and twenty-second Quidditch World Cup!"], ["narr", "A roar fills the stadium. A hundred thousand witches and wizards stamp and cheer. You lift your Omnioculars - magic binoculars that can slow down the action - and look for the tiny golden Snitch."], ["bagman", "IRELAND against BULGARIA! And they are OFF!"]], () => {
+            goal("spot", "Spot the Golden Snitch 3 times! When it zips past close to you, press E to look at it through your Omnioculars");
+          });
+        });
+      }
+      let sT = 0;
+      W2.upd.push((t, dt) => {
+        if (!snitch || stage !== "match") return;
+        sT += dt;
+        const a = sT * 0.9;
+        const close = Math.sin(sT * 0.35) > 0.3;
+        W2.dbgSn = snitch;
+        const tx = close ? SX + Math.sin(a * 3) * 5 : SX + Math.sin(a * 1.7) * 45, ty = close ? 16 + Math.sin(a * 4) : 10 + Math.sin(a * 2.3) * 8, tz = close ? SZ + 68 + Math.cos(a * 2.6) * 4 : SZ + Math.cos(a * 1.1) * 90;
+        snitch.position.lerp(V(tx, ty, tz), Math.min(1, dt * 3));
+        snitch.scale.setScalar(close ? 1.2 : 2.4);
+      });
+      B.thing({ x: SX, z: SZ + 80, r: 9, label: "LOOK THROUGH THE OMNIOCULARS", raw: true, cond: () => stage === "match", use(p2) {
+        const d = snitch.position.distanceTo(V(p2.x, p2.y + 1.5, p2.z));
+        if (d < 26) {
+          spotted++;
+          sfx("coin");
+          burst(snitch.position.clone(), 16769120, 2);
+          toast("\u{1F52D} You spotted the Snitch! (" + spotted + "/3)");
+          if (spotted >= 3) {
+            stage = "mark";
+            done("spot");
+            talk([["bagman", "The Bulgarian Seeker has caught the Snitch! But IRELAND WIN! Ireland win the World Cup by one hundred and seventy points to one hundred and sixty!"], ["narr", "Hours later, back in your tent, you are woken by screams. Something terrible is happening in the campsite."], ["arthur", "Wake up! Up, quickly! Get to the woods and stay together. Do NOT stop!"]], () => night());
+          }
+        } else toast("Too far away - wait until the Snitch zips close to the Top Box.");
+      } });
+      function night() {
+        go(CX, CZ + 4, 0, () => {
+          W2.floor = () => 0;
+          toNight(SKY, 131850, 658972, 329226, 0.3);
+          sc6().background = new Color(329230);
+          sc6().fog = new Fog(329230, 10, 60);
+          setTint(0.55, 0.6, 0.75);
+          B.hemi(4870256, 1052696, 0.5);
+          const fires = [];
+          for (let i2 = 0; i2 < 8; i2++) {
+            const f = glow(16732192, 3, 0.8);
+            f.position.set(CX + rnd2(-25, 25), 1, CZ + rnd2(-25, 25));
+            W2.root.add(f);
+            fires.push(f);
+          }
+          W2.upd.push((t) => fires.forEach((f, i2) => f.material.opacity = 0.6 + Math.sin(t * 9 + i2) * 0.2));
+          const mk = new Group();
+          mk.position.set(CX - 20, 40, CZ - 40);
+          W2.root.add(mk);
+          const gm = new MeshBasicMaterial({ color: 3211120, transparent: true, opacity: 0.75, blending: AdditiveBlending, depthWrite: false });
+          const sk = mesh(mk, new SphereGeometry(5, 20, 14), gm, 0, 0, 0, 0, false);
+          sk.scale.set(1, 1.1, 0.3);
+          for (const s of [-1, 1]) mesh(mk, new SphereGeometry(1.2, 12, 8), new MeshBasicMaterial({ color: 6664 }), s * 1.9, 1, 1.5, 0, false);
+          const sn = new Mesh(new TubeGeometry(new CatmullRomCurve3([V(0, -4, 1), V(2, -7, 1), V(-2, -10, 1), V(1, -13, 1)]), 40, 0.6, 8), gm);
+          mk.add(sn);
+          W2.mark = mk;
+          for (let i2 = 0; i2 < 10; i2++) person({ x: CX + rnd2(-20, 20), z: CZ + rnd2(-20, 20), kind: "wizard", mode: "walk", r: 14, talk: false });
+          stage = "woods";
+          goal("woods", "Run into the dark woods (north) - stay away from the flames!");
+          W2.hints = ["Run north, into the trees. Cast LUMOS to see."];
+          for (let i2 = 0; i2 < 40; i2++) P.tree(CX + rnd2(-40, 40), CZ - 30 - rnd2(0, 40), rnd2(1.5, 2.3), 1714714);
+        });
+      }
+      W2.upd.push(() => {
+        if (stage === "woods" && W2.players.some((p2) => p2.z < CZ - 45)) {
+          stage = "end";
+          done("woods");
+          talk([["narr", "Deep in the trees you stop to catch your breath. High above the campsite, glowing green, hangs a great skull with a snake coming out of its mouth."], ["arthur", "The Dark Mark... nobody has dared cast that for thirteen years. Come. We are going home - and you must tell no one what you saw tonight."]], () => finish());
+        }
+      });
+      W2.dbgStages.camp = () => {
+        stage = "spin";
+        camp();
+      };
+      W2.dbgStages.match = () => {
+        stage = "walk";
+        match();
+      };
+      W2.dbgStages.night = () => {
+        stage = "mark";
+        night();
+      };
+      W2.dbgSnitchNear = () => {
+        sT = Math.PI / 0.35 / 2;
+      };
+      W2.spawn = [V(-1, 0, 10), V(1, 0, 10)];
+      W2.spawnFace = Math.PI;
+      W2.hints = ["Look at the old things lying on the hill. A Portkey is always something nobody would want."];
+    }
+  };
+  var L36 = {
+    id: "goblet",
+    ch: 7,
+    ico: "\u{1F525}",
+    name: "The Goblet of Fire",
+    sub: "Two famous schools arrive... and the Goblet chooses",
+    music: "mystery",
+    seed: 361,
+    robe: true,
+    intro: [["dumb", "This year, Hogwarts will host the Triwizard Tournament! Three schools, three champions, three dangerous tasks. Anyone who wishes to enter must write their name on a piece of parchment and drop it into the Goblet of Fire."], ["dumb", "But only students who are seventeen or older. I shall draw an Age Line around the Goblet myself. Nobody under seventeen will get past it."]],
+    build(W2, two) {
+      W2.dbgStages = {};
+      sc6().background = new Color(658456);
+      B.hemi(9081024, 2759184, 0.62);
+      W2.cam = { dist: 12, h: 8, yaw: 0, pitch: 0.55, fov: 55 };
+      W2.leash = 18;
+      setBloom(0.9, 0.7);
+      const { tables } = greatHall({ bright: 1 });
+      tables.forEach(({ k, x: x2 }) => {
+        for (const [s, z] of [[1, -9.5], [-1, -7.5], [1, -3.6], [-1, -1.2], [1, 7.6]]) person({ x: x2 + s * 1.05, z, kind: "student", house: k, mode: "sit", face: s > 0 ? -Math.PI / 2 : Math.PI / 2, h: 0.45, y0: 0, talk: true, lines: ["Seventeen! I am only fourteen. Not fair!", "I heard the champion gets a thousand Galleons!", "The students from Beauxbatons came in a flying carriage pulled by huge horses!"] });
+      });
+      const gx = 0, gz = 4;
+      const gob = new Group();
+      gob.position.set(gx, 0, gz);
+      W2.root.add(gob);
+      cyl(gob, 0.5, 0.7, 1.2, mat(4864554, { roughness: 0.8 }), 0, 0.6, 0, 10);
+      const cup = mesh(gob, new CylinderGeometry(0.55, 0.25, 1, 14, 1, true), mat(6969928, { roughness: 0.6, side: DoubleSide }), 0, 1.7, 0);
+      cyl(gob, 0.12, 0.2, 0.4, mat(6969928), 0, 1.2, 0, 10);
+      const fl2 = new MeshBasicMaterial({ color: 8438015, transparent: true, opacity: 0.85, blending: AdditiveBlending, depthWrite: false });
+      const fire = mesh(gob, new ConeGeometry(0.45, 1.4, 12), fl2, 0, 2.7, 0, 0, false);
+      const gl = new PointLight(8433919, 14, 16);
+      gl.position.set(0, 3, 0);
+      gob.add(gl);
+      B.solid(gx, gz, 1.4, 1.4, 2);
+      const ring = mesh(W2.root, new RingGeometry(2, 2.12, 64), new MeshBasicMaterial({ color: 16773280, transparent: true, opacity: 0.75 }), gx, 0.04, gz, 0, false);
+      ring.rotation.x = -Math.PI / 2;
+      W2.upd.push((t) => {
+        fire.scale.set(1 + Math.sin(t * 9) * 0.08, 1 + Math.sin(t * 7) * 0.15, 1);
+        fire.material.color.setHSL(stage === "pick" ? 0.02 : 0.6, 0.9, 0.42);
+        gl.intensity = 12 + Math.sin(t * 11) * 2;
+      });
+      let stage = "look", tries = 0;
+      goal("look", "Get a look at the Goblet of Fire");
+      W2.upd.push((t, dt) => {
+        if (stage === "look" && near(gx, gz, 6)) {
+          stage = "line";
+          done("look");
+          talk([["R", "Hey... what if we tried to cross the Age Line? Just to see what happens?"], ["S", "Fred and George are trying it with an Ageing Potion. Look!"]], () => {
+            goal("line", "Try to step over the Age Line (walk into the gold circle)");
+          });
+        }
+        if (stage === "line") for (const p2 of W2.players) {
+          const d = Math.hypot(p2.x - gx, p2.z - gz);
+          if (d < 2.05 && !p2.seq) {
+            tries++;
+            sfx("bad");
+            burst(V(p2.x, 1, p2.z), 16773280, 2.5);
+            const a = Math.atan2(p2.x - gx, p2.z - gz);
+            p2.x = gx + Math.sin(a) * 4;
+            p2.z = gz + Math.cos(a) * 4;
+            p2.stun = 1.4;
+            if (!p2.beard) {
+              p2.beard = new Mesh(new ConeGeometry(0.16, 0.5, 10), mat(16053492, { roughness: 1 }));
+              p2.beard.rotation.x = Math.PI;
+              p2.model.add(p2.beard);
+              p2.beard.position.set(0, 1.38, 0.16);
+            }
+            toast("WHOOSH! The Age Line throws you out - and you have grown a long white BEARD!");
+            if (tries >= 1 && stage === "line") {
+              stage = "feast";
+              done("line");
+              setTimeout(() => talk([["fred", "Told you it would not work."], ["narr", "Everybody laughs - even you. The beards wear off just in time for the Halloween feast, when the Goblet will choose the champions."]], () => {
+                W2.players.forEach((q) => {
+                  if (q.beard) {
+                    q.model.remove(q.beard);
+                    q.beard = null;
+                  }
+                });
+                goal("sit", "Sit at your table for the Halloween feast");
+              }), 900);
+            }
+          }
+        }
+      });
+      const myH = W2.house || "gryffindor";
+      const T = tables.find((t) => t.k === myH);
+      const seat2 = { x: T.x + 1.05, z: 3.2, face: -Math.PI / 2 };
+      const mk = glow(16771232, 1.6, 0.7);
+      mk.position.set(seat2.x, 0.9, seat2.z);
+      W2.root.add(mk);
+      B.thing({ x: seat2.x, z: seat2.z, r: 1.6, label: "SIT DOWN", raw: true, cond: () => stage === "feast", use(p2) {
+        if (p2.seq || p2.pose) return;
+        act(p2, benchSteps(p2, seat2), { end() {
+          mk.visible = false;
+          stage = "pick";
+          done("sit");
+          pick3();
+        } });
+      } });
+      function pick3() {
+        const papers = [];
+        talk([["dumb", "The Goblet is almost ready to make its decision. When the champions' names are called, I would ask them to come up to the top of the hall."], ["narr", "The candles go out. The flames in the Goblet turn bright red, sparks fly - and a charred piece of parchment flutters out."], ["dumb", "The champion for Durmstrang... and the champion for Beauxbatons... and the Hogwarts champion!"], ["narr", "Applause. Then the Goblet turns red again. Another piece of parchment shoots out. Dumbledore reads it... and is silent for a very long moment."]], () => {
+          const pp = new Mesh(new PlaneGeometry(0.4, 0.28), mat(15259824, { side: DoubleSide }));
+          pp.position.set(gx, 3, gz);
+          W2.root.add(pp);
+          let k = 0;
+          const f = (t, dt) => {
+            k += dt;
+            pp.position.y = 3 + k * 1.5;
+            pp.rotation.y += dt * 6;
+            if (k > 1.2) {
+              W2.upd.splice(W2.upd.indexOf(f), 1);
+              W2.root.remove(pp);
+              talk([["dumb", "Shaked... and Rotem."], ["narr", "Every head in the hall turns to look at you. Nobody claps. You never put your names in the Goblet - so who did?"], ["dumb", "Shaked and Rotem! Up here, please. Through the door behind the staff table."]], () => {
+                goal("door", "Walk up to the top of the hall, to the door behind the staff table");
+                stage = "door";
+                const dm = glow(16771232, 2.2, 0.7);
+                dm.position.set(0, 1.5, -16);
+                W2.root.add(dm);
+              });
+            }
+          };
+          W2.upd.push(f);
+          sfx("magic");
+        });
+      }
+      W2.upd.push(() => {
+        if (stage === "door" && W2.players.some((p2) => p2.z < -15 && !p2.pose)) {
+          stage = "end";
+          done("door");
+          talk([["moody", "Somebody put your names into that Goblet. Somebody who wants you to compete... or worse. Constant vigilance, the pair of you. CONSTANT VIGILANCE!"], ["narr", "The rules are clear: once the Goblet has chosen you, you must compete. The First Task is in a few weeks... and nobody will tell you what it is."]], () => finish());
+        }
+      });
+      W2.dbgStages.feast = () => {
+        stage = "feast";
+      };
+      W2.dbgStages.pick = () => {
+        stage = "pick";
+        pick3();
+      };
+      W2.spawn = [V(-1, 0, 16), V(1, 0, 16)];
+      W2.spawnFace = Math.PI;
+      W2.hints = ["Walk up to the blue fire in the middle of the hall."];
+    }
+  };
+  var L37 = {
+    id: "dragon",
+    ch: 7,
+    ico: "\u{1F409}",
+    name: "The First Task",
+    sub: "Get past a dragon and take the golden egg",
+    music: "boss",
+    seed: 371,
+    robe: true,
+    intro: [["hagrid", "Dragons. That is the First Task. Four great big dragons. I am not supposed ter tell yeh... but yeh need ter know."], ["moody", "Play to your strengths. What are you good at? Flying, isn't it? You are allowed your wand. Think about it."], ["narr", "Your wand... and a spell that can bring something flying to you from very far away."]],
+    build(W2, two) {
+      W2.dbgStages = {};
+      sc6().background = new Color(10137288);
+      sc6().fog = new Fog(11057356, 60, 240);
+      B.sky(6981824, 13687526, 6974042, false);
+      B.hemi(15266047, 5918784, 0.9);
+      B.sun(V(-40, 60, 30), 16773340, 2.2, { size: 80 });
+      W2.sunDir = V(-40, 60, 30);
+      setBloom(0.5, 0.85);
+      W2.cam = { dist: 11, h: 6, yaw: 0, pitch: 0.45, fov: 58 };
+      W2.leash = 30;
+      const gr = mesh(W2.root, new CircleGeometry(160, 48), M("dirt", { rep: [30, 30] }), 0, 0, 0, 0, false);
+      gr.rotation.x = -Math.PI / 2;
+      gr.material = gr.material.clone();
+      gr.material.color = new Color(9077368);
+      const cs = new Group();
+      cs.position.set(0, 0, 150);
+      W2.root.add(cs);
+      [[0, 40, 30], [-26, 14, 52], [26, 14, 48], [-12, 9, 66], [12, 10, 60]].forEach(([x2, w, h]) => {
+        box(cs, w, h, w * 0.6, mat(9080992), x2, h / 2, 0);
+        if (w < 20) mesh(cs, new ConeGeometry(w * 0.75, h * 0.4, 8), mat(3817560), x2, h + h * 0.2, 0);
+      });
+      const RX = 40, RZ = 34;
+      for (let i2 = 0; i2 < 60; i2++) {
+        const a = i2 / 60 * TAU;
+        const r = mesh(W2.root, new DodecahedronGeometry(rnd2(2.4, 4.2), 0), mat(8025192, { roughness: 1 }), Math.cos(a) * (RX + 3), 1.2, Math.sin(a) * (RZ + 3));
+        r.scale.y = rnd2(0.8, 1.5);
+      }
+      for (let i2 = 0; i2 < 18; i2++) {
+        const a = rnd2(0, TAU), r = rnd2(6, RX - 6);
+        const x2 = Math.cos(a) * r * 0.9, z = Math.sin(a) * r * 0.75;
+        if (Math.hypot(x2, z + 4) < 9 || Math.hypot(x2, z - 26) < 5) continue;
+        const rk = mesh(W2.root, new DodecahedronGeometry(rnd2(1, 2), 0), mat(9077364, { roughness: 1 }), x2, 0.8, z);
+        W2.circles.push({ x: x2, z, r: 1.6 });
+      }
+      for (let i2 = 0; i2 < 10; i2++) {
+        const a = i2 / 10 * TAU;
+        const s = new Group();
+        s.position.set(Math.cos(a) * (RX + 12), 0, Math.sin(a) * (RZ + 12));
+        s.rotation.y = -a + Math.PI / 2;
+        W2.root.add(s);
+        for (let t = 0; t < 4; t++) box(s, 12, 0.6, 1.4, mat(5917242), 0, 4 + t * 1.4, -t * 1.3);
+        for (let k = 0; k < 20; k++) {
+          const c = mesh(s, new CapsuleGeometry(0.2, 0.4, 3, 6), mat([8002074, 1718906, 1731114, 13148192][k % 4]), -5 + k * 0.5, 5.2 + k % 4 * 1.4, -(k % 4) * 1.3);
+        }
+      }
+      const NX2 = 0, NZ = -4;
+      const nest = new Group();
+      nest.position.set(NX2, 0, NZ);
+      W2.root.add(nest);
+      for (let i2 = 0; i2 < 5; i2++) {
+        const e = mesh(nest, new SphereGeometry(0.7, 14, 10), mat(4872778, { roughness: 0.5 }), Math.cos(i2 * 1.3) * 1.2, 0.6, Math.sin(i2 * 1.3) * 1.2);
+        e.scale.y = 1.25;
+      }
+      const egg = mesh(nest, new SphereGeometry(0.6, 18, 14), new MeshStandardMaterial({ color: 16764992, metalness: 0.9, roughness: 0.25, emissive: 6965760, emissiveIntensity: 0.5 }), 0, 0.7, 0);
+      egg.scale.y = 1.3;
+      const D = dragonMesh();
+      D.position.set(NX2, 0, NZ - 6);
+      W2.root.add(D);
+      const Dc = { x: NX2, z: NZ - 6, r: 4 };
+      W2.circles.push(Dc);
+      let stage = "accio", hits = 0, dragonAway = 0, fireT = 0, flameOn = false;
+      const flame = new Group();
+      W2.root.add(flame);
+      const fm = new MeshBasicMaterial({ color: 16744480, transparent: true, opacity: 0.8, blending: AdditiveBlending, depthWrite: false });
+      for (let k = 0; k < 6; k++) {
+        const c = mesh(flame, new ConeGeometry(0.6 + k * 0.5, 2.6, 10, 1, true), fm, 0, 0, 1.4 + k * 2.2, 0, false);
+        c.rotation.x = -Math.PI / 2;
+      }
+      flame.visible = false;
+      const fLight = new PointLight(16740384, 0, 30);
+      flame.add(fLight);
+      goal("accio", "Summon your broom! Cast ACCIO at the sky (aim at the castle)");
+      if (!W2.spells.includes("accio")) learn("accio");
+      B.target({ x: 0, z: 40, y: 6, r: 3, range: 80, spells: ["accio"], onSpell() {
+        if (stage !== "accio") return;
+        stage = "broom";
+        sfx("whoosh");
+        const br = P.broom(W2.root, 0, 30, 60);
+        let k = 0;
+        const f = (t, dt) => {
+          k += dt * 0.5;
+          br.position.lerpVectors(V(0, 30, 60), V(W2.players[0].x, 1.2, W2.players[0].z), Math.min(1, k));
+          if (k >= 1) {
+            W2.upd.splice(W2.upd.indexOf(f), 1);
+            W2.root.remove(br);
+            done("accio");
+            startFly();
+          }
+        };
+        W2.upd.push(f);
+        toast("Far away, a window bursts open... something is flying towards you!");
+      } });
+      function startFly() {
+        stage = "lure";
+        W2.mode = "fly";
+        W2.broom = true;
+        W2.split = two;
+        W2.cam = { dist: 9, h: 4, yaw: 0, pitch: 0.25, fov: 62, follow: true };
+        W2.players.forEach((p2) => {
+          p2.fly = broomFly({ sp: 13, rx: RX + 30, rz: RZ + 30, maxH: 45 });
+        });
+        talk([["narr", "Your broom swoops into your hand. You kick off from the ground - and suddenly it does not feel like a test any more. It feels like a Quidditch match."], ["S", "Get her attention! Fly high and make her chase us away from the nest!"]], () => goal("lure", "Lure the dragon away from the nest - fly past her head, then fly far away (watch out for fire!)"));
+      }
+      let chase = 0;
+      W2.upd.push((t, dt) => {
+        dragonAnim(D, t, dragonAway > 0 ? "fly" : "sit");
+        if (stage === "accio" || stage === "broom" || stage === "end") return;
+        const tgt = W2.players.reduce((a, p2) => Math.hypot(p2.x - D.position.x, p2.z - D.position.z) < Math.hypot(a.x - D.position.x, a.z - D.position.z) ? p2 : a);
+        const dx = tgt.x - D.position.x, dz2 = tgt.z - D.position.z, d = Math.hypot(dx, dz2);
+        const want = Math.atan2(dx, dz2);
+        let df = want - D.rotation.y;
+        df = Math.atan2(Math.sin(df), Math.cos(df));
+        D.rotation.y += df * Math.min(1, dt * 1.4);
+        const u = D.userData;
+        u.neck[0].rotation.x = -0.25 - Math.min(0.6, Math.max(-0.3, (tgt.y - 6) / 20));
+        if (stage === "lure") {
+          if (d < 16 && tgt.y < 20) chase += dt;
+          if (chase > 1.2 && dragonAway === 0) {
+            dragonAway = 1;
+            toast("The dragon rears up and launches herself after you! Lead her away - FAR from the nest!");
+          }
+        }
+        if (dragonAway > 0) {
+          D.position.y += ((stage === "egg" ? 14 : Math.min(18, tgt.y)) - D.position.y) * dt * 0.8;
+          if (d > 7) {
+            D.position.x += dx / d * dt * 10;
+            D.position.z += dz2 / d * dt * 10;
+          }
+          const fromNest = Math.hypot(D.position.x - NX2, D.position.z - NZ);
+          if (stage === "lure" && fromNest > 34) {
+            stage = "egg";
+            done("lure");
+            toast("She is far from the nest! DIVE for the golden egg - NOW!");
+            goal("egg", "Dive down to the nest and grab the golden egg!");
+          }
+          if (stage === "egg") {
+            D.position.x += (NX2 - D.position.x) * dt * 0.12;
+            D.position.z += (NZ - D.position.z) * dt * 0.12;
+          }
+        }
+        Dc.x = D.position.x;
+        Dc.z = D.position.z;
+        Dc.r = D.position.y > 3 ? 0 : 4;
+        fireT -= dt;
+        if (fireT <= 0 && d < 26) {
+          fireT = rnd2(2.6, 4.2);
+          flameOn = true;
+          setTimeout(() => flameOn = false, 1100);
+          sfx("whoosh");
+        }
+        flame.visible = flameOn;
+        if (flameOn) {
+          const hp = u.head.getWorldPosition(V());
+          flame.position.copy(hp);
+          flame.lookAt(tgt.x, tgt.y + 1, tgt.z);
+          fLight.intensity = 30;
+          for (const p2 of W2.players) {
+            const v = V(p2.x, p2.y + 1, p2.z).sub(hp);
+            const dist = v.length();
+            const fw = V(0, 0, 1).applyQuaternion(flame.quaternion);
+            if (dist < 14 && v.normalize().dot(fw) > 0.93 && !(p2.shield > 0) && !(p2.stun > 0)) {
+              p2.stun = 1.2;
+              hits++;
+              sfx("bad");
+              burst(V(p2.x, p2.y + 1, p2.z), 16736288, 2);
+              toast(hits % 3 === 0 ? "Ouch! Fly faster and keep moving - the fire is slow to turn!" : "Singed! Dodge the fire!");
+            }
+          }
+        } else fLight.intensity = 0;
+      });
+      W2.upd.push(() => {
+        if (stage === "egg") {
+          const p2 = W2.players.find((q) => Math.hypot(q.x - NX2, q.z - NZ) < 3 && q.y < 4.5);
+          if (p2) {
+            stage = "end";
+            done("egg");
+            nest.remove(egg);
+            sfx("win");
+            banner("\u{1F95A} YOU GOT THE GOLDEN EGG!", "", 3);
+            endFly();
+            W2.players.forEach((q) => {
+              q.x = NX2 + 4;
+              q.z = NZ + 10;
+            });
+            D.position.set(NX2, 0, NZ - 6);
+            talk([["narr", "The crowd goes wild. The dragon-keepers rush in with their wands to calm the dragon down, and you hold up the golden egg for everyone to see."], ["bagman", "Look at that! The youngest champions have finished in the fastest time! That is the end of the First Task!"], ["narr", "Inside the egg there is a clue to the Second Task. But how do you open it?"]], () => finish());
+          }
+        }
+      });
+      W2.dbgStages.fly = () => {
+        stage = "broom";
+        startFly();
+      };
+      W2.dbgStages.egg = () => {
+        stage = "egg";
+        dragonAway = 1;
+        D.position.set(NX2 + 40, 14, NZ);
+      };
+      W2.dbgD = D;
+      W2.spawn = [V(-1, 0, 24), V(1, 0, 24)];
+      W2.spawnFace = Math.PI;
+      W2.hints = ["Cast ACCIO towards the castle (behind you, far away) to bring your broom.", "Fly over the dragon's head to make her chase you, then fly far away."];
+    }
+  };
+  var L38 = {
+    id: "yuleball",
+    ch: 7,
+    ico: "\u{1F483}",
+    name: "The Yule Ball",
+    sub: "A frozen Great Hall, a dance... and the secret of the golden egg",
+    music: "castle",
+    seed: 381,
+    robe: true,
+    intro: [["mcg", "The Yule Ball is a tradition of the Triwizard Tournament. And the champions, I am afraid, must open the Ball with the first dance."], ["R", "Dance? In front of the WHOLE school?!"], ["narr", "Meanwhile, the golden egg still sits under your bed. Every time you open it, it SCREAMS."]],
+    build(W2, two) {
+      W2.dbgStages = {};
+      sc6().background = new Color(922662);
+      B.hemi(13162751, 3816026, 0.75);
+      W2.cam = { dist: 11, h: 7, yaw: 0, pitch: 0.5, fov: 55 };
+      W2.leash = 18;
+      setBloom(1, 0.68);
+      const { tables } = greatHall({ bright: 1, noTables: true });
+      const ice = new MeshStandardMaterial({ color: 14217471, metalness: 0.2, roughness: 0.05, transparent: true, opacity: 0.75 });
+      for (let i2 = 0; i2 < 10; i2++) for (const s of [-1, 1]) {
+        const c = mesh(W2.root, new ConeGeometry(0.5, rnd2(3, 6), 6), ice, s * 10.5, 2.5, -20 + i2 * 4.2);
+        B.solid(s * 10.5, -20 + i2 * 4.2, 1, 1, 5);
+      }
+      const snow = new InstancedMesh(new SphereGeometry(0.05, 4, 3), new MeshBasicMaterial({ color: 16777215 }), 400), d = new Object3D(), sp = [];
+      for (let i2 = 0; i2 < 400; i2++) sp.push([rnd2(-11, 11), rnd2(0, 16), rnd2(-22, 20), rnd2(0.3, 0.8)]);
+      W2.root.add(snow);
+      W2.upd.push((t, dt) => {
+        sp.forEach((s, i2) => {
+          s[1] -= dt * s[3];
+          if (s[1] < 0) s[1] = 16;
+          d.position.set(s[0] + Math.sin(t + i2) * 0.3, s[1], s[2]);
+          d.updateMatrix();
+          snow.setMatrixAt(i2, d.matrix);
+        });
+        snow.instanceMatrix.needsUpdate = true;
+      });
+      for (let i2 = 0; i2 < 20; i2++) {
+        const x2 = rnd2(-9, 9), z = rnd2(-16, 14);
+        if (Math.abs(x2) < 5 && Math.abs(z) < 5) continue;
+        person({ x: x2, z, kind: "student", house: ["gryffindor", "hufflepuff", "ravenclaw", "slytherin"][i2 % 4], mode: "cheer", talk: false });
+      }
+      const floorR = mesh(W2.root, new CircleGeometry(4.6, 48), new MeshStandardMaterial({ color: 12376304, metalness: 0.4, roughness: 0.12 }), 0, 0.03, 0, 0, false);
+      floorR.rotation.x = -Math.PI / 2;
+      let stage = "dance", beats = 0, hit2 = 0, beatT = 0, want = 0, miss = 0;
+      goal("dance", "Step onto the dance floor and open the Ball");
+      const ringM = new MeshBasicMaterial({ color: 16773280, transparent: true, opacity: 0 });
+      const bring = mesh(W2.root, new RingGeometry(1.4, 1.6, 48), ringM, 0, 0.08, 0, 0, false);
+      bring.rotation.x = -Math.PI / 2;
+      W2.upd.push((t, dt) => {
+        if (stage === "dance" && allNear(0, 0, 4.5)) {
+          stage = "beat";
+          done("dance");
+          talk([["narr", "The music begins. Everybody is watching. Press E (or the use button) every time the golden ring around you is at its BIGGEST - right on the beat!"]], () => {
+            goal("beat", "Dance in time with the music - hit 12 beats!");
+            beatT = 0;
+            stage = "dancing";
+          });
+        }
+        if (stage === "dancing") {
+          beatT += dt;
+          const ph = beatT % 1.1 / 1.1;
+          bring.scale.setScalar(0.4 + ph * 1.6);
+          ringM.opacity = ph;
+          W2.players.forEach((p2, i2) => {
+            if (!p2.seq) {
+              play(p2, (Math.floor(beatT / 2.2) + i2) % 2 ? "dance2" : "dance");
+            }
+          });
+        }
+      });
+      B.thing({ x: 0, z: 0, r: 4.6, label: "DANCE ON THE BEAT!", raw: true, cond: () => stage === "dancing", use(p2) {
+        const ph = beatT % 1.1 / 1.1;
+        if (ph > 0.72 || ph < 0.08) {
+          hit2++;
+          sfx("coin");
+          burst(V(p2.x, 1.2, p2.z), 16773280, 1.5);
+          toast("\u{1F483} On the beat! " + hit2 + "/12");
+        } else {
+          miss++;
+          sfx("bad");
+          toast(miss % 3 ? "A little early - wait for the ring to be BIG!" : "Oops - you trod on a toe!");
+        }
+        if (hit2 >= 12) {
+          stage = "bath";
+          done("beat");
+          ringM.opacity = 0;
+          sfx("cheer");
+          talk([["narr", "The music stops and the whole hall bursts into applause. You did it!"], ["S", 'Hey... someone told me a secret about the egg. "Take a bath," he said. "Take the egg, and mull things over in the hot water."'], ["R", "A bath? With a screaming egg? Fine. The prefects' bathroom is on the fifth floor."]], () => bathroom());
+        }
+      } });
+      function bathroom() {
+        go(60, 6, Math.PI, () => {
+          sc6().background = new Color(1054752);
+          W2.cam = { dist: 8, h: 5, yaw: 0, pitch: 0.55, fov: 58 };
+          B.room({ x: 60, z: 0, w: 16, d: 16, h: 6, floorM: M("marble", { rep: [4, 4] }), wallM: M("marble", { rep: [4, 2] }) });
+          B.light(60, 5, 0, 16774368, 30, 24);
+          const tub = mesh(W2.root, new CylinderGeometry(4, 4, 0.1, 40), new MeshStandardMaterial({ color: 4235464, metalness: 0.5, roughness: 0.05, transparent: true, opacity: 0.85 }), 60, 0.5, -1, 0, false);
+          const rim = mesh(W2.root, new TorusGeometry(4.1, 0.25, 10, 48), mat(15790320, { roughness: 0.3 }), 60, 0.55, -1);
+          rim.rotation.x = Math.PI / 2;
+          for (let i2 = 0; i2 < 8; i2++) {
+            const a = i2 / 8 * TAU;
+            const tp = cyl(W2.root, 0.08, 0.08, 0.5, mat(14729280, { metalness: 0.9, roughness: 0.2 }), 60 + Math.cos(a) * 4.4, 0.8, -1 + Math.sin(a) * 4.4, 8);
+          }
+          const bub = [];
+          for (let i2 = 0; i2 < 40; i2++) {
+            const b = mesh(W2.root, new SphereGeometry(rnd2(0.1, 0.35), 10, 8), new MeshStandardMaterial({ color: [16752848, 10543359, 16773280][i2 % 3], transparent: true, opacity: 0.55, roughness: 0.05 }), 60 + rnd2(-3, 3), 0.7, -1 + rnd2(-3, 3), 0, false);
+            bub.push(b);
+          }
+          W2.upd.push((t) => bub.forEach((b, i2) => b.position.y = 0.7 + Math.abs(Math.sin(t + i2)) * 0.4));
+          stage = "open";
+          goal("open", "Open the golden egg");
+          toast("Tip: first try opening it in the air...");
+        });
+      }
+      let opened = 0;
+      B.thing({ x: 60, z: 5, r: 2.5, label: "OPEN THE GOLDEN EGG", raw: true, cond: () => stage === "open", use(p2) {
+        opened++;
+        sfx("bad");
+        setTint(1.3, 0.9, 0.9);
+        setTimeout(() => setTint(1, 1, 1), 400);
+        toast("AAAAIIIEEEE! The egg SCREAMS! Snap it shut!");
+        if (opened >= 1) setTimeout(() => {
+          stage = "under";
+          goal("under", "Put your head underwater with the egg (walk into the bath)");
+        }, 900);
+      } });
+      W2.upd.push(() => {
+        if (stage === "under" && near(60, -1, 3.2)) {
+          stage = "song";
+          done("open");
+          done("under");
+          setTint(0.6, 0.85, 1);
+          talk([["mer", "Come seek us where our voices sound, we cannot sing above the ground. And while you're searching, ponder this: we've taken what you'll sorely miss."], ["mer", "An hour long you'll have to look, and to recover what we took. But past an hour, the prospect's black: too late, it's gone, it won't come back."], ["narr", "You burst up out of the water, gasping. Underwater, the scream turned into a song. The merpeople! They live at the bottom of the Black Lake."], ["S", "An hour underwater. How are we going to breathe for a whole HOUR?"]], () => {
+            setTint(1, 1, 1);
+            finish();
+          });
+        }
+      });
+      W2.dbgStages.dancing = () => {
+        stage = "dancing";
+      };
+      W2.dbgStages.bath = () => {
+        stage = "bath";
+        bathroom();
+      };
+      W2.dbgBeat = () => {
+        beatT = Math.ceil(beatT / 1.1) * 1.1 - 0.05;
+      };
+      W2.spawn = [V(-1, 0, 14), V(1, 0, 14)];
+      W2.spawnFace = Math.PI;
+      W2.hints = ["Walk onto the shining dance floor in the middle of the hall."];
+    }
+  };
+  function grindylow() {
+    const g = new Group();
+    const m = mat(4880970, { roughness: 0.5 });
+    const b = mesh(g, new SphereGeometry(0.35, 12, 10), m, 0, 0, 0);
+    b.scale.set(1, 1.2, 1);
+    mesh(g, new SphereGeometry(0.07, 8, 6), mat(16769088), 0.13, 0.18, 0.3);
+    mesh(g, new SphereGeometry(0.07, 8, 6), mat(16769088), -0.13, 0.18, 0.3);
+    const legs = [];
+    for (let i2 = 0; i2 < 6; i2++) {
+      const l = cyl(g, 0.05, 0.02, 0.9, m, Math.cos(i2) * 0.2, -0.6, Math.sin(i2) * 0.2, 5);
+      legs.push(l);
+    }
+    for (const s of [-1, 1]) {
+      const a = cyl(g, 0.04, 0.03, 0.7, m, s * 0.4, 0.1, 0.1, 5);
+      a.rotation.z = s * 1.2;
+      mesh(g, new SphereGeometry(0.08, 6, 5), m, s * 0.72, 0.35, 0.12);
+    }
+    g.userData.legs = legs;
+    return g;
+  }
+  function merMesh() {
+    const g = new Group();
+    const sk = mat(8034954, { roughness: 0.5 }), tl = mat(3828330, { roughness: 0.4, metalness: 0.3 });
+    mesh(g, new CapsuleGeometry(0.28, 0.6, 4, 10), sk, 0, 1.1, 0);
+    mesh(g, new SphereGeometry(0.22, 12, 10), sk, 0, 1.75, 0);
+    for (let i2 = 0; i2 < 8; i2++) {
+      const h = mesh(g, new PlaneGeometry(0.08, 0.9), mat(2771514, { side: DoubleSide }), Math.cos(i2) * 0.15, 1.5, -0.1 + Math.sin(i2) * 0.12, 0, false);
+      h.rotation.z = Math.cos(i2) * 0.2;
+    }
+    const tail2 = new Group();
+    tail2.position.y = 0.75;
+    g.add(tail2);
+    let par = tail2;
+    for (let i2 = 0; i2 < 4; i2++) {
+      const s = new Group();
+      s.position.y = -0.3;
+      par.add(s);
+      mesh(s, new SphereGeometry(0.26 - i2 * 0.05, 10, 8), tl, 0, 0, 0).scale.y = 1.4;
+      par = s;
+    }
+    const fin = mesh(par, new ConeGeometry(0.35, 0.4, 3), tl, 0, -0.3, 0);
+    fin.scale.z = 0.2;
+    const sp = cyl(g, 0.03, 0.03, 2.2, mat(9079418, { metalness: 0.6 }), 0.4, 1.3, 0, 5);
+    mesh(g, new ConeGeometry(0.08, 0.3, 4), mat(9079418, { metalness: 0.6 }), 0.4, 2.5, 0);
+    g.userData.tail = tail2;
+    return g;
+  }
+  var L39 = {
+    id: "lake",
+    ch: 7,
+    ico: "\u{1F9DC}",
+    name: "The Second Task",
+    sub: "One hour at the bottom of the Black Lake",
+    music: "mystery",
+    seed: 391,
+    robe: true,
+    intro: [["narr", "The morning of the Second Task. The whole school is sitting in the stands on the edge of the Black Lake. Last night, something of yours went missing..."], ["moody", "There is a charm for breathing underwater, you know. A bubble of air, right round your head. You learned it in my class. Use it."]],
+    build(W2, two) {
+      W2.dbgStages = {};
+      sc6().background = new Color(11057352);
+      sc6().fog = new Fog(11583692, 40, 200);
+      B.sky(7901368, 13687008, 5925466, false);
+      B.hemi(14740735, 4872778, 0.85);
+      B.sun(V(30, 40, 60), 16773344, 1.6, { size: 70 });
+      W2.sunDir = V(30, 40, 60);
+      setBloom(0.45, 0.85);
+      W2.cam = { dist: 10, h: 6, yaw: 0, pitch: 0.45, fov: 56 };
+      W2.leash = 24;
+      const gr = mesh(W2.root, new PlaneGeometry(200, 60), M("grass", { rep: [40, 12] }), 0, 0, 40, 0, false);
+      gr.rotation.x = -Math.PI / 2;
+      const wt = new MeshStandardMaterial({ color: 1718858, metalness: 0.6, roughness: 0.12, transparent: true, opacity: 0.88, side: DoubleSide });
+      const surf2 = mesh(W2.root, new PlaneGeometry(200, 140), wt, 0, 0, -60, 0, false);
+      surf2.rotation.x = -Math.PI / 2;
+      for (let i2 = 0; i2 < 6; i2++) {
+        const s = new Group();
+        s.position.set(-30 + i2 * 12, 0, 16);
+        W2.root.add(s);
+        for (let t = 0; t < 4; t++) box(s, 10, 0.5, 1.2, mat(6969928), 0, 1 + t * 1.2, t * 1.1);
+        for (let k = 0; k < 16; k++) person({ x: -34 + i2 * 12 + k * 0.6, z: 16.5 + k % 3 * 1.1, kind: "student", house: ["gryffindor", "hufflepuff", "ravenclaw", "slytherin"][k % 4], mode: "cheer", y0: 1.6 + k % 3 * 1.2, talk: false });
+      }
+      const dock = box(W2.root, 6, 0.4, 4, mat(6965808), 0, 0.2, 8);
+      const DEP = -22;
+      const fl2 = mesh(W2.root, new PlaneGeometry(200, 140), M("dirt", { rep: [30, 20] }), 0, DEP, -60, 0, false);
+      fl2.rotation.x = -Math.PI / 2;
+      const wm = new MeshStandardMaterial({ color: 2779706, roughness: 0.6, side: DoubleSide });
+      const weeds = [];
+      for (let i2 = 0; i2 < 220; i2++) {
+        const x2 = rnd2(-60, 60), z = rnd2(-120, -4);
+        const h = rnd2(3, 9);
+        const w = mesh(W2.root, new PlaneGeometry(0.5, h, 1, 6), wm, x2, DEP + h / 2, z, rnd2(0, 6), false);
+        weeds.push(w);
+      }
+      for (let i2 = 0; i2 < 40; i2++) mesh(W2.root, new DodecahedronGeometry(rnd2(1, 3), 0), mat(3820100, { roughness: 1 }), rnd2(-60, 60), DEP + 0.5, rnd2(-120, -4));
+      const VX = 0, VZ = -90;
+      for (let i2 = 0; i2 < 10; i2++) {
+        const a = i2 / 10 * TAU;
+        const hx = VX + Math.cos(a) * 14, hz2 = VZ + Math.sin(a) * 12;
+        const hh = new Group();
+        hh.position.set(hx, DEP, hz2);
+        W2.root.add(hh);
+        box(hh, 4, 4, 4, mat(5925472, { roughness: 1 }), 0, 2, 0);
+        mesh(hh, new PlaneGeometry(1.2, 1.8), mat(659984), 0, 0.9, 2.02, 0, false);
+      }
+      const mers = [];
+      for (let i2 = 0; i2 < 8; i2++) {
+        const m = merMesh();
+        m.position.set(VX + Math.cos(i2) * 8, DEP + 2, VZ + Math.sin(i2) * 7);
+        W2.root.add(m);
+        mers.push(m);
+      }
+      const statue = box(W2.root, 2, 6, 2, mat(6978160, { roughness: 1 }), VX, DEP + 3, VZ);
+      const owl = P.owl(VX, DEP + 2.5, VZ + 1.3, 0);
+      W2.things = W2.things.filter((t) => t.label !== "STROKE THE OWL");
+      const ob = mesh(W2.root, new SphereGeometry(0.7, 20, 14), new MeshStandardMaterial({ color: 13168895, transparent: true, opacity: 0.3, roughness: 0 }), VX, DEP + 2.6, VZ + 1.3, 0, false);
+      const grs = [];
+      for (let i2 = 0; i2 < 10; i2++) {
+        const g = grindylow();
+        const hx = rnd2(-30, 30), hz2 = rnd2(-75, -20);
+        g.position.set(hx, DEP + rnd2(2, 10), hz2);
+        W2.root.add(g);
+        const o = { g, home: g.position.clone(), cd: 0, stun: 0 };
+        grs.push(o);
+        o.t = B.target({ x: hx, z: hz2, y: g.position.y, r: 1, range: 14, spells: ["stupefy", "immobulus", "expelliarmus"], onSpell() {
+          o.stun = 6;
+          sfx("hit");
+          burst(g.position.clone(), 16736352, 1.5);
+        } });
+      }
+      let stage = "bubble", air = [0, 0], timeLeft = 300, owlFree = false;
+      const bubbles = [];
+      W2.onCast = (p2, id) => {
+        if (id === "bubblehead") {
+          const i2 = W2.players.indexOf(p2);
+          air[i2] = 60;
+          if (!bubbles[i2]) {
+            const b = new Mesh(new SphereGeometry(0.42, 20, 14), new MeshStandardMaterial({ color: 14219519, transparent: true, opacity: 0.28, roughness: 0, metalness: 0.2 }));
+            W2.root.add(b);
+            bubbles[i2] = b;
+          }
+          sfx("bubble");
+          toast("\u{1FAE7} A bubble of air surrounds your head!");
+          if (stage === "bubble" && air.every((a, k) => k >= W2.players.length || a > 0)) {
+            done("bubble");
+            stage = "dive";
+            goal("dive", "Swim out and DIVE to the bottom of the lake (forward + crouch to go down)");
+          }
+          return false;
+        }
+      };
+      goal("bubble", two ? "BOTH of you: cast the Bubble-Head Charm" : "Cast the Bubble-Head Charm");
+      learn("bubblehead");
+      function swim(p2, I, dt) {
+        const i2 = W2.players.indexOf(p2);
+        if (p2.stun > 0) p2.stun -= dt;
+        const spd = (I.run ? 6.5 : 4.5) * (p2.stun > 0 ? 0.2 : 1);
+        p2.face -= I.x * 2 * dt;
+        const fw = Math.max(0, I.y) - Math.max(0, -I.y) * 0.6;
+        p2.x += Math.sin(p2.face) * fw * spd * dt;
+        p2.z += Math.cos(p2.face) * fw * spd * dt;
+        p2.y = Math.max(DEP + 0.3, Math.min(-0.6, p2.y + ((I.jump ? 1 : 0) - (I.crouch ? 1 : 0)) * 4 * dt - (fw > 0 ? 0 : 0.2 * dt)));
+        p2.x = Math.max(-60, Math.min(60, p2.x));
+        p2.z = Math.max(-120, Math.min(6, p2.z));
+        play(p2, "swim");
+        p2.model.rotation.x = 0.9;
+        if (bubbles[i2]) bubbles[i2].position.set(p2.x + Math.sin(p2.face) * 0.6, p2.y + 0.4, p2.z + Math.cos(p2.face) * 0.6);
+        air[i2] -= dt;
+        if (air[i2] <= 10 && air[i2] + dt > 10) toast("\u{1FAE7} Your bubble is getting small - cast it again!");
+        if (air[i2] <= 0) {
+          air[i2] = 0;
+          p2.y += dt * 6;
+          if (Math.random() < dt) toast("No air! Cast the Bubble-Head Charm again!");
+        }
+      }
+      W2.upd.push((t, dt) => {
+        weeds.forEach((w, i2) => w.rotation.z = Math.sin(t * 0.8 + i2) * 0.12);
+        mers.forEach((m, i2) => {
+          m.userData.tail.rotation.x = Math.sin(t * 2 + i2) * 0.3;
+          m.position.y = DEP + 2 + Math.sin(t + i2) * 0.3;
+        });
+        if (stage === "dive") {
+          for (const p2 of W2.players) if (!p2.fly && p2.z < 4 && air[W2.players.indexOf(p2)] > 0) {
+            W2.mode = "fly";
+            W2.broom = false;
+            W2.floor = () => DEP;
+            p2.fly = swim;
+            p2.y = -1;
+            W2.cam = { dist: 7, h: 2, yaw: 0, pitch: 0.2, fov: 62, follow: true };
+          }
+          if (W2.players.some((p2) => p2.y < -3)) {
+            sc6().background = new Color(666154);
+            sc6().fog = new Fog(932410, 4, 38);
+            setTint(0.6, 0.95, 0.9);
+            surf2.material.side = DoubleSide;
+          }
+          if (W2.players.every((p2) => p2.fly) && W2.players.some((p2) => p2.y < DEP + 4)) {
+            stage = "find";
+            done("dive");
+            goal("find", "Find the merpeople village - follow the singing (straight ahead, deeper)");
+            W2.hints = ["The village is far out, straight ahead from the shore."];
+          }
+        }
+        if (stage === "find" || stage === "free" || stage === "up") {
+          timeLeft -= dt;
+          document.getElementById("lvname").textContent = "The Second Task  \u23F3 " + Math.ceil(timeLeft) + "s";
+          if (timeLeft <= 0) {
+            timeLeft = 300;
+            toast("The hour is up! A merman drags you back to the shore... try again!");
+            W2.players.forEach((p2, i2) => {
+              p2.x = i2;
+              p2.z = 2;
+              p2.y = -1;
+            });
+          }
+        }
+        for (const o of grs) {
+          if (o.stun > 0) {
+            o.stun -= dt;
+            o.g.rotation.z = 1.5;
+            continue;
+          }
+          o.g.rotation.z = 0;
+          o.g.userData.legs.forEach((l, k) => l.rotation.x = Math.sin(t * 6 + k) * 0.4);
+          const p2 = W2.players.reduce((a, q) => q.fly && o.g.position.distanceTo(V(q.x, q.y, q.z)) < o.g.position.distanceTo(V(a.x, a.y, a.z)) ? q : a);
+          const d = o.g.position.distanceTo(V(p2.x, p2.y, p2.z));
+          if (p2.fly && d < 10) {
+            o.g.position.lerp(V(p2.x, p2.y + 0.5, p2.z), dt * 0.5);
+            if (d < 1.2 && o.cd <= 0) {
+              o.cd = 3;
+              p2.stun = 1.5;
+              sfx("bad");
+              toast("A Grindylow grabs your ankle! Stun it with STUPEFY!");
+            }
+          } else o.g.position.lerp(o.home, dt * 0.3);
+          o.cd -= dt;
+          o.t.x = o.g.position.x;
+          o.t.z = o.g.position.z;
+          o.t.y = o.g.position.y;
+          o.t.base = 0;
+        }
+        if (stage === "find" && W2.players.some((p2) => Math.hypot(p2.x - VX, p2.z - VZ) < 16)) {
+          stage = "free";
+          W2.things = W2.things.filter((t2) => t2.label !== "STROKE THE OWL");
+          done("find");
+          talk([["narr", "The village! Merpeople with grey skin and long green hair float in the water, singing. And there, tied to a tall statue, fast asleep inside a bubble... is YOUR owl."], ["mer", "Take only your own. Leave the others. Swim fast, champion."]], () => goal("free", "Untie your owl from the statue"));
+        }
+        if (stage === "up") {
+          owl.position.set(W2.players[0].x, W2.players[0].y + 1.2, W2.players[0].z);
+          ob.position.copy(owl.position);
+          if (W2.players.some((p2) => p2.y > -1.2)) {
+            stage = "end";
+            done("up");
+            surface();
+          }
+        }
+      });
+      B.thing({ x: VX, z: VZ + 1.3, r: 3, label: "UNTIE YOUR OWL", raw: true, cond: (p2) => stage === "free" && p2.y < DEP + 6, use(p2) {
+        stage = "up";
+        done("free");
+        sfx("win");
+        toast("You cut the ropes! Now swim UP to the surface - hold JUMP!");
+        goal("up", "Swim back up to the surface with your owl (hold JUMP)");
+      } });
+      function surface() {
+        W2.players.forEach((p2, i2) => {
+          p2.fly = null;
+          p2.model.rotation.x = 0;
+          p2.y = 0;
+          p2.x = i2 * 0.9;
+          p2.z = 8;
+          if (bubbles[i2]) bubbles[i2].visible = false;
+        });
+        W2.mode = "walk";
+        W2.floor = () => 0;
+        W2.cam = { dist: 10, h: 6, yaw: 0, pitch: 0.45, fov: 56 };
+        sc6().background = new Color(11057352);
+        sc6().fog = new Fog(11583692, 40, 200);
+        setTint(1, 1, 1);
+        document.getElementById("lvname").textContent = "The Second Task";
+        talk([["narr", "You burst out of the water into cold, bright air. Your owl wakes up, shakes its wet feathers, and hoots crossly at you. The crowd in the stands goes WILD."], ["dumb", "The judges have reached a decision! For bravery, and for returning with time to spare, our youngest champions are awarded forty-five points!"]], () => finish());
+      }
+      W2.dbgStages.dive = () => {
+        W2.players.forEach((p2, i2) => air[i2] = 60);
+        stage = "dive";
+      };
+      W2.dbgStages.find = () => {
+        W2.players.forEach((p2, i2) => {
+          air[i2] = 999;
+          p2.fly = swim;
+          p2.x = VX + i2;
+          p2.z = VZ + 20;
+          p2.y = DEP + 3;
+        });
+        W2.mode = "fly";
+        stage = "find";
+      };
+      W2.dbgAir = () => W2.players.forEach((p2, i2) => air[i2] = 999);
+      W2.spawn = [V(-1, 0, 10), V(1, 0, 10)];
+      W2.spawnFace = Math.PI;
+      W2.hints = ["Cast the Bubble-Head Charm (Q to choose it, F to cast) before you go into the water."];
+    }
+  };
+  function skrewtMesh() {
+    const g = new Group();
+    const sh = mat(6969928, { roughness: 0.5, metalness: 0.2 });
+    for (let i2 = 0; i2 < 5; i2++) {
+      const s = mesh(g, new SphereGeometry(0.55 - i2 * 0.06, 12, 8), sh, 0, 0.6, -i2 * 0.6);
+      s.scale.set(1.2, 0.7, 1);
+    }
+    const legs = [];
+    for (let i2 = 0; i2 < 8; i2++) {
+      const l = cyl(g, 0.05, 0.03, 0.8, sh, (i2 % 2 ? 1 : -1) * 0.6, 0.35, -Math.floor(i2 / 2) * 0.55, 5);
+      l.rotation.z = (i2 % 2 ? 1 : -1) * 0.9;
+      legs.push(l);
+    }
+    const tailFire = glow(16744496, 1.2, 0.9);
+    tailFire.position.set(0, 0.7, -3);
+    g.add(tailFire);
+    const st = mesh(g, new ConeGeometry(0.12, 0.7, 6), mat(3811866), 0, 1, 0.4);
+    st.rotation.x = -0.6;
+    g.userData = { legs, tailFire };
+    return g;
+  }
+  function sphinxMesh() {
+    const g = new Group();
+    const fur = mat(11040826, { roughness: 0.8 });
+    g.scale.setScalar(1.35);
+    const b = mesh(g, new SphereGeometry(1, 16, 12), fur, 0, 1, -0.4);
+    b.scale.set(1, 0.8, 1.7);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      cyl(g, 0.18, 0.22, 1, fur, sx * 0.55, 0.5, sz * 1.1 - 0.3, 8);
+    }
+    mesh(g, new SphereGeometry(0.42, 14, 12), mat(14729376, { roughness: 0.7 }), 0, 2, 0.9);
+    const hair = mesh(g, new SphereGeometry(0.5, 14, 10, 0, TAU, 0, Math.PI * 0.55), mat(5913114), 0, 2.1, 0.85);
+    for (const s of [-1, 1]) mesh(g, new SphereGeometry(0.06, 8, 6), mat(2787946), s * 0.15, 2.05, 1.28);
+    const tail2 = cyl(g, 0.05, 0.03, 1.8, fur, 0, 1.2, -2.2, 6);
+    tail2.rotation.x = 0.9;
+    return g;
+  }
+  var L40 = {
+    id: "maze",
+    ch: 7,
+    ico: "\u{1F33F}",
+    name: "The Third Task",
+    sub: "A giant maze... and the Triwizard Cup at its heart",
+    music: "mystery",
+    seed: 401,
+    robe: true,
+    intro: [["bagman", "Ladies and gentlemen, the Third and final task of the Triwizard Tournament is about to begin! The Triwizard Cup has been placed in the centre of the maze. The first champion to touch it... will WIN!"], ["moody", "Point Me. A simple spell - your wand points north, like a compass. The centre of the maze is north. Use it when you are lost."]],
+    build(W2, two) {
+      W2.dbgStages = {};
+      sc6().background = new Color(1581114);
+      sc6().fog = new Fog(1712696, 10, 60);
+      B.sky(1714768, 4868714, 2767402, true);
+      B.moon(-60, 70, -120, 18);
+      B.hemi(11057384, 2767402, 0.95);
+      B.sun(V(-30, 40, -20), 12110079, 1.5, { size: 60 });
+      W2.sunDir = V(-30, 40, -20);
+      setBloom(0.9, 0.68);
+      W2.cam = { dist: 8, h: 6, yaw: 0, pitch: 0.62, fov: 58 };
+      W2.leash = 14;
+      const N = 11, S = 5, O = -N * S / 2;
+      const gr = mesh(W2.root, new PlaneGeometry(N * S + 40, N * S + 40), M("grass", { rep: [30, 30] }), 0, 0, 0, 0, false);
+      gr.rotation.x = -Math.PI / 2;
+      let sd = 7;
+      const r2 = () => {
+        sd = sd * 16807 % 2147483647;
+        return sd / 2147483647;
+      };
+      const vis = [...Array(N)].map(() => Array(N).fill(false)), E = [...Array(N)].map(() => Array(N).fill(true)), Sx = [...Array(N)].map(() => Array(N).fill(true));
+      const st = [[5, N - 1]];
+      vis[N - 1][5] = true;
+      while (st.length) {
+        const [cx, cz] = st[st.length - 1];
+        const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a2, b2]) => [cx + a2, cz + b2, a2, b2]).filter(([x2, z]) => x2 >= 0 && z >= 0 && x2 < N && z < N && !vis[z][x2]);
+        if (!nb.length) {
+          st.pop();
+          continue;
+        }
+        const [nx, nz, a, b] = nb[Math.floor(r2() * nb.length)];
+        if (a === 1) E[cz][cx] = false;
+        if (a === -1) E[nz][nx] = false;
+        if (b === 1) Sx[cz][cx] = false;
+        if (b === -1) Sx[nz][nx] = false;
+        vis[nz][nx] = true;
+        st.push([nx, nz]);
+      }
+      const C = 5;
+      E[C][C - 1] = E[C][C] = false;
+      Sx[C - 1][C] = Sx[C][C] = false;
+      const hc = document.createElement("canvas");
+      hc.width = hc.height = 256;
+      const hx = hc.getContext("2d");
+      hx.fillStyle = "#1f4a22";
+      hx.fillRect(0, 0, 256, 256);
+      for (let i2 = 0; i2 < 2600; i2++) {
+        const v = Math.random();
+        hx.fillStyle = v < 0.33 ? "#2f6a2e" : v < 0.66 ? "#3e7f36" : "#163a1a";
+        hx.beginPath();
+        hx.ellipse(Math.random() * 256, Math.random() * 256, 3 + Math.random() * 4, 2 + Math.random() * 2, Math.random() * 3, 0, TAU);
+        hx.fill();
+      }
+      for (let i2 = 0; i2 < 120; i2++) {
+        hx.fillStyle = "rgba(150,210,120,.35)";
+        hx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+      }
+      const ht = new CanvasTexture(hc);
+      ht.colorSpace = SRGBColorSpace;
+      ht.wrapS = ht.wrapT = RepeatWrapping;
+      ht.repeat.set(2, 1.6);
+      const hedge = new MeshStandardMaterial({ map: ht, roughness: 0.95, bumpMap: ht, bumpScale: 2 });
+      const hm = M("grass", { rep: [2, 1] });
+      const wall = (x2, z, w, d) => {
+        const b = box(W2.root, w, 4.2, d, hedge, x2, 2.1, z);
+        B.solid(x2, z, w, d, 4.2);
+      };
+      for (let z = 0; z < N; z++) for (let x2 = 0; x2 < N; x2++) {
+        const cx = O + x2 * S + S / 2, cz = O + z * S + S / 2;
+        if (E[z][x2] && x2 < N - 1) wall(cx + S / 2, cz, 0.9, S + 0.9);
+        if (Sx[z][x2] && z < N - 1) wall(cx, cz + S / 2, S + 0.9, 0.9);
+      }
+      wall(0, O, N * S + 1, 0.9);
+      wall(O, 0, 0.9, N * S + 1);
+      wall(-O, 0, 0.9, N * S + 1);
+      wall(O / 2 - S / 4 - 1.5, -O, -O - S / 2 - 2, 0.9);
+      wall(-O / 2 + S / 4 + 1.5, -O, -O - S / 2 - 2, 0.9);
+      for (let i2 = 0; i2 < 16; i2++) {
+        const lx = O + rnd2(0, N * S), lz = O + rnd2(0, N * S);
+        const l = glow(16767120, 1.4, 0.8);
+        l.position.set(lx, 5.2, lz);
+        W2.root.add(l);
+      }
+      const dist = [...Array(N)].map(() => Array(N).fill(1e9));
+      const q = [[C, C]];
+      dist[C][C] = 0;
+      while (q.length) {
+        const [x2, z] = q.shift();
+        const ok = (nx, nz, open) => {
+          if (nx >= 0 && nz >= 0 && nx < N && nz < N && open && dist[nz][nx] > dist[z][x2] + 1) {
+            dist[nz][nx] = dist[z][x2] + 1;
+            q.push([nx, nz]);
+          }
+        };
+        ok(x2 + 1, z, !E[z][x2]);
+        ok(x2 - 1, z, x2 > 0 && !E[z][x2 - 1]);
+        ok(x2, z + 1, !Sx[z][x2]);
+        ok(x2, z - 1, z > 0 && !Sx[z - 1][x2]);
+      }
+      const cell = (px2, pz2) => [Math.max(0, Math.min(N - 1, Math.floor((px2 - O) / S))), Math.max(0, Math.min(N - 1, Math.floor((pz2 - O) / S)))];
+      function nextDir(p2) {
+        const [x2, z] = cell(p2.x, p2.z);
+        let best = null, bd = dist[z][x2];
+        const tr = (nx, nz, open) => {
+          if (open && dist[nz] && dist[nz][nx] < bd) {
+            bd = dist[nz][nx];
+            best = [nx, nz];
+          }
+        };
+        tr(x2 + 1, z, !E[z][x2]);
+        tr(x2 - 1, z, x2 > 0 && !E[z][x2 - 1]);
+        tr(x2, z + 1, !Sx[z][x2]);
+        tr(x2, z - 1, z > 0 && !Sx[z - 1][x2]);
+        if (!best) return null;
+        return Math.atan2(O + best[0] * S + S / 2 - p2.x, O + best[1] * S + S / 2 - p2.z);
+      }
+      const arrows = [];
+      W2.onCast = (p2, id) => {
+        if (id !== "pointme") return;
+        const a = nextDir(p2);
+        sfx("magic");
+        if (a == null) {
+          toast("Your wand spins... the Cup is right here!");
+          return false;
+        }
+        let ar = arrows[W2.players.indexOf(p2)];
+        if (!ar) {
+          ar = new Mesh(new ConeGeometry(0.35, 1.2, 8), new MeshBasicMaterial({ color: 10543359, transparent: true, opacity: 0.9 }));
+          ar.rotation.order = "YXZ";
+          W2.root.add(ar);
+          arrows[W2.players.indexOf(p2)] = ar;
+        }
+        ar.userData = { t: 8, p: p2 };
+        toast("\u{1F9ED} Point Me! Follow the blue arrow.");
+        if (stage === "point") {
+          done("point");
+          stage = "go";
+        }
+        return false;
+      };
+      W2.upd.push((t, dt) => {
+        arrows.forEach((ar) => {
+          if (!ar) return;
+          const u = ar.userData;
+          u.t -= dt;
+          ar.visible = u.t > 0;
+          if (!ar.visible) return;
+          const a = nextDir(u.p);
+          if (a == null) {
+            ar.visible = false;
+            return;
+          }
+          ar.position.set(u.p.x + Math.sin(a) * 1.4, 2.4 + Math.sin(t * 4) * 0.1, u.p.z + Math.cos(a) * 1.4);
+          ar.rotation.set(Math.PI / 2, a, 0);
+        });
+      });
+      const CX = O + C * S + S / 2, CZ = O + C * S + S / 2;
+      const cup = new Group();
+      cup.position.set(CX, 0, CZ);
+      W2.root.add(cup);
+      cyl(cup, 0.5, 0.6, 1, mat(6974064, { roughness: 0.6 }), 0, 0.5, 0, 10);
+      const cm = new MeshStandardMaterial({ color: 14215423, metalness: 0.95, roughness: 0.15, emissive: 3170464, emissiveIntensity: 0.6 });
+      cyl(cup, 0.35, 0.15, 0.6, cm, 0, 1.6, 0, 16);
+      cyl(cup, 0.08, 0.12, 0.4, cm, 0, 1.1, 0, 10);
+      for (const s of [-1, 1]) {
+        const h = mesh(cup, new TorusGeometry(0.2, 0.04, 6, 12, Math.PI), cm, s * 0.4, 1.65, 0);
+        h.rotation.z = s * Math.PI / 2;
+      }
+      const cl = new PointLight(8433919, 10, 14);
+      cl.position.set(0, 2.4, 0);
+      cup.add(cl);
+      const cg = glow(10537215, 2.4, 0.6);
+      cg.position.set(0, 1.7, 0);
+      cup.add(cg);
+      B.solid(CX, CZ, 1, 1, 1);
+      const cellPos = (x2, z) => [O + x2 * S + S / 2, O + z * S + S / 2];
+      let path = [];
+      {
+        let [x2, z] = [5, N - 1];
+        path.push([x2, z]);
+        for (let k = 0; k < 80 && dist[z][x2] > 0; k++) {
+          const p2 = { x: cellPos(x2, z)[0], z: cellPos(x2, z)[1] };
+          const a = nextDir(p2);
+          const nx = x2 + Math.round(Math.sin(a)), nz = z + Math.round(Math.cos(a));
+          x2 = nx;
+          z = nz;
+          path.push([x2, z]);
+        }
+      }
+      const L = path.length;
+      const [skx, skz] = cellPos(...path[Math.floor(L * 0.3)]), [mx, mz] = cellPos(...path[Math.floor(L * 0.55)]), [sfx_, sfz] = cellPos(...path[Math.floor(L * 0.8)]);
+      const sk = skrewtMesh();
+      sk.position.set(skx, 0, skz);
+      W2.root.add(sk);
+      let skHp = 3, skDead = false, skCd = 0;
+      const skC = { x: skx, z: skz, r: 1.2 };
+      W2.circles.push(skC);
+      const skT = B.target({ x: skx, z: skz, y: 0.6, r: 1.2, range: 16, spells: ["stupefy", "immobulus", "expelliarmus", "incendio"], onSpell() {
+        if (skDead) return;
+        skHp--;
+        sfx("hit");
+        burst(sk.position.clone().add(V(0, 0.6, 0)), 16744512, 2);
+        if (skHp <= 0) {
+          skDead = true;
+          skT.off = true;
+          skC.r = 0;
+          sk.rotation.z = 2.6;
+          toast("The Blast-Ended Skrewt rolls over, stunned! The path is clear.");
+        } else toast("It's armoured! Hit it again! (" + skHp + " more)");
+      } });
+      W2.upd.push((t, dt) => {
+        if (skDead) return;
+        sk.userData.legs.forEach((l, k) => l.rotation.x = Math.sin(t * 8 + k) * 0.3);
+        sk.userData.tailFire.scale.setScalar(1 + Math.sin(t * 12) * 0.3);
+        skCd -= dt;
+        for (const p2 of W2.players) {
+          const d = Math.hypot(p2.x - sk.position.x, p2.z - sk.position.z);
+          if (d < 7) {
+            sk.rotation.y = Math.atan2(p2.x - sk.position.x, p2.z - sk.position.z);
+          }
+          if (d < 2.4 && skCd <= 0 && !(p2.shield > 0)) {
+            skCd = 1.6;
+            p2.stun = 1;
+            sfx("bad");
+            const a = Math.atan2(p2.x - sk.position.x, p2.z - sk.position.z);
+            p2.x += Math.sin(a) * 3;
+            p2.z += Math.cos(a) * 3;
+            toast("BANG! The Skrewt's tail explodes - you are blasted backwards! Stun it from further away.");
+          }
+        }
+      });
+      const mist = glow(16767104, 5, 0.35);
+      mist.position.set(mx, 1.5, mz);
+      W2.root.add(mist);
+      let flipped = 0;
+      W2.upd.push((t, dt) => {
+        mist.material.opacity = 0.3 + Math.sin(t * 2) * 0.08;
+        if (flipped > 0) {
+          flipped -= dt;
+          if (flipped <= 0) {
+            setTint(1, 1, 1);
+            W2.cam.pitch = 0.62;
+          }
+        } else if (near(mx, mz, 1.6)) {
+          flipped = 3;
+          setTint(1.2, 1.1, 0.8);
+          W2.cam.pitch = -0.4;
+          W2.players.forEach((p2) => p2.stun = 0.5);
+          toast("The golden mist turns the whole world UPSIDE DOWN! Stand still... it will pass.");
+          sfx("magic");
+        }
+      });
+      const sph = sphinxMesh();
+      sph.position.set(sfx_, 0, sfz);
+      W2.root.add(sph);
+      const sphC = { x: sfx_, z: sfz, r: 1.6 };
+      W2.circles.push(sphC);
+      let sphDone = false;
+      W2.upd.push(() => {
+        if (sphDone) return;
+        const p2 = W2.players.find((q2) => Math.hypot(q2.x - sfx_, q2.z - sfz) < 4);
+        if (p2) sph.rotation.y = Math.atan2(p2.x - sfx_, p2.z - sfz);
+      });
+      B.thing({ x: sfx_, z: sfz, r: 3.4, label: "TALK TO THE SPHINX", raw: true, cond: () => !sphDone, use() {
+        talk([["sphinx", "You are very near your goal. The quickest way is past me. Answer my riddle and I will let you pass. Answer wrongly, and you must find another way."], ["sphinx", "I have eight legs, and I spin a silver house. I catch my dinner in it, and I wait. What am I?"]], () => choice("The Sphinx's riddle", "What has eight legs and spins a silver house?", ["A spider", "An octopus", "A silkworm", "A Grindylow"], (i2) => {
+          if (i2 === 0) {
+            sphDone = true;
+            sphC.r = 0;
+            sfx("win");
+            sph.position.x += 2.4;
+            talk([["sphinx", "Correct. You may pass."]], () => {
+            });
+          } else {
+            sfx("bad");
+            toast("The Sphinx growls. Wrong! Think again...");
+          }
+        }));
+      } });
+      let stage = "enter";
+      goal("enter", "Walk into the maze");
+      W2.upd.push(() => {
+        if (stage === "enter" && W2.players.some((p2) => p2.z < -O - 2)) {
+          stage = "point";
+          done("enter");
+          learn("pointme");
+          talk([["narr", "The hedges close behind you. It is dark and silent. Far away, someone screams... then nothing."], ["S", "Point Me - like Moody said. It will show us the way."]], () => goal("point", "Cast POINT ME to find the way to the centre"));
+        }
+        if (stage === "go" && near(CX, CZ, 9)) {
+          stage = "cup";
+          goal("cup", two ? "Touch the Cup TOGETHER - both at the same time!" : "Grab the Triwizard Cup!");
+          done("go");
+        }
+      });
+      goal("go", "Find the Cup in the centre of the maze");
+      const touched = /* @__PURE__ */ new Set();
+      B.thing({ x: CX, z: CZ, r: 2, label: "GRAB THE CUP", raw: true, cond: (p2) => (stage === "cup" || stage === "go") && !touched.has(p2), use(p2) {
+        if (p2.seq) return;
+        const aa = Math.atan2(p2.x - CX, p2.z - CZ) + (W2.players.indexOf(p2) ? 0.5 : -0.5);
+        act(p2, [{ go: [CX + Math.sin(aa) * 1.3, CZ + Math.cos(aa) * 1.3] }, { face: aa + Math.PI, dur: 0.2 }, { reach: V(CX, 1.6, CZ), dur: 0.8 }], { end() {
+          touched.add(p2);
+          if (touched.size >= W2.players.length) {
+            stage = "end";
+            done("cup");
+            sfx("magic");
+            let k = 0;
+            const f = (t, dt) => {
+              k += dt;
+              W2.cam.yaw = (W2.cam.yaw || 0) + dt * k * 6;
+              setTint(1 + k * 0.4, 1 + k * 0.4, 1 + k * 0.6);
+              if (k > 1.8) {
+                W2.upd.splice(W2.upd.indexOf(f), 1);
+                W2.cam.yaw = 0;
+                setTint(1, 1, 1);
+                talk([["narr", "The moment your hands close round the handles, you feel a jerk behind your navel. Your feet leave the ground. The Cup... is a Portkey!"]], () => finish());
+              }
+            };
+            W2.upd.push(f);
+          } else toast("Wait for your brother! You must touch it together.");
+        } });
+      } });
+      W2.dbgStages.go = () => {
+        stage = "go";
+        W2.players.forEach((p2, i2) => {
+          p2.x = CX + i2;
+          p2.z = CZ + 6;
+        });
+      };
+      W2.dbgMaze = { skx, skz, mx, mz, sfx_, sfz, CX, CZ };
+      W2.spawn = [V(-1, 0, -O + 6), V(1, 0, -O + 6)];
+      W2.spawnFace = Math.PI;
+      W2.hints = ["Cast POINT ME (Q to choose it) - a blue arrow shows the way.", "Stun the Skrewt from far away. It explodes when you are close."];
+    }
+  };
+  var L41 = {
+    id: "graveyard",
+    ch: 7,
+    ico: "\u{1FAA6}",
+    name: "The Graveyard",
+    sub: "Somebody very dark has been waiting for you",
+    music: "boss",
+    seed: 411,
+    robe: true,
+    intro: [["narr", "You land hard on wet grass. This is not Hogwarts. Old gravestones lean in the dark, and a cold mist creeps between them. Somewhere, a door creaks."]],
+    build(W2, two) {
+      W2.dbgStages = {};
+      sc6().background = new Color(329228);
+      sc6().fog = new Fog(790560, 10, 70);
+      B.sky(395804, 1844288, 658452, true);
+      B.moon(30, 60, -90, 16);
+      B.hemi(8030392, 1710628, 0.85);
+      B.sun(V(20, 40, -20), 10531040, 1.1, { size: 50 });
+      W2.sunDir = V(20, 40, -20);
+      setBloom(1, 0.6);
+      setTint(0.95, 0.97, 1);
+      W2.cam = { dist: 9, h: 6, yaw: 0, pitch: 0.55, fov: 56 };
+      W2.leash = 16;
+      const gr = mesh(W2.root, new PlaneGeometry(120, 120), M("grass", { rep: [30, 30] }), 0, 0, 0, 0, false);
+      gr.rotation.x = -Math.PI / 2;
+      gr.material = gr.material.clone();
+      gr.material.color = new Color(5925466);
+      const stn = mat(5921376, { roughness: 1 });
+      for (let i2 = 0; i2 < 40; i2++) {
+        const x2 = rnd2(-20, 20), z = rnd2(-20, 14);
+        if (Math.hypot(x2, z + 4) < 6 || Math.hypot(x2, z - 6) < 3) continue;
+        const g = box(W2.root, rnd2(0.7, 1.1), rnd2(0.9, 1.6), 0.2, stn, x2, 0.6, z);
+        g.rotation.y = rnd2(-0.3, 0.3);
+        g.rotation.z = rnd2(-0.15, 0.15);
+        B.solid(x2, z, 1, 0.4, 1.4);
+      }
+      const ch = new Group();
+      ch.position.set(0, 0, -26);
+      W2.root.add(ch);
+      box(ch, 10, 8, 14, M("stone", { rep: [3, 2] }), 0, 4, 0);
+      mesh(ch, new ConeGeometry(3, 7, 4), mat(2763316), 3, 11, 4);
+      B.solid(0, -26, 10, 14, 8);
+      for (let i2 = 0; i2 < 12; i2++) P.tree(rnd2(-30, 30), rnd2(-40, -30), rnd2(1.6, 2.4), 1054736);
+      const yew = P.tree(-4, -6, 2.6, 923150);
+      const hs = box(W2.root, 2, 3, 0.5, mat(8026752, { roughness: 0.8 }), 0, 1.5, -8);
+      B.solid(0, -8, 2, 0.6, 3);
+      const mist = [];
+      for (let i2 = 0; i2 < 30; i2++) {
+        const m = glow(10135752, rnd2(2, 4), 0.18);
+        m.position.set(rnd2(-15, 15), 0.4, rnd2(-15, 10));
+        W2.root.add(m);
+        mist.push(m);
+      }
+      W2.upd.push((t) => mist.forEach((m, i2) => {
+        m.position.x += Math.sin(t * 0.2 + i2) * 0.01;
+      }));
+      const cup = new Group();
+      cup.position.set(6, 0, 6);
+      W2.root.add(cup);
+      const cm = new MeshStandardMaterial({ color: 14215423, metalness: 0.95, roughness: 0.15, emissive: 3170464, emissiveIntensity: 0.6 });
+      const cb = cyl(cup, 0.35, 0.15, 0.6, cm, 0, 0.4, 0, 16);
+      cb.rotation.z = 1.4;
+      const cgl = glow(10537215, 1.8, 0.5);
+      cgl.position.y = 0.4;
+      cup.add(cgl);
+      let stage = "look", push = 0.5, dark = null;
+      goal("look", "Stay close together and look around");
+      W2.upd.push((t, dt) => {
+        if (stage === "look" && W2.players.some((p2) => p2.z < -1)) {
+          stage = "voice";
+          done("look");
+          sfx("bad");
+          setTint(0.8, 0.85, 1);
+          dark = new Group();
+          dark.position.set(0, 0, -10);
+          W2.root.add(dark);
+          const sm = new MeshBasicMaterial({ color: 0, transparent: true, opacity: 0 });
+          const sh = mesh(dark, new CylinderGeometry(0.7, 1.4, 4, 16, 1, true), sm, 0, 2, 0, 0, false);
+          dark.userData.sm = sm;
+          talk([["dark", "So... the boys who came to Hogwarts by Portkey. How very brave. How very foolish."], ["narr", "A cold, high voice drifts out of the mist behind the headstone. You cannot see who is speaking - only a tall dark shape, darker than the night."], ["dark", "Take out your wands. Let us see what Hogwarts has taught you."]], () => {
+            goal("duel", "Cast EXPELLIARMUS at the dark shape behind the headstone!");
+            stage = "duel";
+          });
+        }
+        if (dark) {
+          dark.userData.sm.opacity = Math.min(0.85, dark.userData.sm.opacity + dt * 0.3);
+        }
+        if (stage === "beam") {
+          push -= dt * 0.07;
+          bead.position.lerpVectors(V(0, 1.6, -10), V(W2.players[0].x, 1.6, W2.players[0].z), push);
+          bead.scale.setScalar(1 + Math.sin(t * 10) * 0.15);
+          beam.geometry.dispose();
+          beam.geometry = new TubeGeometry(new LineCurve3(V(0, 1.6, -10), V(W2.players[0].x, 1.6, W2.players[0].z)), 8, 0.07 + Math.sin(t * 20) * 0.02, 6);
+          if (push <= 0.05) {
+            push = 0.6;
+            toast("The golden bead is pushing towards YOU - press E as fast as you can!");
+          }
+          if (push >= 1) {
+            stage = "run";
+            done("beam");
+            W2.root.remove(beam);
+            W2.root.remove(bead);
+            sfx("win");
+            setTint(1, 1, 1);
+            talk([["narr", "With one last push, the golden bead slams into the dark wand. There is a burst of light - and for a moment, the dark shape staggers back into the mist."], ["S", "NOW! Back to the Cup - it will take us home!"], ["R", "Accio Cup!"]], () => {
+              goal("cup", "Cast ACCIO at the Cup to bring it to you!");
+              if (!W2.spells.includes("accio")) learn("accio");
+            });
+          }
+        }
+      });
+      const beam = new Mesh(new TubeGeometry(new LineCurve3(V(0, 1, 0), V(0, 1, 1)), 8, 0.08, 6), new MeshBasicMaterial({ color: 16765024, transparent: true, opacity: 0.85, blending: AdditiveBlending, depthWrite: false }));
+      const bead = glow(16769152, 1.4, 1);
+      B.target({ x: 0, z: -10, y: 1.6, r: 1.4, range: 24, spells: ["expelliarmus", "stupefy"], onSpell() {
+        if (stage !== "duel") return;
+        stage = "beam";
+        done("duel");
+        W2.root.add(beam, bead);
+        push = 0.5;
+        sfx("magic");
+        talk([["narr", "Your spell meets a jet of green light in mid-air. The two spells lock together into a golden thread, humming, and a bright bead of light slides along it."]], () => goal("beam", two ? "BOTH of you: press E again and again to push the golden bead away!" : "Press E again and again to push the golden bead away!"));
+      } });
+      B.thing({ x: 0, z: 0, r: 30, label: "PUSH!", raw: true, cond: () => stage === "beam", use(p2) {
+        push += 0.035;
+        sfx("spark");
+        sparks(V(p2.x, 1.6, p2.z), 16765024, 6);
+      } });
+      B.target({ x: 6, z: 6, y: 0.4, r: 1.2, range: 30, spells: ["accio"], onSpell() {
+        if (stage !== "run") return;
+        stage = "end";
+        done("cup");
+        let k = 0;
+        const st = cup.position.clone();
+        const f = (t, dt) => {
+          k += dt * 1.2;
+          cup.position.lerpVectors(st, V(W2.players[0].x, 1, W2.players[0].z), Math.min(1, k));
+          if (k >= 1) {
+            W2.upd.splice(W2.upd.indexOf(f), 1);
+            let s = 0;
+            const g = (t2, dt2) => {
+              s += dt2;
+              W2.cam.yaw = (W2.cam.yaw || 0) + dt2 * s * 7;
+              setTint(1 + s * 0.4, 1 + s * 0.4, 1 + s * 0.6);
+              if (s > 1.6) {
+                W2.upd.splice(W2.upd.indexOf(g), 1);
+                W2.cam.yaw = 0;
+                setTint(1, 1, 1);
+                talk([["narr", "The Cup flies into your hands. The graveyard spins away... and you land on soft grass, in the middle of a roaring crowd. You are back at Hogwarts."], ["dumb", "You are safe now. Both of you. You have shown courage tonight that many grown witches and wizards will never know."]], () => finish());
+              }
+            };
+            W2.upd.push(g);
+          }
+        };
+        W2.upd.push(f);
+        sfx("whoosh");
+      } });
+      W2.dbgStages.beam = () => {
+        stage = "duel";
+        W2.targets.find((t) => t.spells && t.spells.includes("expelliarmus") && t.z === -10).onSpell();
+      };
+      W2.dbgPush = () => push = 1.2;
+      W2.dbgGy = () => stage + " " + push.toFixed(2);
+      W2.spawn = [V(-1, 0, 8), V(1, 0, 8)];
+      W2.spawnFace = Math.PI;
+      W2.hints = ["Walk towards the big headstone.", "In the duel, press E as fast as you can."];
+    }
+  };
+  var L42 = {
+    id: "year4end",
+    ch: 7,
+    ico: "\u{1F3C6}",
+    name: "The End of Year Four",
+    sub: "The Triwizard champions go home",
+    music: "castle",
+    seed: 421,
+    robe: true,
+    intro: [["narr", "The last night of Year Four. The Triwizard Tournament is over. And the whole school knows now that something dark has come back into the world."]],
+    build(W2, two) {
+      W2.dbgStages = {};
+      sc6().background = new Color(658456);
+      B.hemi(9081024, 2759184, 0.62);
+      W2.cam = { dist: 12, h: 8, yaw: 0, pitch: 0.55, fov: 55 };
+      W2.leash = 18;
+      setBloom(0.8, 0.72);
+      const myH = W2.house || "gryffindor";
+      const { tables } = greatHall({ bright: 1 });
+      tables.forEach((t) => P.banner(t.x, 13, -21.6, 0, 1710618, "\u{1F3C6}", 2, 5));
+      tables.forEach(({ k, x: x2 }) => {
+        for (const [s, z] of [[1, -9.5], [-1, -7.5], [1, -3.6], [-1, -1.2], [1, 7.6]]) person({ x: x2 + s * 1.05, z, kind: "student", house: k, mode: "sit", face: s > 0 ? -Math.PI / 2 : Math.PI / 2, h: 0.45, y0: 0, talk: true, lines: ["You two were amazing in the maze.", "My dad says the Ministry does not believe it.", "See you on the Hogwarts Express!"] });
+      });
+      const T = tables.find((t) => t.k === myH);
+      const seat2 = { x: T.x + 1.05, z: 3.2, face: -Math.PI / 2 };
+      let stage = "sit";
+      goal("sit", "Sit down at your table");
+      const mk = glow(16771232, 1.6, 0.7);
+      mk.position.set(seat2.x, 0.9, seat2.z);
+      W2.root.add(mk);
+      B.thing({ x: seat2.x, z: seat2.z, r: 1.6, label: "SIT DOWN", raw: true, cond: () => stage === "sit", use(p2) {
+        if (p2.seq || p2.pose) return;
+        act(p2, benchSteps(p2, seat2), { end() {
+          stage = "speech";
+          done("sit");
+          mk.visible = false;
+          talk([["dumb", "The end of another year. Tonight, there are dark days ahead of us. Soon we must all choose between what is right... and what is easy."], ["dumb", "But remember: we are only as strong as we are united, and as weak as we are divided. The two youngest champions in the history of the Tournament showed us that tonight - by never leaving each other's side."], ["narr", "Your Triwizard winnings - a heavy bag of gold - sit on the table in front of you."]], () => {
+            goal("gold", "Pick up your Triwizard gold");
+            stage = "gold";
+          });
+        } });
+      } });
+      B.thing({ x: T.x, z: seat2.z + 1.2, r: 2.4, label: "TAKE YOUR TRIWIZARD GOLD", raw: true, cond: () => stage === "gold", use(p2) {
+        stage = "end";
+        done("gold");
+        sfx("coin");
+        keepNote("triwizard", "The Triwizard Cup", "<p>Winners of the Triwizard Tournament - the youngest champions ever.</p><p>One thousand Galleons of prize money.</p>", "\u{1F3C6}");
+        talk([["S", "What should we do with a thousand Galleons?"], ["R", "Joke shop. Definitely a joke shop. Everyone could use a laugh right now."], ["narr", "And so ends Year Four. Next year, the Ministry will try to take over Hogwarts... and you will need every friend you have."]], () => finish());
+      } });
+      W2.spawn = [V(-1, 0, 16), V(1, 0, 16)];
+      W2.spawnFace = Math.PI;
+      W2.hints = ["Sit at your house table."];
+    }
+  };
+
+  // src/levels6.js
+  var sc7 = () => W.scene;
+  var go2 = (x2, z, face, cb) => {
     setTint(0.05, 0.05, 0.08);
     setTimeout(() => {
       W.players.forEach((p2, i2) => {
@@ -69274,8 +71623,8 @@ void main() {
     intro: [["narr", "A new summer at Number Four, Privet Drive. And this time, you have done it: Aunt Marge said one nasty thing too many, you lost your temper... and she blew up like a huge balloon and floated out of the window."], ["S", "Underage magic! The Ministry is going to snap our wands for sure. We have to get out of here."], ["R", "Grab your trunk. We are running away. Tonight."]],
     build(W2, two) {
       W2.dbgStages = {};
-      sc6().background = new Color(659504);
-      sc6().fog = new Fog(923192, 30, 120);
+      sc7().background = new Color(659504);
+      sc7().fog = new Fog(923192, 30, 120);
       B.hemi(6320320, 2105392, 0.7);
       const moon = B.sun(V(-30, 40, -20), 11057407, 1, { size: 40 });
       W2.sunDir = V(-30, 40, -20);
@@ -69372,7 +71721,7 @@ void main() {
       B.thing({ x: -0.8, z: -12, r: 2.4, label: "GET ON THE BUS", raw: true, cond: () => stage === "bus" && W2.dbgBus, use(p2) {
         stage = "ride";
         done("board");
-        go(60, 0, Math.PI, () => ride());
+        go2(60, 0, Math.PI, () => ride());
       } });
       const BX = 60;
       B.room({ x: BX, z: 0, w: 3.2, d: 10, h: 2.6, floorM: M("wood", { rep: [1, 4] }), wallM: M("plaster", { rep: [2, 1], t: { base: [120, 60, 150] } }), occ: true });
@@ -69452,7 +71801,7 @@ void main() {
       };
       W2.dbgStages.ride = () => {
         stage = "ride";
-        go(BX, 0, Math.PI, () => ride());
+        go2(BX, 0, Math.PI, () => ride());
       };
       W2.spawn = [V(-0.6, 0, 18), V(0.6, 0, 18)];
       W2.spawnFace = Math.PI;
@@ -69471,7 +71820,7 @@ void main() {
     intro: [["narr", "The Hogwarts Express, rattling north through the rain. Every compartment is full of chattering students... you need to find somewhere to sit."], ["S", "Let us try the very last compartment. Nobody ever goes down that far."]],
     build(W2, two) {
       W2.dbgStages = {};
-      sc6().background = new Color(1053724);
+      sc7().background = new Color(1053724);
       B.hemi(8949936, 2760728, 0.75);
       W2.cam = { dist: 6, h: 5, yaw: 0, pitch: 0.9, fov: 55 };
       W2.leash = 12;
@@ -69540,7 +71889,7 @@ void main() {
         W2.root.traverse((o) => {
           if (o.isPointLight) o.intensity *= 0.15;
         });
-        sc6().background = new Color(329482);
+        sc7().background = new Color(329482);
         dem = dementorMesh();
         dem.position.set(0, 0.6, LZ - 14);
         W2.root.add(dem);
@@ -69680,7 +72029,7 @@ void main() {
     intro: [["narr", "Your first Defence Against the Dark Arts lesson with Professor Lupin. Instead of books, he leads the class into the staff room. In the corner, an old wardrobe is wobbling and banging."], ["lupin", "Nothing to worry about. There is a Boggart in there. A Boggart takes the shape of whatever frightens you the most. And the way to defeat it is... laughter."]],
     build(W2, two) {
       W2.dbgStages = {};
-      sc6().background = new Color(1316894);
+      sc7().background = new Color(1316894);
       B.hemi(11581648, 3811866, 0.8);
       W2.cam = { dist: 9, h: 7, yaw: 0, pitch: 0.7, fov: 55 };
       W2.leash = 14;
@@ -69867,8 +72216,8 @@ void main() {
     intro: [["hagrid", "Gather round, everyone! Firs' lesson, an' I've got a real treat for yeh. Hippogriffs! Beau'iful, aren't they?"], ["hagrid", "Now, firs' thing yeh gotta know: hippogriffs are proud. Never insult one. Yeh walk up, yeh bow, an' yeh wait. If he bows back, yeh can touch him. If he doesn't... get away quick, 'cause them claws hurt."]],
     build(W2, two) {
       W2.dbgStages = {};
-      sc6().background = new Color(9091304);
-      sc6().fog = new Fog(11061480, 60, 260);
+      sc7().background = new Color(9091304);
+      sc7().fog = new Fog(11061480, 60, 260);
       B.sky(3832016, 12376304, 8953952, false);
       B.hemi(14675967, 5929530, 0.9);
       B.sun(V(40, 80, 30), 16774364, 2.2, { size: 70 });
@@ -70042,7 +72391,7 @@ void main() {
     intro: [["fred", "Psst! You two. Early Christmas present. This - is the secret of our success."], ["S", "It is just a scrap of old parchment. It is blank!"], ["fred", "Tap it with your wand and say: I solemnly swear that I am up to no good. Then follow the footprints. And when you are done, tap it again and say: Mischief managed. Or anyone can read it!"]],
     build(W2, two) {
       W2.dbgStages = {};
-      sc6().background = new Color(790552);
+      sc7().background = new Color(790552);
       B.hemi(9081008, 2760728, 0.7);
       W2.cam = { dist: 9, h: 8, yaw: 0, pitch: 0.85, fov: 55 };
       W2.leash = 16;
@@ -70245,7 +72594,7 @@ void main() {
     intro: [["lupin", "So. You want to learn to defend yourselves against the Dementors. It is very advanced magic, far beyond what most wizards your age can do. But I think you two are ready."], ["lupin", "The charm is called the Patronus. A shield made of hope and happiness, the very things a Dementor feeds on. To cast it, you need to think of one memory. Your happiest. Then say: Expecto Patronum."]],
     build(W2, two) {
       W2.dbgStages = {};
-      sc6().background = new Color(790038);
+      sc7().background = new Color(790038);
       B.hemi(8423592, 2103320, 0.6);
       W2.cam = { dist: 9, h: 7, yaw: 0, pitch: 0.7, fov: 55 };
       W2.leash = 14;
@@ -70285,6 +72634,7 @@ void main() {
         goal("pat", "Cast EXPECTO PATRONUM at the Dementor (choose \u{1F98C}) - keep trying!", 4);
         W2.hints = ["Choose Expecto Patronum (\u{1F98C}) and cast it at the Dementor again and again. Each try gets stronger.", "If it gets too cold, Professor Lupin stops the Dementor and you try again."];
         tgt = B.target({ x: 0, z: -5, y: 1.5, r: 1.2, range: 16, spells: ["patronus", "stupefy", "expelliarmus", "riddikulus", "immobulus", "lumos"], onSpell(id, p2) {
+          if (str >= 4) return;
           if (id !== "patronus") {
             toast(id === "riddikulus" ? "It wobbles... but it is a Dementor now. You need a PATRONUS!" : "That spell goes straight through it!");
             return;
@@ -70398,8 +72748,8 @@ void main() {
     intro: [["narr", "Dusk, by Hagrid's hut. Out of nowhere, an enormous black dog bounds across the grass, grabs Ron by the leg and drags him into a hole at the roots of the Whomping Willow!"], ["ron", "HELP! Aaargh - my leg!"], ["S", "After them! But the tree - the branches will smash us to pieces!"], ["R", "There is a knot on the trunk. Hagrid said if you press it, the tree freezes. We just need something long enough to reach it..."]],
     build(W2, two) {
       W2.dbgStages = {};
-      sc6().background = new Color(3816042);
-      sc6().fog = new Fog(4868730, 30, 140);
+      sc7().background = new Color(3816042);
+      sc7().fog = new Fog(4868730, 30, 140);
       B.hemi(9081032, 2763296, 0.85);
       B.sun(V(-40, 25, -30), 16752752, 1.2, { size: 60 });
       W2.sunDir = V(-40, 25, -30);
@@ -70495,7 +72845,7 @@ void main() {
       B.thing({ x: 0.9, z: -6.4, r: 1.6, label: "CLIMB INTO THE TUNNEL", cond: () => stage === "tunnel", use() {
         stage = "shack";
         done("in");
-        go(SX, 3, Math.PI, () => shack());
+        go2(SX, 3, Math.PI, () => shack());
       } });
       const SX = 80;
       B.room({ x: SX, z: 0, w: 9, d: 8, h: 3.2, floorM: M("wood", { rep: [3, 3] }), wallM: M("wallpaper", { rep: [3, 1], t: { bg: "#7a6a5a", st: "rgba(40,30,20,.3)", fl: "rgba(60,40,30,.3)" } }), occ: true });
@@ -70569,15 +72919,15 @@ void main() {
           stage = "run";
           W2.cam = { dist: 10, h: 7, yaw: 0, pitch: 0.55, fov: 55 };
           dropItem(W2.players[0]);
-          go(-10, -4, 0, () => {
+          go2(-10, -4, 0, () => {
             goal("run", "Run! Get to the lake - do not look back!");
             const ey = new Group();
             for (const s of [-1, 1]) mesh(ey, new SphereGeometry(0.07, 8, 6), new MeshBasicMaterial({ color: 16764960 }), s * 0.15, 0, 0, 0, false);
             ey.position.set(-10, 2, -14);
             W2.root.add(ey);
             W2.dbgEy = ey;
-            sc6().background = new Color(658978);
-            sc6().fog = new Fog(658978, 20, 90);
+            sc7().background = new Color(658978);
+            sc7().fog = new Fog(658978, 20, 90);
             B.moon && B.moon(20, 60, -80, 12);
             const lk = mesh(W2.root, new PlaneGeometry(120, 50), new MeshStandardMaterial({ color: 1714762, metalness: 0.7, roughness: 0.08 }), 0, 0.04, 58, 0, false);
             lk.rotation.x = -Math.PI / 2;
@@ -70608,7 +72958,7 @@ void main() {
       });
       W2.dbgStages.shack = () => {
         stage = "shack";
-        go(SX, 3, Math.PI, () => shack());
+        go2(SX, 3, Math.PI, () => shack());
       };
       W2.dbgStages.run = () => {
         stage = "moon";
@@ -70632,9 +72982,9 @@ void main() {
     intro: [["narr", "You wake up in the hospital wing. Sirius Black has been caught, and the Dementors are coming for him tonight. And Buckbeak the hippogriff is to be executed at sunset."], ["dumb", "What we need... is more time. You know the law: you must not be seen. If you are careful, you can save more than one innocent life tonight. Three turns should do it."], ["narr", "A tiny golden hourglass on a long chain is pressed into your hand. A Time-Turner."]],
     build(W2, two) {
       W2.dbgStages = {};
-      sc6().background = new Color(15243880);
-      sc6().fog = new Fog(14721136, 50, 200);
-      B.sky(3823784, 15769712, 6978122, false);
+      sc7().background = new Color(15243880);
+      sc7().fog = new Fog(14721136, 50, 200);
+      const SKY = B.sky(3823784, 15769712, 6978122, false);
       B.hemi(16765096, 4872762, 0.9);
       B.sun(V(-60, 18, -20), 16752736, 2, { size: 70 });
       W2.sunDir = V(-60, 18, -20);
@@ -70766,9 +73116,10 @@ void main() {
             document.getElementById("lvname").textContent = "The Time-Turner";
             talk([["narr", "A moment later, the executioner arrives at the pumpkin patch with his axe... and finds nothing but a broken rope. Buckbeak is safe in the trees with you."], ["S", "Now we wait. When the Dementors come at the lake, someone sends a Patronus across the water. I think... I think it was US."]], () => {
               goal("lake", "Go to the lake shore and wait");
-              sc6().background = new Color(922672);
-              sc6().fog = new Fog(922672, 40, 180);
-              setTint(0.75, 0.8, 1);
+              sc7().background = new Color(922672);
+              sc7().fog = new Fog(922672, 40, 180);
+              setTint(0.85, 0.9, 1);
+              toNight(SKY, 395808, 1713224, 658452, 0.4);
             });
           }
         }
@@ -70914,7 +73265,7 @@ void main() {
     intro: [["narr", "The last night of Year Three. Sirius is free and far away, Buckbeak is safe, and nobody knows how it happened. Well... nearly nobody."]],
     build(W2, two) {
       W2.dbgStages = {};
-      sc6().background = new Color(658456);
+      sc7().background = new Color(658456);
       B.hemi(9081024, 2759184, 0.62);
       W2.cam = { dist: 12, h: 8, yaw: 0, pitch: 0.55, fov: 55 };
       W2.leash = 18;
@@ -70978,6 +73329,2724 @@ void main() {
       W2.spawn = [V(-1, 0, 16), V(1, 0, 16)];
       W2.spawnFace = Math.PI;
       W2.hints = ["Sit at your house table."];
+    }
+  };
+
+  // src/levels8.js
+  var sc8 = () => W.scene;
+  var go3 = (x2, z, face, cb) => {
+    setTint(0.05, 0.05, 0.08);
+    setTimeout(() => {
+      W.players.forEach((p2, i2) => {
+        p2.pose = null;
+        p2.seq = null;
+        p2.x = x2 + (i2 ? 0.9 : 0);
+        p2.z = z;
+        p2.y = 0;
+        p2.face = face;
+      });
+      setTint(1, 1, 1);
+      cb && cb();
+    }, 600);
+  };
+  var near2 = (x2, z, r) => W.players.some((p2) => Math.hypot(p2.x - x2, p2.z - z) < r);
+  function floatD(d, t, i2) {
+    d.position.y = 0.6 + Math.sin(t * 1.3 + i2) * 0.25;
+    d.userData.rags.forEach((r, k) => {
+      r.position.y = -0.1 + Math.sin(t * 4 + k) * 0.08;
+      r.rotation.z = Math.sin(t * 3 + k) * 0.2;
+    });
+  }
+  function houseRow(z, side, n, x0) {
+    for (let i2 = 0; i2 < n; i2++) {
+      const x2 = x0 + i2 * 12;
+      const g = new Group();
+      g.position.set(x2, 0, z);
+      g.rotation.y = side > 0 ? Math.PI : 0;
+      W.root.add(g);
+      box(g, 9, 6, 7, M("brick", { rep: [3, 2] }), 0, 3, 0);
+      const rf = mesh(g, new ConeGeometry(6.6, 3, 4), mat(5913136, { roughness: 0.9 }), 0, 7.5, 0);
+      rf.rotation.y = Math.PI / 4;
+      rf.scale.z = 0.8;
+      for (const wx of [-2.5, 2.5]) for (const wy of [1.8, 4.4]) mesh(g, new PlaneGeometry(1.4, 1.2), mat(2764864, { roughness: 0.2, metalness: 0.4 }), wx, wy, 3.52, 0, false);
+      box(g, 1.2, 2.1, 0.1, mat([2771594, 9054762, 2779706][i2 % 3]), 0, 1.05, 3.55);
+      B.solid(x2, z, 9, 7, 6);
+    }
+  }
+  var L43 = {
+    id: "whinging",
+    ch: 8,
+    ico: "\u{1F311}",
+    name: "Dementors in Little Whinging",
+    sub: "A hot summer night... and the air goes ice cold",
+    music: "mystery",
+    seed: 431,
+    robe: false,
+    intro: [["narr", "The hottest summer anyone can remember. You have heard nothing from your friends for weeks. Tonight you are walking home through the empty streets with your cousin Dudley."], ["dudley", "Stop following me! Where are you lot even going? Bed? Without your teddy?"]],
+    build(W2, two) {
+      W2.dbgStages = {};
+      sc8().background = new Color(1710640);
+      sc8().fog = new Fog(1710640, 18, 90);
+      const SKY = B.sky(1053738, 3811912, 1315868, true);
+      B.moon(-30, 50, -80, 12);
+      B.hemi(9081024, 2761760, 0.7);
+      B.sun(V(-30, 50, -40), 12108008, 1, { size: 60 });
+      W2.sunDir = V(-30, 50, -40);
+      setBloom(0.9, 0.66);
+      W2.cam = { dist: 10, h: 6, yaw: 0, pitch: 0.5, fov: 56 };
+      W2.leash = 20;
+      const rd = mesh(W2.root, new PlaneGeometry(14, 160), M("cobble", { rep: [3, 30] }), 0, 0.01, -30, 0, false);
+      rd.rotation.x = -Math.PI / 2;
+      rd.material = rd.material.clone();
+      rd.material.color = new Color(5921376);
+      const gr = mesh(W2.root, new PlaneGeometry(160, 160), M("grass", { rep: [30, 30] }), 0, 0, -30, 0, false);
+      gr.rotation.x = -Math.PI / 2;
+      houseRow(-16, 1, 6, -34);
+      houseRow(16, -1, 6, -34);
+      const AZ = -60;
+      box(W2.root, 20, 4, 1, M("brick", { rep: [6, 1] }), -11, 2, AZ - 3);
+      box(W2.root, 20, 4, 1, M("brick", { rep: [6, 1] }), 11, 2, AZ - 3);
+      B.solid(-11, AZ - 3, 20, 1, 4);
+      B.solid(11, AZ - 3, 20, 1, 4);
+      box(W2.root, 1, 4, 40, M("brick", { rep: [10, 1] }), -2.5, 2, AZ - 24);
+      box(W2.root, 1, 4, 40, M("brick", { rep: [10, 1] }), 2.5, 2, AZ - 24);
+      B.solid(-2.5, AZ - 24, 1, 40, 4);
+      B.solid(2.5, AZ - 24, 1, 40, 4);
+      const lamps = [];
+      for (let i2 = 0; i2 < 8; i2++) {
+        const z = 10 - i2 * 10;
+        cyl(W2.root, 0.08, 0.1, 4, mat(2763306), 7.2, 2, z, 8);
+        const l = glow(16765056, 2.4, 0.85);
+        l.position.set(7.2, 4.1, z);
+        W2.root.add(l);
+        const pl = new PointLight(16760944, 8, 14);
+        pl.position.set(7.2, 4, z);
+        W2.root.add(pl);
+        lamps.push({ l, pl });
+      }
+      const dud = person({ x: 0, z: 3, kind: "muggle", mode: "stand", talk: false });
+      let stage = "walk", cold = 0;
+      goal("walk", "Walk home with Dudley - through the alleyway (straight ahead)");
+      const dems = [];
+      W2.upd.push((t, dt) => {
+        if (dud && stage === "walk") {
+          const p2 = W2.players[0];
+          dud.st.x += (p2.x + 1.4 - dud.st.x) * dt * 1.5;
+          dud.st.z += (p2.z + 1.2 - dud.st.z) * dt * 1.5;
+          dud.st.face = p2.face;
+        }
+        if (stage === "walk" && W2.players.some((p2) => p2.z < AZ - 6)) {
+          stage = "cold";
+          done("walk");
+          sfx("bad");
+          toNight(SKY, 263694, 1053738, 395020, 0.75);
+          lamps.forEach((L) => {
+            L.l.visible = false;
+            L.pl.intensity = 0;
+          });
+          setTint(0.78, 0.85, 1);
+          for (let i2 = 0; i2 < 2; i2++) {
+            const d = dementorMesh();
+            d.position.set(i2 ? 1 : -1, 0.6, AZ - 30);
+            W2.root.add(d);
+            dems.push(d);
+          }
+          talk([["narr", "The stars go out. The street lamps die one by one. The warm summer air turns so cold that your breath comes out as fog."], ["dudley", "W-what are you doing? Stop it! STOP IT! I can't see!"], ["S", "It's not us... Dementors. Here. In Little Whinging!"]], () => {
+            goal("pat", "Drive the Dementors away! Cast EXPECTO PATRONUM");
+            if (!W2.spells.includes("patronus")) learn("patronus");
+            stage = "fight";
+          });
+        }
+        if (stage === "fight") {
+          dems.forEach((d, i2) => {
+            floatD(d, t, i2);
+            const p2 = W2.players[i2 % W2.players.length];
+            const dx = p2.x - d.position.x, dz2 = p2.z - d.position.z, dd = Math.hypot(dx, dz2);
+            if (dd > 1.4) {
+              d.position.x += dx / dd * dt * 1.2;
+              d.position.z += dz2 / dd * dt * 1.2;
+            }
+            d.rotation.y = Math.atan2(dx, dz2);
+            if (d.userData.t) {
+              d.userData.t.x = d.position.x;
+              d.userData.t.z = d.position.z;
+            }
+            if (dd < 2) {
+              cold += dt * 0.2;
+            }
+          });
+          if (cold > 1) {
+            cold = 0;
+            toast("So cold... think of your happiest memory and cast the Patronus!");
+            W2.players.forEach((p2) => p2.stun = 1);
+          }
+        }
+      });
+      function addTargets() {
+        dems.forEach((d) => {
+          d.userData.t = B.target({ x: d.position.x, z: d.position.z, y: 1.8, r: 1.2, range: 24, spells: ["patronus"], onSpell(id, p2) {
+            if (d.userData.gone) return;
+            d.userData.gone = true;
+            d.userData.t.off = true;
+            const pm = patronusMesh(W2.S && W2.S.patronus || "stag");
+            pm.position.set(p2.x, 0, p2.z);
+            W2.root.add(pm);
+            let k = 0;
+            const f = (t, dt) => {
+              k += dt;
+              pm.position.lerp(d.position, dt * 2);
+              d.position.y += dt * 4;
+              d.position.z -= dt * 6;
+              if (k > 2.2) {
+                W2.upd.splice(W2.upd.indexOf(f), 1);
+                W2.root.remove(pm);
+                W2.root.remove(d);
+                if (dems.every((q) => q.userData.gone)) win();
+              }
+            };
+            W2.upd.push(f);
+            sfx("win");
+          } });
+        });
+      }
+      W2.upd.push(() => {
+        if (stage === "fight" && dems.length && !dems[0].userData.t) addTargets();
+      });
+      function win() {
+        stage = "end";
+        done("pat");
+        toNight(SKY, 1053738, 3811912, 1315868, 1.3);
+        lamps.forEach((L) => {
+          L.l.visible = true;
+          L.pl.intensity = 8;
+        });
+        setTint(1, 1, 1);
+        talk([["narr", "The silver light gallops down the alley, and the Dementors flee into the sky. The stars come back. The lamps flicker on. Dudley is lying on the ground, shaking."], ["mrsfigg", "Don't put that wand away, boys! There might be more of them! Oh, I'll kill Mundungus Fletcher, I will - he was supposed to be watching you!"], ["narr", "Mrs Figg, the batty old cat lady from down the street... knows about Dementors? An owl swoops down with a letter from the Ministry of Magic. You are to attend a hearing - for using magic outside school."]], () => finish());
+      }
+      W2.dbgStages.fight = () => {
+        W2.players.forEach((p2) => p2.z = AZ - 8);
+      };
+      W2.spawn = [V(-1, 0, 8), V(1, 0, 8)];
+      W2.spawnFace = Math.PI;
+      W2.hints = ["Walk straight down the road into the alley."];
+    }
+  };
+  function doxyMesh() {
+    const g = new Group();
+    const m = mat(1710624, { roughness: 0.6 });
+    mesh(g, new SphereGeometry(0.12, 10, 8), m, 0, 0, 0).scale.set(1, 1.3, 1);
+    mesh(g, new SphereGeometry(0.03, 6, 5), mat(16724016), 0.04, 0.06, 0.1);
+    mesh(g, new SphereGeometry(0.03, 6, 5), mat(16724016), -0.04, 0.06, 0.1);
+    const wings = [];
+    for (const s of [-1, 1]) {
+      const w = mesh(g, new PlaneGeometry(0.3, 0.18), new MeshStandardMaterial({ color: 9083560, transparent: true, opacity: 0.6, side: DoubleSide }), s * 0.16, 0.04, 0, 0, false);
+      wings.push(w);
+    }
+    g.userData.wings = wings;
+    return g;
+  }
+  var L44 = {
+    id: "grimmauld",
+    ch: 8,
+    ico: "\u{1F3DA}\uFE0F",
+    name: "Number Twelve, Grimmauld Place",
+    sub: "The secret headquarters of the Order of the Phoenix",
+    music: "mystery",
+    seed: 441,
+    robe: false,
+    intro: [["narr", "A group of witches and wizards fly you away from Privet Drive on broomsticks, through the night, to a dark square in London. Mad-Eye Moody hands you a scrap of paper."], ["moody", 'Read it. Memorise it. "The Headquarters of the Order of the Phoenix may be found at number twelve, Grimmauld Place." Now - think about what you just read.']],
+    build(W2, two) {
+      W2.dbgStages = {};
+      sc8().background = new Color(1316900);
+      sc8().fog = new Fog(1316900, 16, 70);
+      B.hemi(8949936, 2761760, 0.75);
+      B.sun(V(30, 40, 30), 12108e3, 0.9, { size: 60 });
+      W2.sunDir = V(30, 40, 30);
+      setBloom(0.9, 0.66);
+      W2.cam = { dist: 10, h: 6, yaw: 0, pitch: 0.5, fov: 56 };
+      W2.leash = 16;
+      const gr = mesh(W2.root, new PlaneGeometry(80, 80), M("cobble", { rep: [16, 16] }), 0, 0, 0, 0, false);
+      gr.rotation.x = -Math.PI / 2;
+      const fr = new Group();
+      fr.position.set(0, 0, -12);
+      W2.root.add(fr);
+      for (let i2 = -3; i2 <= 3; i2++) {
+        if (i2 === 0) continue;
+        const x2 = i2 * 7 + (i2 > 0 ? 3 : -3);
+        box(fr, 7, 12, 6, M("brick", { rep: [2, 4] }), x2, 6, 0);
+        for (const wy of [3, 6.5, 10]) mesh(fr, new PlaneGeometry(1.4, 1.6), mat(2763312, { metalness: 0.4, roughness: 0.2 }), x2, wy, 3.02, 0, false);
+        B.solid(x2, -12, 7, 6, 12);
+      }
+      const n12 = new Group();
+      n12.position.set(0, 0, -12);
+      n12.scale.set(0.02, 1, 1);
+      W2.root.add(n12);
+      box(n12, 6, 12, 6, M("brick", { rep: [2, 4] }), 0, 6, 0);
+      box(n12, 1.4, 2.4, 0.15, mat(1710618, { roughness: 0.4 }), 0, 1.2, 3.05);
+      const knk = mesh(n12, new TorusGeometry(0.12, 0.03, 6, 12), mat(11579576, { metalness: 0.9 }), 0, 1.4, 3.15);
+      let stage = "think", grow = 0;
+      goal("think", "Stand in front of numbers eleven and thirteen... and think about what you read (press E)");
+      B.thing({ x: 0, z: -7, r: 3, label: "THINK OF NUMBER TWELVE", raw: true, cond: () => stage === "think", use() {
+        stage = "grow";
+        done("think");
+        sfx("magic");
+        toast("The houses on either side begin to slide apart...");
+      } });
+      W2.upd.push((t, dt) => {
+        if (stage === "grow") {
+          grow = Math.min(1, grow + dt * 0.4);
+          n12.scale.x = 0.02 + grow * 0.98;
+          fr.children.forEach((c) => {
+          });
+          if (grow >= 1) {
+            stage = "door";
+            B.solid(0, -12, 6, 6, 12);
+            goal("door", "Go inside number twelve (quietly!)");
+          }
+        }
+      });
+      const IX = 80;
+      B.room({ x: IX, z: 0, w: 10, d: 30, h: 5, floorM: M("wood", { rep: [3, 8] }), wallM: M("stone", { rep: [4, 2] }) });
+      B.light(IX, 4, -4, 16767136, 14, 16);
+      B.light(IX, 4, 8, 16767136, 10, 14);
+      const umb = cyl(W2.root, 0.25, 0.25, 1, mat(3811866), IX + 3.6, 0.5, 9, 10);
+      const port = new Group();
+      port.position.set(IX - 4.9, 2.6, 2);
+      port.rotation.y = Math.PI / 2;
+      W2.root.add(port);
+      box(port, 2.4, 1.8, 0.15, mat(6965802, { metalness: 0.5 }), 0, 0, 0);
+      const cur = [];
+      for (const s of [-1, 1]) {
+        const c = mesh(port, new PlaneGeometry(1.2, 1.8), mat(4856346, { side: DoubleSide }), s * 0.6, 0, 0.1, 0, false);
+        cur.push(c);
+      }
+      let screamT = 0;
+      W2.upd.push((t, dt) => {
+        if (stage !== "hall") return;
+        for (const p2 of W2.players) {
+          const sp = p2._lx == null ? 0 : Math.hypot(p2.x - p2._lx, p2.z - p2._lz) / Math.max(dt, 1e-3);
+          p2._lx = p2.x;
+          p2._lz = p2.z;
+          if (sp > 4.2 && Math.abs(p2.z - 2) < 4 && screamT <= 0) {
+            screamT = 6;
+            cur.forEach((c, i2) => c.position.x = (i2 ? 1 : -1) * 1.3);
+            sfx("bad");
+            talk([["mrsblack", "FILTH! SCUM! Half-breeds and mudbloods in the house of my fathers! HOW DARE YOU!"], ["narr", "Two grown-ups rush out and wrestle the curtains shut. Walk slowly in this house - and NEVER run past the portrait."]], () => cur.forEach((c, i2) => c.position.x = (i2 ? 1 : -1) * 0.6));
+          }
+        }
+        screamT -= dt;
+      });
+      W2.upd.push(() => {
+        if (stage === "door" && near2(0, -8.6, 2.2)) {
+          stage = "in";
+          done("door");
+          go3(IX, 12, Math.PI, () => {
+            stage = "hall";
+            W2.cam = { dist: 7, h: 5, yaw: 0, pitch: 0.6, fov: 58 };
+            talk([["narr", `A long, gloomy hallway. Old gas lamps, peeling wallpaper, and a row of house-elf heads mounted on the wall. Somebody whispers: "Don't wake her!"`], ["molly", "Boys! Oh, how lovely to see you! Now, I'm afraid there's work to do - the drawing room is crawling with doxies. Here, take this spray."]], () => goal("room", "Walk (do not run!) down the hall to the drawing room at the end"));
+          });
+        }
+      });
+      const DX = IX, DZ = -20;
+      box(W2.root, 9, 4, 0.1, mat(5917242, { roughness: 1 }), DX, 2.5, DZ - 4.5);
+      const curt = [];
+      for (let i2 = 0; i2 < 4; i2++) {
+        const c = mesh(W2.root, new PlaneGeometry(1.8, 3.6, 1, 6), mat(3820090, { roughness: 1, side: DoubleSide }), DX - 3.3 + i2 * 2.2, 2, DZ - 4.3, 0, false);
+        curt.push(c);
+      }
+      const doxies = [];
+      for (let i2 = 0; i2 < 10; i2++) {
+        const d = doxyMesh();
+        d.position.set(DX + rnd2(-4, 4), rnd2(1, 3.5), DZ + rnd2(-4, 0));
+        W2.root.add(d);
+        const o = { d, home: d.position.clone(), hit: false };
+        doxies.push(o);
+      }
+      let caught = 0;
+      W2.upd.push((t, dt) => {
+        curt.forEach((c, i2) => c.rotation.y = Math.sin(t * 3 + i2) * 0.05);
+        doxies.forEach((o, i2) => {
+          if (o.hit) {
+            o.d.position.y = Math.max(0.15, o.d.position.y - dt * 3);
+            return;
+          }
+          o.d.userData.wings.forEach((w, k) => w.rotation.y = Math.sin(t * 40 + k) * 0.8);
+          o.d.position.set(o.home.x + Math.sin(t * 1.7 + i2) * 1.4, o.home.y + Math.sin(t * 2.3 + i2) * 0.6, o.home.z + Math.cos(t * 1.3 + i2) * 1.2);
+          if (stage === "doxy") for (const p2 of W2.players) {
+            const dd = Math.hypot(p2.x - o.d.position.x, p2.z - o.d.position.z);
+            if (dd < 1 && Math.random() < dt * 1.2) {
+              sfx("bad");
+              p2.stun = 0.6;
+              toast("Ow! A doxy bit you!");
+            }
+          }
+        });
+      });
+      W2.upd.push(() => {
+        if (stage === "hall" && W2.players.some((p2) => p2.z < DZ + 6)) {
+          stage = "doxy";
+          done("room");
+          goal("doxy", "Spray the doxies! Get close and press E (catch 8)");
+        }
+      });
+      B.thing({ x: DX, z: DZ - 2, r: 6, label: "SPRAY THE DOXIES", raw: true, cond: () => stage === "doxy", use(p2) {
+        let best = null, bd = 1e9;
+        doxies.forEach((o) => {
+          if (o.hit) return;
+          const d = Math.hypot(p2.x - o.d.position.x, p2.z - o.d.position.z);
+          if (d < bd) {
+            bd = d;
+            best = o;
+          }
+        });
+        if (!best) return;
+        if (bd < 2.6) {
+          best.hit = true;
+          caught++;
+          sfx("bubble");
+          burst(best.d.position.clone(), 12648384, 1);
+          toast("Doxy sprayed! It drops to the floor, stunned. (" + caught + "/8)");
+          if (caught >= 8) {
+            stage = "end";
+            done("doxy");
+            talk([["kreacher", "Smells like a sewer and a criminal to boot... Kreacher is doing his work, Kreacher is. Kreacher does not like the boys in his mistress's house..."], ["sirius", "Ignore him, Kreacher has always been like that. Boys! You made it. Welcome to my horrible family home. Now come down to the kitchen - there is a lot you need to know."], ["narr", "Tomorrow is your hearing at the Ministry of Magic. And if it goes badly... you will be expelled from Hogwarts."]], () => finish());
+          }
+        } else toast("Too far away - get closer to a doxy!");
+      } });
+      W2.dbgStages.hall = () => {
+        stage = "door";
+        W2.players.forEach((p2) => {
+          p2.x = 0;
+          p2.z = -8.6;
+        });
+      };
+      W2.dbgStages.doxy = () => {
+        stage = "hall";
+        W2.players.forEach((p2) => {
+          p2.x = DX;
+          p2.z = DZ + 4;
+        });
+      };
+      W2.spawn = [V(-1, 0, 8), V(1, 0, 8)];
+      W2.spawnFace = Math.PI;
+      W2.hints = ["Walk up to the houses and press E to think about number twelve."];
+    }
+  };
+  var L45 = {
+    id: "umbridge",
+    ch: 8,
+    ico: "\u{1F380}",
+    name: "The High Inquisitor",
+    sub: "A pink teacher, a lot of rules... and no magic allowed",
+    music: "castle",
+    seed: 451,
+    robe: true,
+    intro: [["narr", "There is a new Defence Against the Dark Arts teacher this year. She wears fluffy pink cardigans, has a little black bow in her hair, and smiles a lot."], ["umbridge", "Hem, hem. Good afternoon, class! Wands away, please. In my lessons, there will be no need for any magic. You will be reading the textbook. Quietly."]],
+    build(W2, two) {
+      W2.dbgStages = {};
+      sc8().background = new Color(1709080);
+      B.hemi(16769264, 3811882, 0.85);
+      W2.cam = { dist: 9, h: 7, yaw: 0, pitch: 0.6, fov: 56 };
+      W2.leash = 16;
+      setBloom(0.6, 0.8);
+      B.room({ x: 0, z: 0, w: 16, d: 20, h: 6, floorM: M("wood", { rep: [4, 5] }), wallM: new MeshStandardMaterial({ color: 15775952, roughness: 0.8 }) });
+      B.light(0, 5, 0, 16769264, 22, 24);
+      for (let i2 = 0; i2 < 14; i2++) {
+        const pl = new Group();
+        pl.position.set(-7.9, 1.6 + i2 % 3 * 1.1, -8 + Math.floor(i2 / 3) * 3.6);
+        pl.rotation.y = Math.PI / 2;
+        W2.root.add(pl);
+        cyl(pl, 0.4, 0.4, 0.04, mat(16310506), 0, 0, 0, 20).rotation.x = Math.PI / 2;
+        mesh(pl, new SphereGeometry(0.15, 10, 8), mat([15769680, 9079434, 2763306, 15790320][i2 % 4]), 0, 0, 0.06).scale.z = 0.3;
+      }
+      const desk = P.table(0, -7, 4, 1.6, 1, mat(15245504, { roughness: 0.6 }));
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+        P.table(-5 + c * 5, -1 + r * 4, 3, 1.2, 0.8, mat(5913120));
+      }
+      const uo = { x: 0, z: -8.4, kind: "professor", mode: "stand", face: 0, talk: false };
+      const um = person(uo);
+      let stage = "sit", read2 = 0, peeks = 0;
+      goal("sit", "Sit at a desk at the back");
+      const seat2 = { x: 5, z: 6, face: Math.PI };
+      const mk = glow(16771232, 1.6, 0.7);
+      mk.position.set(5, 0.9, 6);
+      W2.root.add(mk);
+      B.thing({ x: 5, z: 6, r: 1.8, label: "SIT AT THE DESK", raw: true, cond: () => stage === "sit", use(p2) {
+        if (p2.seq) return;
+        act(p2, [{ go: [5, 6.6] }, { face: Math.PI, dur: 0.3 }], { end() {
+          mk.visible = false;
+          stage = "quiet";
+          done("sit");
+          talk([["umbridge", 'You will read chapter one: "Basics for Beginners". There will be no need to talk.'], ["R", "No spells? How are we meant to defend ourselves against... anything?"], ["umbridge", "Hem, hem. Detention, I think, for speaking without raising your hand."]], () => {
+            goal("note", "While she is not looking, pass a secret note to your friends (press E only when Umbridge turns away!)");
+            W2.hints = ["Wait until Umbridge turns to write on the blackboard, then press E."];
+            stage = "note";
+          });
+        } });
+      } });
+      let look2 = 1, lt = 0;
+      W2.upd.push((t, dt) => {
+        if (stage !== "note") return;
+        lt += dt;
+        look2 = lt % 7 < 3.5 ? 1 : 0;
+        uo.face = look2 ? 0 : Math.PI;
+      });
+      B.thing({ x: 5, z: 6.6, r: 3, label: "PASS THE SECRET NOTE", raw: true, cond: () => stage === "note", use(p2) {
+        if (look2) {
+          peeks++;
+          sfx("bad");
+          toast(peeks < 3 ? '"Hem, hem!" She saw you! Wait for her to turn to the blackboard...' : '"Hem, HEM!" Another detention... wait until she is writing on the board!');
+          return;
+        }
+        read2++;
+        sfx("pick");
+        toast("\u{1F4DD} Note passed! (" + read2 + "/3)");
+        if (read2 >= 3) {
+          stage = "end";
+          done("note");
+          keepNote("hogshead", "A secret note", "<p>Hog's Head pub, Hogsmeade. Saturday.</p><p>If you want to learn REAL defence - come. Tell nobody.</p>", "\u{1F4DD}");
+          talk([["narr", "The notes travel all around the class, from hand to hand, under the desks. By the end of the lesson, more than twenty students have read it."], ["S", "If she will not teach us how to fight... we will teach ourselves."], ["umbridge", "Educational Decree Number Twenty-Four: all student clubs and groups are hereby disbanded. Hem, hem."]], () => finish());
+        }
+      } });
+      W2.dbgStages.note = () => {
+        stage = "note";
+      };
+      W2.dbgUmb = (v) => {
+        lt = v ? 0 : 4;
+        look2 = v ? 1 : 0;
+      };
+      W2.spawn = [V(-1, 0, 7.5), V(1, 0, 7.5)];
+      W2.spawnFace = Math.PI;
+      W2.cam = { dist: 7, h: 6, yaw: 0, pitch: 0.7, fov: 58 };
+      W2.hints = ["Sit at the desk with the glowing marker at the back."];
+    }
+  };
+  var L46 = {
+    id: "da",
+    ch: 8,
+    ico: "\u{1F6E1}\uFE0F",
+    name: "Dumbledore's Army",
+    sub: "A secret room... and a secret army",
+    music: "adventure",
+    seed: 461,
+    robe: true,
+    intro: [["narr", "There is a room in the castle that only appears when you really need it. Walk past a blank stretch of wall three times, thinking hard about what you need... and a door will appear."]],
+    build(W2, two) {
+      W2.dbgStages = {};
+      sc8().background = new Color(1315354);
+      B.hemi(16771280, 2760728, 0.75);
+      W2.cam = { dist: 9, h: 6, yaw: 0, pitch: 0.5, fov: 56 };
+      W2.leash = 18;
+      setBloom(0.8, 0.72);
+      B.room({ x: 0, z: 30, w: 6, d: 30, h: 6, floorM: M("flag", { rep: [2, 10] }), wallM: M("stone", { rep: [10, 2] }) });
+      B.light(0, 5, 30, 16767136, 14, 22);
+      const tap = new Group();
+      tap.position.set(2.9, 3, 30);
+      tap.rotation.y = -Math.PI / 2;
+      W2.root.add(tap);
+      box(tap, 3, 2.4, 0.1, mat(6965802), 0, 0, 0);
+      box(tap, 2.8, 2.2, 0.05, mat(10518624), 0, 0, 0.06);
+      const door = box(W2.root, 0.2, 3, 1.8, mat(5913114, { roughness: 0.6 }), -2.9, 1.5, 30);
+      door.visible = false;
+      let stage = "walk", passes = 0, lastSide = 0;
+      goal("walk", "Walk past the blank wall 3 times, thinking hard (go up and down the corridor)");
+      W2.upd.push((t, dt) => {
+        if (stage === "walk") {
+          const p2 = W2.players[0];
+          const side = p2.z < 26 ? -1 : p2.z > 34 ? 1 : 0;
+          if (side && side !== lastSide) {
+            if (lastSide !== 0) {
+              passes++;
+              sfx("magic");
+              toast("You walk past the wall... (" + passes + "/3)");
+            }
+            lastSide = side;
+          }
+          if (passes >= 3) {
+            stage = "door";
+            done("walk");
+            door.visible = true;
+            sfx("door");
+            toast("A polished wooden door appears in the wall!");
+            goal("door", "Go through the door");
+          }
+        }
+        if (stage === "door" && near2(-2.6, 30, 1.8)) {
+          stage = "in";
+          done("door");
+          go3(40, 4, Math.PI, () => {
+            stage = "room";
+            W2.cam = { dist: 7, h: 5, yaw: 0, pitch: 0.55, fov: 58 };
+            room();
+          });
+        }
+      });
+      let dummies = [], hits = 0;
+      function room() {
+        B.room({ x: 40, z: 0, w: 22, d: 22, h: 7, floorM: M("wood", { rep: [6, 6] }), wallM: M("stone", { rep: [6, 2] }) });
+        B.light(40, 6, 0, 16769200, 30, 30);
+        for (let i2 = 0; i2 < 20; i2++) mesh(W2.root, new CylinderGeometry(0.5, 0.5, 0.3, 14), mat([12073514, 14196784, 2771594][i2 % 3], { roughness: 0.9 }), 40 + rnd2(-9, 9), 0.15, rnd2(4, 9));
+        for (let i2 = 0; i2 < 12; i2++) person({ x: 40 + rnd2(-8, 8), z: rnd2(5, 9), kind: "student", house: ["gryffindor", "hufflepuff", "ravenclaw"][i2 % 3], mode: "cheer", talk: true, lines: ["Show us how you did it!", "I can't believe we're doing this right under her nose.", "Do you think she will find out?"] });
+        for (let i2 = 0; i2 < 4; i2++) {
+          const d = new Group();
+          d.position.set(34 + i2 * 4, 0, -6);
+          W2.root.add(d);
+          cyl(d, 0.08, 0.08, 1.4, mat(6965802), 0, 0.7, 0, 8);
+          mesh(d, new CapsuleGeometry(0.32, 0.7, 4, 8), mat(14207136, { roughness: 1 }), 0, 1.8, 0);
+          mesh(d, new SphereGeometry(0.24, 10, 8), mat(14207136, { roughness: 1 }), 0, 2.6, 0);
+          const o = { d, down: false };
+          o.t = B.target({ x: 34 + i2 * 4, z: -6, y: 1.8, r: 0.8, range: 20, spells: ["stupefy", "expelliarmus", "immobulus"], onSpell() {
+            if (o.down) return;
+            o.down = true;
+            o.t.off = true;
+            hits++;
+            sfx("hit");
+            d.rotation.x = -1.3;
+            toast("Great shot! (" + hits + "/4)");
+            if (hits >= 4) nextLesson();
+          } });
+          dummies.push(o);
+        }
+        talk([["narr", "A huge, warm room full of cushions and books - and every book is about defending yourself. Twenty-eight students are waiting. They are all looking at YOU."], ["luna", "I think it's wonderful. Like having a real Defence teacher. Only younger."], ["S", "Right. Lesson one: the Stunning Spell. Watch!"]], () => goal("stun", "Show the class: stun all 4 training dummies"));
+      }
+      function nextLesson() {
+        done("stun");
+        talk([["R", "Brilliant! Now the hard one. The Patronus. Everyone think of the happiest thing that ever happened to you."]], () => {
+          goal("pat", "Cast a Patronus for the whole class to see");
+          stage = "pat";
+        });
+      }
+      W2.onCast = (p2, id) => {
+        if (stage === "pat" && id === "patronus") {
+          stage = "end";
+          done("pat");
+          const pm = patronusMesh(W2.S && W2.S.patronus || "stag");
+          pm.position.set(p2.x, 0, p2.z - 2);
+          pm.scale.setScalar(1.6);
+          W2.root.add(pm);
+          let k = 0;
+          const f = (t, dt) => {
+            k += dt;
+            pm.rotation.y += dt * 1.5;
+            pm.position.x = 40 + Math.sin(k) * 6;
+            pm.position.z = Math.cos(k) * 6;
+            if (k > 6) {
+              W2.upd.splice(W2.upd.indexOf(f), 1);
+              W2.root.remove(pm);
+            }
+          };
+          W2.upd.push(f);
+          sfx("win");
+          setTimeout(() => talk([["narr", "A shining silver shape bursts out of your wand and gallops round and round the room. Everybody gasps and cheers. One by one, small silver creatures start appearing from other wands too: a hare, a swan, an otter..."], ["luna", "We should have a name. Dumbledore's Army - because that's what the Ministry is most afraid of."], ["S", "Dumbledore's Army. D.A. Perfect."]], () => finish()), 2500);
+        }
+      };
+      W2.dbgStages.room = () => {
+        stage = "room";
+        go3(40, 4, Math.PI, () => {
+          W2.cam = { dist: 7, h: 5, yaw: 0, pitch: 0.55, fov: 58 };
+          room();
+        });
+      };
+      W2.dbgStages.pat = () => {
+        stage = "pat";
+      };
+      W2.spawn = [V(-1, 0, 40), V(1, 0, 40)];
+      W2.spawnFace = Math.PI;
+      W2.hints = ["Walk up and down past the tapestry three times."];
+    }
+  };
+  var L47 = {
+    id: "fireworks",
+    ch: 8,
+    ico: "\u{1F386}",
+    name: "The Great Escape",
+    sub: "Umbridge has taken over Hogwarts... time for some fireworks",
+    music: "adventure",
+    seed: 471,
+    robe: true,
+    intro: [["narr", "Umbridge has made herself Headmistress. Dumbledore is gone. There are new rules nailed to the wall every single day. Everyone is miserable."], ["fred", "Right, little champions. The exams start today in the Great Hall - and George and I have decided we have had enough of school. Want to help us leave in STYLE?"]],
+    build(W2, two) {
+      W2.dbgStages = {};
+      sc8().background = new Color(658456);
+      B.hemi(9081024, 2759184, 0.7);
+      W2.cam = { dist: 12, h: 8, yaw: 0, pitch: 0.55, fov: 55 };
+      W2.leash = 20;
+      setBloom(1.1, 0.62);
+      greatHall({ bright: 1, noTables: true });
+      for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) {
+        const x2 = -8 + c * 3.2, z = -12 + r * 3.4;
+        P.table(x2, z, 1.2, 0.9, 0.8, mat(5913120));
+        person({ x: x2, z: z + 0.7, kind: "student", house: ["gryffindor", "hufflepuff", "ravenclaw", "slytherin"][(r + c) % 4], mode: "sit", face: Math.PI, h: 0.45, talk: false });
+      }
+      const uo = { x: 0, z: -17, kind: "professor", mode: "stand", face: 0, talk: false };
+      person(uo);
+      const crates = [[-10, 8], [10, 8], [-10, -16], [10, -16], [0, 14]];
+      let lit = 0, stage = "light";
+      goal("light", "Light the 5 hidden boxes of Weasleys' Wildfire Whiz-bangs (cast INCENDIO at each one)");
+      if (!W2.spells.includes("incendio")) learn("incendio");
+      const rockets = [];
+      crates.forEach(([x2, z], i2) => {
+        const cr = box(W2.root, 1, 0.8, 1, mat(9067050, { roughness: 0.9 }), x2, 0.4, z);
+        const lab = box(W2.root, 1.02, 0.3, 1.02, mat(16732192), x2, 0.5, z);
+        B.solid(x2, z, 1, 1, 0.8);
+        const t = B.target({ x: x2, z, y: 0.5, r: 0.8, range: 18, spells: ["incendio"], onSpell() {
+          t.off = true;
+          lit++;
+          sfx("magic");
+          toast("\u{1F386} FSSSSSH! (" + lit + "/5)");
+          for (let k = 0; k < 6; k++) rockets.push({ o: glow([16728128, 4259680, 4227327, 16769088, 16728319][k % 5], 1.2, 1), x: x2, z, y: 1, vx: rnd2(-3, 3), vy: rnd2(6, 10), vz: rnd2(-3, 3), t: 0 });
+          rockets.slice(-6).forEach((r) => {
+            r.o.position.set(x2, 1, z);
+            W2.root.add(r.o);
+          });
+          if (lit >= 5) dragon();
+        } });
+      });
+      W2.upd.push((t, dt) => {
+        for (let i2 = rockets.length - 1; i2 >= 0; i2--) {
+          const r = rockets[i2];
+          r.t += dt;
+          r.vy -= dt * 1.5;
+          r.x += r.vx * dt;
+          r.z += r.vz * dt;
+          r.y += r.vy * dt;
+          if (r.y > 13) {
+            r.vy = -Math.abs(r.vy) * 0.3;
+            r.vx *= -1;
+          }
+          if (r.y < 1) {
+            r.vy = Math.abs(r.vy) + 4;
+          }
+          r.o.position.set(r.x, r.y, r.z);
+          if (r.t > rnd2(6, 12)) {
+            burst(r.o.position.clone(), r.o.material.color.getHex(), 3);
+            W2.root.remove(r.o);
+            rockets.splice(i2, 1);
+            sfx("spark");
+          }
+        }
+        if (stage === "light") uo.face = Math.sin(t * 0.5) * 1.2;
+      });
+      let dg = null;
+      function dragon() {
+        stage = "dragon";
+        done("light");
+        sfx("cheer");
+        dg = new Group();
+        const fm = new MeshBasicMaterial({ color: 16736288, transparent: true, opacity: 0.8, blending: AdditiveBlending, depthWrite: false });
+        for (let i2 = 0; i2 < 14; i2++) {
+          const s = mesh(dg, new SphereGeometry(0.7 - i2 * 0.03, 10, 8), fm, 0, 0, -i2 * 0.7, 0, false);
+        }
+        for (const s of [-1, 1]) {
+          const w = mesh(dg, new PlaneGeometry(4, 2), fm, s * 2.2, 0.3, -1, 0, false);
+          w.rotation.x = -Math.PI / 2;
+        }
+        W2.root.add(dg);
+        talk([["narr", "The hall EXPLODES with colour. Rockets whizz past, Catherine wheels spin through the air, sparklers write rude words in the sky. And then a huge dragon made of green and gold fire roars out of the last box..."], ["umbridge", "Stop! STOP THIS AT ONCE!"], ["fred", "Give her hell from us, Peeves! Come on, little champions - out to the front doors!"]], () => {
+          goal("out", "Run out of the Great Hall to the front doors (behind you)");
+          stage = "out";
+        });
+      }
+      W2.upd.push((t, dt) => {
+        if (dg) {
+          const a = t * 0.8;
+          dg.position.set(Math.sin(a) * 8, 8 + Math.sin(a * 2) * 2, -4 + Math.cos(a) * 10);
+          dg.rotation.y = a + Math.PI / 2;
+          dg.children.forEach((c, i2) => c.position.x = Math.sin(t * 4 - i2 * 0.4) * 0.4);
+        }
+        if (stage === "out" && W2.players.some((p2) => p2.z > 19)) {
+          stage = "end";
+          done("out");
+          talk([["narr", "Out on the lawn, Fred and George whistle - and two broomsticks come shooting through the air into their hands. They kick off, swoop low over the crowd..."], ["fred", "If anyone fancies buying a Portable Swamp, as demonstrated upstairs, come to number ninety-three, Diagon Alley - Weasleys' Wizard Wheezes!"], ["narr", "And they soar away into the sunset. Nobody at Hogwarts will ever forget it."]], () => finish());
+        }
+      });
+      W2.dbgStages.out = () => {
+        lit = 5;
+        dragon();
+      };
+      W2.spawn = [V(-1, 0, 16), V(1, 0, 16)];
+      W2.spawnFace = Math.PI;
+      W2.hints = ["The firework boxes are in the corners of the hall, and one by the door."];
+    }
+  };
+  function thestralMesh() {
+    const g = new Group();
+    const sk = new MeshStandardMaterial({ color: 1447450, roughness: 0.5, metalness: 0.1 });
+    const b = mesh(g, new SphereGeometry(1, 18, 12), sk, 0, 1.9, 0);
+    b.scale.set(0.6, 0.55, 1.4);
+    for (let i2 = 0; i2 < 7; i2++) mesh(g, new TorusGeometry(0.5, 0.04, 5, 12, Math.PI), sk, 0, 1.9, -0.8 + i2 * 0.26).rotation.set(0, Math.PI / 2, Math.PI / 2);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      cyl(g, 0.07, 0.05, 1.6, sk, sx * 0.3, 0.8, sz * 0.9, 6);
+    }
+    const nk = cyl(g, 0.15, 0.2, 1.1, sk, 0, 2.5, 1.3, 8);
+    nk.rotation.x = 0.8;
+    const hd = mesh(g, new BoxGeometry(0.3, 0.35, 0.9), sk, 0, 2.95, 1.9);
+    hd.rotation.x = 0.4;
+    for (const s of [-1, 1]) mesh(g, new SphereGeometry(0.07, 8, 6), new MeshBasicMaterial({ color: 15790320 }), s * 0.16, 3.05, 1.85);
+    const wm = new MeshStandardMaterial({ color: 1973796, roughness: 0.7, side: DoubleSide });
+    const wings = [];
+    for (const s of [-1, 1]) {
+      const w = new Group();
+      w.position.set(s * 0.4, 2.2, 0.2);
+      g.add(w);
+      const sh = new Shape();
+      sh.moveTo(0, 0);
+      sh.lineTo(s * 3, 1);
+      sh.lineTo(s * 2.6, -0.6);
+      sh.lineTo(s * 1.6, -0.3);
+      sh.lineTo(s * 1.2, -1);
+      sh.lineTo(0, -0.5);
+      const m = new Mesh(new ShapeGeometry(sh), wm);
+      m.rotation.x = -Math.PI / 2;
+      w.add(m);
+      wings.push(w);
+    }
+    g.userData.wings = wings;
+    return g;
+  }
+  var L48 = {
+    id: "thestrals",
+    ch: 8,
+    ico: "\u{1F434}",
+    name: "Flight of the Thestrals",
+    sub: "Sirius is in danger - fly to London on invisible horses",
+    music: "boss",
+    seed: 481,
+    robe: true,
+    intro: [["narr", "In a dream, you see Sirius trapped in a dark room at the Ministry of Magic, deep underground. You wake up shouting. You have to get to London - NOW."], ["luna", "We could fly. The Thestrals - the horses that pull the school carriages. Most people can't see them. But they'll take you anywhere you ask."]],
+    build(W2, two) {
+      W2.dbgStages = {};
+      sc8().background = new Color(2765912);
+      sc8().fog = new Fog(2765912, 60, 320);
+      const SKY = B.sky(1713232, 9071242, 2763322, true);
+      B.moon(60, 80, -200, 22);
+      B.hemi(13160688, 3816e3, 1.25);
+      B.sun(V(-40, 30, -60), 16763024, 1.8, { size: 70 });
+      W2.sunDir = V(-40, 30, -60);
+      setBloom(0.8, 0.7);
+      W2.cam = { dist: 10, h: 6, yaw: 0, pitch: 0.45, fov: 58 };
+      W2.leash = 24;
+      const gr = mesh(W2.root, new PlaneGeometry(400, 1400), M("grass", { rep: [60, 200] }), 0, 0, -500, 0, false);
+      gr.rotation.x = -Math.PI / 2;
+      for (let i2 = 0; i2 < 120; i2++) P.tree(rnd2(-150, 150), rnd2(-1100, 20), rnd2(1.4, 2.4), 1716256);
+      const ths = [];
+      for (let i2 = 0; i2 < 2; i2++) {
+        const t = thestralMesh();
+        t.position.set(-3 + i2 * 6, 0, -6);
+        t.rotation.y = Math.PI;
+        W2.root.add(t);
+        ths.push(t);
+      }
+      W2.circles.push({ x: -3, z: -6, r: 1.2 }, { x: 3, z: -6, r: 1.2 });
+      let stage = "mount", k = 0, C = { x: 0, y: 0, z: -6, face: Math.PI, v: 0 }, rings = [], ringsHit = 0;
+      goal("mount", "Climb onto a Thestral");
+      W2.upd.push((t) => {
+        ths.forEach((th, i2) => th.userData.wings.forEach((w, j) => w.rotation.z = (j ? -1 : 1) * (stage === "fly" ? Math.sin(t * 5 + i2) * 0.7 : 0.2)));
+      });
+      B.thing({ x: 0, z: -6, r: 4.2, label: "CLIMB ONTO THE THESTRAL", raw: true, cond: () => stage === "mount", use() {
+        stage = "fly";
+        done("mount");
+        for (let i2 = 0; i2 < 10; i2++) {
+          const r = new Mesh(new TorusGeometry(4, 0.25, 8, 32), new MeshBasicMaterial({ color: 16765024, transparent: true, opacity: 0.75 }));
+          r.position.set(Math.sin(i2 * 0.9) * 30, 20 + Math.sin(i2 * 1.3) * 8, -60 - i2 * 90);
+          W2.root.add(r);
+          rings.push(r);
+        }
+        W2.mode = "fly";
+        W2.broom = false;
+        W2.split = two;
+        W2.cam = { dist: 11, h: 4, yaw: 0, pitch: 0.2, fov: 64, follow: true };
+        W2.players.forEach((p2) => p2.fly = fly);
+        goal("fly", "Fly to London! Steer through the golden rings of the safe route (10)");
+      } });
+      function fly(p2, I, dt) {
+        const i2 = W2.players.indexOf(p2);
+        const th = ths[i2] || ths[0];
+        if (!p2.st) {
+          p2.st = { x: th.position.x, y: 1, z: th.position.z, face: Math.PI, v: 10 };
+        }
+        const s = p2.st;
+        s.face -= I.x * 1.4 * dt;
+        s.v += (18 + Math.max(0, I.y) * 10 - s.v) * Math.min(1, dt);
+        s.y = Math.max(3, Math.min(60, s.y + ((I.jump ? 1 : 0) - (I.crouch ? 1 : 0)) * 10 * dt));
+        s.x += Math.sin(s.face) * s.v * dt;
+        s.z += Math.cos(s.face) * s.v * dt;
+        s.x = Math.max(-140, Math.min(140, s.x));
+        th.position.set(s.x, s.y, s.z);
+        th.rotation.y = s.face;
+        th.rotation.z = I.x * 0.3;
+        p2.x = s.x;
+        p2.z = s.z;
+        p2.y = s.y + 2.1;
+        p2.face = s.face;
+        play(p2, p2.acts.sit ? "sit" : "idle");
+        rings.forEach((r) => {
+          if (!r.userData.hit && r.position.distanceTo(V(s.x, s.y, s.z)) < 4.5) {
+            r.userData.hit = true;
+            r.material.color.set(6356864);
+            ringsHit++;
+            sfx("coin");
+            toast("Through the ring! (" + ringsHit + "/10)");
+          }
+        });
+        if (stage === "fly" && s.z < -930) {
+          stage = "end";
+          done("fly");
+          W2.mode = "walk";
+          W2.players.forEach((q) => {
+            q.fly = null;
+            q.y = 0;
+          });
+          city();
+        }
+      }
+      function city() {
+        talk([["narr", "Hours later, the lights of London spread out below you. The Thestrals glide down silently and land in an empty street, next to an old red telephone box."], ["narr", 'You squeeze inside and dial six, two, four, four, two. A cool voice says: "Welcome to the Ministry of Magic. Please state your name and business."'], ["S", "We are here to save someone."]], () => finish());
+      }
+      W2.dbgStages.fly = () => {
+        W2.things.find((t) => t.label === "CLIMB ONTO THE THESTRAL").use();
+      };
+      W2.dbgEnd = () => W2.players.forEach((p2) => {
+        if (p2.st) p2.st.z = -929;
+      });
+      W2.spawn = [V(-1, 0, 4), V(1, 0, 4)];
+      W2.spawnFace = Math.PI;
+      W2.hints = ["The Thestrals are right in front of you. You can only see them because... well. You just can."];
+    }
+  };
+  function maskMan(x2, z) {
+    const g = new Group();
+    g.position.set(x2, 0, z);
+    W.root.add(g);
+    const cl = mat(921106, { roughness: 0.9 });
+    mesh(g, new ConeGeometry(0.55, 1.9, 12), cl, 0, 0.95, 0);
+    mesh(g, new SphereGeometry(0.24, 12, 10), cl, 0, 2.05, 0);
+    const mk = mesh(g, new SphereGeometry(0.2, 12, 10, 0, TAU, 0, Math.PI * 0.55), mat(14211288, { metalness: 0.8, roughness: 0.2 }), 0, 2.06, 0.08);
+    mk.rotation.x = Math.PI / 2;
+    const w = cyl(g, 0.02, 0.02, 0.4, mat(2759184), 0.35, 1.2, 0.3, 5);
+    w.rotation.x = 1.2;
+    return g;
+  }
+  var L49 = {
+    id: "mysteries",
+    ch: 8,
+    ico: "\u{1F52E}",
+    name: "The Department of Mysteries",
+    sub: "The Hall of Prophecy... and a trap",
+    music: "boss",
+    seed: 491,
+    robe: true,
+    intro: [["narr", "Down, down, down in the golden lift, to the lowest floor of the Ministry. A plain black door. A round room full of doors. And then: an enormous hall, as tall as a church, filled with tall shelves of small glowing glass balls."], ["R", "Row ninety-seven. That's where Sirius was, in the dream. Come on!"]],
+    build(W2, two) {
+      W2.dbgStages = {};
+      sc8().background = new Color(395796);
+      sc8().fog = new Fog(659488, 12, 80);
+      B.hemi(9085152, 1315872, 1.15);
+      W2.cam = { dist: 8, h: 5, yaw: 0, pitch: 0.5, fov: 58 };
+      W2.leash = 14;
+      setBloom(1.2, 0.55);
+      setTint(0.9, 0.95, 1.05);
+      const fl2 = mesh(W2.root, new PlaneGeometry(60, 140), new MeshStandardMaterial({ color: 1053208, metalness: 0.6, roughness: 0.25 }), 0, 0, -50, 0, false);
+      fl2.rotation.x = -Math.PI / 2;
+      const orbM = new MeshStandardMaterial({ color: 11061503, emissive: 4219040, emissiveIntensity: 0.9, transparent: true, opacity: 0.8, roughness: 0.05 });
+      const shelfM = mat(2763312, { metalness: 0.5, roughness: 0.4 });
+      const orbG = new SphereGeometry(0.11, 10, 8);
+      const rows = [];
+      for (let r = 0; r < 10; r++) {
+        const x2 = -22 + r * 5;
+        if (r === 5) continue;
+        const n = 60 * 5;
+        const inst = new InstancedMesh(orbG, orbM, n);
+        const d = new Object3D();
+        let k = 0;
+        for (let s = 0; s < 60 && k < n; s++) for (let h = 0; h < 5 && k < n; h++) {
+          d.position.set(x2, 0.8 + h * 1.4, -4 - s * 1.6 + rnd2(-0.3, 0.3));
+          d.updateMatrix();
+          inst.setMatrixAt(k++, d.matrix);
+        }
+        W2.root.add(inst);
+        box(W2.root, 0.8, 7.2, 96, shelfM, x2, 3.6, -52);
+        for (let h = 0; h < 5; h++) box(W2.root, 1.1, 0.06, 96, shelfM, x2, 0.66 + h * 1.4, -52);
+        B.solid(x2, -52, 1.1, 96, 8);
+        rows.push({ x: x2, inst });
+      }
+      for (let i2 = 0; i2 < 14; i2++) {
+        const l = new PointLight(9087231, 6, 16);
+        l.position.set(rnd2(-20, 20), 6, -4 - i2 * 7);
+        W2.root.add(l);
+      }
+      const tgtZ = -70, tgtX = 2.5;
+      const orb = mesh(W2.root, new SphereGeometry(0.18, 16, 12), new MeshStandardMaterial({ color: 16771232, emissive: 12619840, emissiveIntensity: 1.2, transparent: true, opacity: 0.9 }), tgtX - 2, 2.2, tgtZ);
+      const og = glow(16769184, 1.4, 0.8);
+      og.position.copy(orb.position);
+      W2.root.add(og);
+      let stage = "find", men = [], down = 0;
+      goal("find", "Find row ninety-seven (follow the numbers - deep into the hall)");
+      W2.upd.push((t, dt) => {
+        og.material.opacity = 0.6 + Math.sin(t * 4) * 0.2;
+        if (stage === "find" && near2(tgtX, tgtZ, 5)) {
+          stage = "take";
+          done("find");
+          talk([["R", "He's not here... Sirius isn't here. But look - that glowing one has our names on it!"]], () => goal("take", "Take the glowing prophecy with your names on it"));
+        }
+      });
+      B.thing({ x: tgtX, z: tgtZ, r: 2.4, label: "TAKE THE PROPHECY", raw: true, cond: () => stage === "take", use(p2) {
+        if (p2.seq) return;
+        act(p2, [{ go: [tgtX - 0.8, tgtZ] }, { face: -Math.PI / 2, dur: 0.3 }, { reach: orb.position.clone(), dur: 0.8 }], { end() {
+          W2.root.remove(orb);
+          og.visible = false;
+          done("take");
+          const o2 = new Mesh(new SphereGeometry(0.14, 14, 10), orb.material);
+          holdItem(p2, o2);
+          stage = "trap";
+          for (let i2 = 0; i2 < 8; i2++) {
+            const m = maskMan(tgtX + (i2 % 2 ? -1 : 1) * (3 + i2 * 1.5), tgtZ + rnd2(-6, 6));
+            m.position.x = Math.max(-1.5, Math.min(6.5, m.position.x));
+            men.push({ g: m, hp: 1 });
+          }
+          talk([["narr", "Out of the shadows, all around you, step tall figures in black hoods and silver masks. Death Eaters. It was a trap all along."], ["dark", "Give us the prophecy, children. Hand it over, and nobody gets hurt."], ["S", "Never. When I say NOW - smash the shelves. Ready... NOW!"]], () => {
+            if (!W2.spells.includes("reducto")) learn("reducto");
+            goal("smash", "Cast REDUCTO at the shelves to bring them down on the Death Eaters, then run back to the door!");
+            stage = "smash";
+            addShelfTargets();
+          });
+        } });
+      } });
+      function addShelfTargets() {
+        for (const s of rows) {
+          if (Math.abs(s.x - tgtX) > 9) continue;
+          const t = B.target({ x: s.x, z: tgtZ, y: 3, r: 2, range: 24, spells: ["reducto", "stupefy", "expelliarmus"], onSpell() {
+            t.off = true;
+            sfx("hit");
+            s.inst.visible = false;
+            burst(V(s.x, 3, tgtZ), 11061503, 6);
+            for (let i2 = 0; i2 < 30; i2++) {
+              const o = glow(11061503, 0.4, 0.9);
+              o.position.set(s.x + rnd2(-0.4, 0.4), rnd2(1, 7), tgtZ + rnd2(-8, 8));
+              W2.root.add(o);
+              W2.fx.push({ o, l: 2, t: 0, v: V(rnd2(-2, 2), rnd2(-2, 2), rnd2(-2, 2)), g: 6 });
+            }
+            men.forEach((m) => {
+              if (Math.abs(m.g.position.x - s.x) < 4 && m.hp > 0) {
+                m.hp = 0;
+                m.g.rotation.x = -1.4;
+                down++;
+              }
+            });
+            if (stage === "smash") {
+              stage = "run";
+              done("smash");
+              toast("CRASH! Glass rains down everywhere! RUN - back to the door!");
+              goal("run", "Run back to the door you came in (behind you)");
+            }
+          } });
+        }
+      }
+      W2.upd.push((t, dt) => {
+        for (const m of men) {
+          if (m.hp <= 0) continue;
+          const p2 = W2.players.reduce((a, q) => Math.hypot(q.x - m.g.position.x, q.z - m.g.position.z) < Math.hypot(a.x - m.g.position.x, a.z - m.g.position.z) ? q : a);
+          const dx = p2.x - m.g.position.x, dz2 = p2.z - m.g.position.z, d = Math.hypot(dx, dz2);
+          m.g.rotation.y = Math.atan2(dx, dz2);
+          if (stage === "run" && d > 2) {
+            m.g.position.x += dx / d * dt * 2.2;
+            m.g.position.z += dz2 / d * dt * 2.2;
+          }
+          if (d < 1.4 && !(p2.stun > 0) && stage === "run") {
+            p2.stun = 1;
+            sfx("bad");
+            toast("A Death Eater grabs at your robes - STUN him!");
+          }
+        }
+        if (stage === "run" && W2.players.some((p2) => p2.z > 4)) {
+          stage = "end";
+          done("run");
+          W2.players.forEach((q) => dropItem(q));
+          talk([["narr", "You burst through the door into a strange stone room with an old archway in the middle, and a thin veil fluttering in it. Then green and red light flashes everywhere - the Order of the Phoenix has arrived! Sirius, Lupin, Tonks, Moody..."], ["sirius", "Get behind us, boys! Well done - you were brilliant!"], ["narr", "In the battle, the prophecy falls from your hand and smashes on the stone floor. A pale ghostly figure rises from the pieces and whispers words that nobody can hear over the noise. And then Dumbledore arrives - and the Death Eaters flee."], ["dumb", "It is over. The Minister himself has seen him - the Dark Lord is back. Nobody can deny it any more."]], () => finish());
+        }
+      });
+      W2.dbgStages.trap = () => {
+        stage = "take";
+        W2.things.find((t) => t.label === "TAKE THE PROPHECY").use(W2.players[0]);
+      };
+      W2.spawn = [V(-1, 0, 4), V(1, 0, 4)];
+      W2.spawnFace = Math.PI;
+      W2.hints = ["Walk down the gap between the shelves, deep into the hall.", "After you take the prophecy: Reducto the shelves, then run back."];
+    }
+  };
+  var L50 = {
+    id: "year5end",
+    ch: 8,
+    ico: "\u{1F3C6}",
+    name: "The End of Year Five",
+    sub: "Umbridge is gone - and the world knows the truth",
+    music: "castle",
+    seed: 501,
+    robe: true,
+    intro: [["narr", "Umbridge has been carried off into the Forbidden Forest by an angry herd of centaurs. Dumbledore is Headmaster again. And the Daily Prophet finally prints the truth."]],
+    build(W2, two) {
+      W2.dbgStages = {};
+      sc8().background = new Color(658456);
+      B.hemi(9081024, 2759184, 0.62);
+      W2.cam = { dist: 12, h: 8, yaw: 0, pitch: 0.55, fov: 55 };
+      W2.leash = 18;
+      setBloom(0.8, 0.72);
+      const myH = W2.house || "gryffindor";
+      const { tables } = greatHall({ bright: 1 });
+      const H = HOUSES[myH];
+      tables.forEach((t) => P.banner(t.x, 13, -21.6, 0, H.c, H.ico, 2, 5));
+      tables.forEach(({ k, x: x2 }) => {
+        for (const [s, z] of [[1, -9.5], [-1, -7.5], [1, -3.6], [-1, -1.2], [1, 7.6]]) person({ x: x2 + s * 1.05, z, kind: "student", house: k, mode: "sit", face: s > 0 ? -Math.PI / 2 : Math.PI / 2, h: 0.45, y0: 0, talk: true, lines: ["Did you see Fred and George's fireworks? Best day EVER.", "Umbridge? Gone! Carried off by centaurs!", "Dumbledore's Army forever!"] });
+      });
+      const T = tables.find((t) => t.k === myH);
+      const seat2 = { x: T.x + 1.05, z: 3.2, face: -Math.PI / 2 };
+      let stage = "sit";
+      goal("sit", "Sit down at your table");
+      const mk = glow(16771232, 1.6, 0.7);
+      mk.position.set(seat2.x, 0.9, seat2.z);
+      W2.root.add(mk);
+      B.thing({ x: seat2.x, z: seat2.z, r: 1.6, label: "SIT DOWN", raw: true, cond: () => stage === "sit", use(p2) {
+        if (p2.seq || p2.pose) return;
+        act(p2, benchSteps(p2, seat2), { end() {
+          stage = "coin";
+          done("sit");
+          mk.visible = false;
+          talk([["dumb", "A difficult year. But this year, a group of students taught themselves what the Ministry tried to forbid. They called themselves Dumbledore's Army. I have never been more proud to have my name used."], ["narr", "A golden coin is lying on the table in front of you. A fake Galleon - the secret way the D.A. sends its messages. It is warm, and there are words on it."]], () => {
+            goal("coin", "Look at the D.A. coin");
+            stage = "coinx";
+          });
+        } });
+      } });
+      B.thing({ x: T.x, z: seat2.z + 1.2, r: 2.4, label: "LOOK AT THE D.A. COIN", raw: true, cond: () => stage === "coinx", use() {
+        stage = "end";
+        done("coin");
+        sfx("coin");
+        keepNote("dacoin", "The D.A. coin", '<p>The words on the coin say:</p><p><b>"See you next year, Army."</b></p>', "\u{1FA99}");
+        talk([["narr", "And so ends Year Five. Next year, Dumbledore has a very special job for you - something to do with memories, and a dark secret from long, long ago."]], () => finish());
+      } });
+      W2.spawn = [V(-1, 0, 16), V(1, 0, 16)];
+      W2.spawnFace = Math.PI;
+      W2.hints = ["Sit at your house table."];
+    }
+  };
+
+  // src/levels9.js
+  var sc9 = () => W.scene;
+  var go4 = (x2, z, face, cb) => {
+    setTint(0.05, 0.05, 0.08);
+    setTimeout(() => {
+      W.players.forEach((p2, i2) => {
+        p2.pose = null;
+        p2.seq = null;
+        p2.x = x2 + (i2 ? 0.9 : 0);
+        p2.z = z;
+        p2.y = 0;
+        p2.face = face;
+      });
+      setTint(1, 1, 1);
+      cb && cb();
+    }, 600);
+  };
+  var near3 = (x2, z, r) => W.players.some((p2) => Math.hypot(p2.x - x2, p2.z - z) < r);
+  var L51 = {
+    id: "prince",
+    ch: 9,
+    ico: "\u{1F4D5}",
+    name: "The Half-Blood Prince",
+    sub: "An old Potions book full of secret notes",
+    music: "castle",
+    seed: 511,
+    robe: true,
+    intro: [["narr", 'Your sixth year. The new Potions teacher, Professor Slughorn, has lent you an old, battered textbook. On the first page, in tiny cramped writing: "This book is the property of the Half-Blood Prince."'], ["narr", "And every page is covered in notes. Better ways to do every single potion..."]],
+    build(W2, two) {
+      W2.dbgStages = {};
+      sc9().background = new Color(1053712);
+      B.hemi(13162672, 1712152, 0.8);
+      W2.cam = { dist: 8, h: 6, yaw: 0, pitch: 0.6, fov: 56 };
+      W2.leash = 14;
+      setBloom(0.8, 0.7);
+      B.room({ x: 0, z: 0, w: 16, d: 18, h: 6, floorM: M("flag", { rep: [4, 5] }), wallM: M("stone", { rep: [4, 2] }) });
+      B.light(0, 5, 0, 14217408, 22, 24);
+      for (let i2 = 0; i2 < 6; i2++) {
+        const j = cyl(W2.root, 0.18, 0.18, 0.5, new MeshStandardMaterial({ color: [4235360, 10502240, 4219072][i2 % 3], transparent: true, opacity: 0.7, roughness: 0.1 }), -7.6, 1.4 + i2 % 2 * 1, -6 + i2 * 2.2, 10);
+      }
+      for (let i2 = 0; i2 < 6; i2++) person({ x: -4 + i2 % 3 * 4, z: -3 + Math.floor(i2 / 3) * 4, kind: "student", house: ["ravenclaw", "hufflepuff", "slytherin"][i2 % 3], mode: "stand", face: Math.PI, talk: true, lines: ["My potion is supposed to be lilac. Mine is... green.", "The instructions say stir clockwise. Why is it not working?", "Slughorn is giving a tiny bottle of Felix Felicis to the best potion!"] });
+      const CX = 0, CZ = 1.5;
+      const cau = new Group();
+      cau.position.set(CX, 0, CZ);
+      W2.root.add(cau);
+      cyl(cau, 0.55, 0.45, 0.8, mat(1710618, { metalness: 0.7, roughness: 0.4 }), 0, 0.6, 0, 16);
+      const liq = cyl(cau, 0.5, 0.5, 0.05, new MeshStandardMaterial({ color: 2763306, roughness: 0.1, emissive: 1052688 }), 0, 0.95, 0, 20);
+      const fire = glow(16740384, 1.2, 0.7);
+      fire.position.set(0, 0.15, 0);
+      cau.add(fire);
+      B.solid(CX, CZ, 1.1, 1.1, 1);
+      const STEPS = [["Add the powdered root of asphodel", "add asphodel", 9071258], ["The bean will not cut! The book says: CRUSH it with the flat of the silver knife", "crush the bean", 6970024], ["The book says: stir anti-clockwise SEVEN times...", "stir anti-clockwise", 10128088], ["...then ONE stir clockwise!", "one clockwise stir", 14207216]];
+      let stage = "book", step = 0;
+      goal("book", "Read the notes in the Half-Blood Prince's book");
+      B.thing({ x: CX + 1.2, z: CZ + 1, r: 2, label: "READ THE PRINCE'S NOTES", raw: true, cond: () => stage === "book", use() {
+        panel('<h2>\u{1F4D5} Advanced Potion-Making</h2><p><b>The Draught of Living Death</b></p><p style="opacity:.6;text-decoration:line-through">Cut up the sopophorous bean. Stir clockwise until clear.</p><p style="font-family:cursive;color:#3a2a1a">Crush with flat side of silver dagger - releases juice better than cutting.<br>Add a clockwise stir after every seventh anti-clockwise stir.</p><p style="text-align:right;font-family:cursive">- the Half-Blood Prince</p>');
+        stage = "brew";
+        done("book");
+        goal("brew", "Brew the Draught of Living Death, following the Prince's notes", STEPS.length);
+      } });
+      const ans = [["Cut the bean into slices", "Crush it with the flat of the knife", "Throw it in whole"], ["Clockwise, until it is clear", "Anti-clockwise seven times", "Shake the cauldron"], ["One more anti-clockwise", "One stir clockwise", "Add a bean"]];
+      B.thing({ x: CX, z: CZ, r: 2, label: "WORK ON THE POTION", raw: true, cond: () => stage === "brew", use(p2) {
+        if (p2.seq) return;
+        closePanel();
+        const s = STEPS[step];
+        const next = () => {
+          step++;
+          prog("brew", step);
+          liq.material.color.set(s[2]);
+          liq.material.emissive.set(s[2]).multiplyScalar(0.3);
+          sfx("bubble");
+          sparks(V(CX, 1.2, CZ), s[2], 8);
+          if (step >= STEPS.length) {
+            stage = "end";
+            done("brew");
+            talk([["narr", "A pale, clear lilac. Exactly like the picture in the book. All around you, the other cauldrons are bubbling green and brown."], ["narr", "Professor Slughorn peers into your cauldron... and gives a little shriek of delight."], ["narr", "He pulls out a tiny golden bottle, sparkling like liquid gold. Felix Felicis - liquid luck. One sip, and for a whole day, everything you try will go right."]], () => {
+              giveItem("felix", "Felix Felicis", "\u2728", "Liquid luck! For a special day.");
+              finish();
+            });
+          }
+        };
+        const doStep = () => act(p2, [{ go: [CX + 0.9, CZ + 0.6] }, { face: Math.atan2(CX - p2.x, CZ - p2.z), dur: 0.2 }, { reach: V(CX, 1.05, CZ), dur: 1.1 }], { end: next });
+        if (step === 0) doStep();
+        else choice("The potion", s[0], ans[step - 1], (i2) => {
+          if (i2 === 1) doStep();
+          else {
+            sfx("bad");
+            liq.material.color.set(3828266);
+            toast("That is what the textbook says... but the Prince knows better! Check the notes again.");
+            setTimeout(() => liq.material.color.set(STEPS[step - 1][2]), 1200);
+          }
+        });
+      } });
+      W2.spawn = [V(-1, 0, 4.5), V(1, 0, 4.5)];
+      W2.spawnFace = Math.PI;
+      W2.hints = ["Read the notes in the book by your cauldron (E)."];
+    }
+  };
+  var L52 = {
+    id: "pensieve",
+    ch: 9,
+    ico: "\u{1F300}",
+    name: "The Pensieve",
+    sub: "Dive into a memory, a long long time ago",
+    music: "mystery",
+    seed: 521,
+    robe: true,
+    intro: [["dumb", "Tonight, I would like to take you on a journey, into a memory. In this stone basin - the Pensieve - we can watch things that happened many years ago. Simply lower your face into it."], ["dumb", "This memory is mine. It is the day I first met a boy called Tom Riddle... who grew up to be Lord Voldemort."]],
+    build(W2, two) {
+      W2.dbgStages = {};
+      sc9().background = new Color(921632);
+      B.hemi(12108016, 2760752, 0.75);
+      W2.cam = { dist: 8, h: 6, yaw: 0, pitch: 0.55, fov: 56 };
+      W2.leash = 16;
+      setBloom(1, 0.66);
+      B.room({ x: 0, z: 0, w: 14, d: 14, h: 7, floorM: M("marble", { rep: [4, 4] }), wallM: M("stone", { rep: [4, 2] }) });
+      B.light(0, 6, 0, 16769200, 18, 20);
+      for (let i2 = 0; i2 < 12; i2++) {
+        const a = i2 / 12 * TAU;
+        const pt = box(W2.root, 1.2, 1.6, 0.1, mat([6965802, 4864554][i2 % 2]), Math.cos(a) * 6.9, 3.4, Math.sin(a) * 6.9);
+        pt.rotation.y = -a + Math.PI / 2;
+      }
+      const pen = new Group();
+      pen.position.set(0, 0, -2);
+      W2.root.add(pen);
+      cyl(pen, 0.5, 0.7, 1, mat(9079440, { roughness: 0.6 }), 0, 0.5, 0, 14);
+      cyl(pen, 1, 0.6, 0.35, mat(10132128, { roughness: 0.5 }), 0, 1.15, 0, 24);
+      const mem = cyl(pen, 0.92, 0.92, 0.04, new MeshStandardMaterial({ color: 14215423, emissive: 8425664, emissiveIntensity: 0.9, metalness: 0.3, roughness: 0.05 }), 0, 1.3, 0, 32);
+      B.solid(0, -2, 1.6, 1.6, 1.3);
+      W2.upd.push((t) => {
+        mem.rotation.y = t * 0.6;
+        mem.material.emissiveIntensity = 0.8 + Math.sin(t * 2) * 0.2;
+      });
+      let stage = "dive", found = 0;
+      goal("dive", "Lower your face into the Pensieve");
+      B.thing({ x: 0, z: -2, r: 2, label: "LOOK INTO THE PENSIEVE", raw: true, cond: () => stage === "dive", use(p2) {
+        if (p2.seq) return;
+        act(p2, [{ go: [0, -0.6] }, { face: Math.PI, dur: 0.2 }, { anim: p2.acts.kneeldown ? "kneeldown" : null, dur: 0.8 }], { end() {
+          stage = "fall";
+          done("dive");
+          sfx("magic");
+          let k = 0;
+          const f = (t, dt) => {
+            k += dt;
+            W2.cam.yaw = (W2.cam.yaw || 0) + dt * 3;
+            setTint(1 + k * 0.5, 1 + k * 0.5, 1 + k * 0.7);
+            if (k > 1.6) {
+              W2.upd.splice(W2.upd.indexOf(f), 1);
+              W2.cam.yaw = 0;
+              memory2();
+            }
+          };
+          W2.upd.push(f);
+        } });
+      } });
+      const MX = 80;
+      function memory2() {
+        go4(MX, 6, Math.PI, () => {
+          setTint(0.85, 0.9, 1.1);
+          setBloom(1.2, 0.6);
+          sc9().background = new Color(11055296);
+          sc9().fog = new Fog(11055296, 6, 30);
+          B.room({ x: MX, z: 0, w: 8, d: 12, h: 4, floorM: M("wood", { rep: [2, 3] }), wallM: new MeshStandardMaterial({ color: 12104872, roughness: 1 }) });
+          B.light(MX, 3.5, 0, 15790335, 12, 14);
+          P.table(MX - 2.5, -3, 1.2, 0.8, 0.8, mat(8022618));
+          box(W2.root, 1, 0.5, 2, mat(10129544), MX + 2.8, 0.25, -3.5);
+          box(W2.root, 0.9, 0.1, 1.8, mat(15262940), MX + 2.8, 0.55, -3.5);
+          const wd = box(W2.root, 1.4, 1.9, 0.6, mat(6969930), MX + 3.2, 0.95, 2);
+          B.solid(MX + 3.2, 2, 1.4, 0.6, 1.9);
+          const clues = [{ x: MX + 3.2, z: 1.6, lab: "LOOK INSIDE THE WARDROBE", t: "A small cardboard box, rattling. Inside: a yo-yo, a silver thimble, a tarnished mouth organ. None of them belong to him. He stole them from the other children." }, { x: MX - 2.5, z: -2.4, lab: "LOOK AT THE DESK", t: 'Scratched into the wood: "T.M.R." Tom Marvolo Riddle. He wants everyone to know his name.' }, { x: MX + 2.8, z: -2.4, lab: "LOOK UNDER THE BED", t: `A dead rabbit's collar... and a note from the orphanage: "Billy Stubbs' rabbit found hanging from the rafters. Tom says he was nowhere near it."` }];
+          clues.forEach((c) => {
+            const g = glow(14739711, 1.2, 0.6);
+            g.position.set(c.x, 0.8, c.z);
+            W2.root.add(g);
+            B.thing({ x: c.x, z: c.z, r: 1.6, label: c.lab, raw: true, cond: () => stage === "clues" && !c.seen, use() {
+              c.seen = true;
+              g.visible = false;
+              found++;
+              prog("clues", found);
+              sfx("pick");
+              panel("<h2>\u{1F50D} A clue</h2><p>" + c.t + "</p>");
+              if (found >= 3) {
+                stage = "end";
+                setTimeout(() => {
+                  closePanel();
+                  done("clues");
+                  talk([["narr", "Young Dumbledore's voice drifts through the room. And a cold, quiet boy's voice answers - polite, but with nothing kind in it at all."], ["riddle", "I can make things move without touching them. I can make animals do what I want. I can make bad things happen to people who are mean to me. I knew I was different. I knew I was special."], ["dumb", "Even then, he collected trophies. He wanted to be special, to be remembered forever... Hold on to that thought, boys. It will matter more than you know."], ["narr", "The memory swirls away into silver mist, and you are standing in Dumbledore's office again."]], () => finish());
+                }, 2600);
+              }
+            } });
+          });
+          stage = "clues";
+          talk([["narr", "You land with a soft bump in a bare grey room. Everything looks old-fashioned and silvery, like an old photograph. This is a memory - nobody here can see you."], ["dumb", "Look around, while I talk to the boy. Find out what kind of child Tom Riddle was."]], () => goal("clues", "Find 3 clues about young Tom Riddle", 3));
+        });
+      }
+      W2.dbgStages.mem = () => {
+        stage = "fall";
+        memory2();
+      };
+      W2.spawn = [V(-1, 0, 4), V(1, 0, 4)];
+      W2.spawnFace = Math.PI;
+      W2.hints = ["Walk up to the glowing stone basin."];
+    }
+  };
+  var L53 = {
+    id: "keeper",
+    ch: 9,
+    ico: "\u{1F945}",
+    name: "Keeper!",
+    sub: "Guard the hoops in the big match",
+    music: "adventure",
+    seed: 531,
+    robe: true,
+    intro: [["narr", "The Gryffindor team needs a new Keeper, and you both made the team! Today is the big match against Slytherin. Your job: guard the three golden hoops. Do not let the Quaffle through!"]],
+    build(W2, two) {
+      W2.dbgStages = {};
+      sc9().background = new Color(9091304);
+      sc9().fog = new Fog(11061480, 80, 300);
+      B.sky(3832016, 12376304, 8953952, false);
+      B.hemi(14675967, 5929530, 0.95);
+      B.sun(V(40, 80, 30), 16774364, 2.2, { size: 70 });
+      W2.sunDir = V(40, 80, 30);
+      setBloom(0.4, 0.9);
+      const gr = mesh(W2.root, new CircleGeometry(160, 48), M("grass", { rep: [40, 40] }), 0, 0, 0, 0, false);
+      gr.rotation.x = -Math.PI / 2;
+      stadium();
+      const hoops = [];
+      for (let k = -1; k <= 1; k++) {
+        const x2 = k * 7, z = -70, h = k ? 14 : 18;
+        cyl(W2.root, 0.25, 0.3, h, mat(14200896, { metalness: 0.8, roughness: 0.3 }), x2, h / 2, z, 10);
+        mesh(W2.root, new TorusGeometry(2.2, 0.25, 10, 32), mat(14200896, { metalness: 0.85, roughness: 0.25 }), x2, h + 2.2, z);
+        hoops.push({ x: x2, y: h + 2.2, z });
+      }
+      W2.mode = "fly";
+      W2.broom = true;
+      W2.split = two;
+      W2.cam = { dist: 8, h: 3, yaw: Math.PI, pitch: 0.15, fov: 62, follow: true };
+      const KF = (p2, I, dt) => {
+        if (!p2.br) {
+          p2.br = P.broom(W2.root, 0, 0, 0);
+        }
+        p2.x = Math.max(-12, Math.min(12, p2.x - I.x * 9 * dt));
+        p2.y = Math.max(10, Math.min(24, p2.y + ((I.jump ? 1 : 0) - (I.crouch ? 1 : 0) + (I.y || 0)) * 8 * dt));
+        p2.z = -64;
+        p2.face = 0;
+        p2.br.position.set(p2.x, p2.y + 0.75, p2.z);
+        p2.br.rotation.set(0, p2.face + Math.PI / 2, 0);
+        p2.br.scale.setScalar(1.5);
+        play(p2, p2.acts.fly ? "fly" : "air");
+      };
+      W2.upd.push(() => W2.players.forEach((p2, i2) => {
+        if (!p2.fly) {
+          p2.fly = KF;
+          p2.y = 15;
+        }
+      }));
+      const chasers = [];
+      for (let i2 = 0; i2 < 3; i2++) {
+        const r = new Group();
+        const m = mat(1731130, { roughness: 0.6 });
+        mesh(r, new CapsuleGeometry(0.3, 0.8, 4, 8), m, 0, 0.9, 0);
+        mesh(r, new SphereGeometry(0.22, 10, 8), mat(15255720), 0, 1.7, 0);
+        const br = cyl(r, 0.04, 0.04, 2, mat(6965802), 0, 0.55, 0, 6);
+        br.rotation.x = Math.PI / 2;
+        r.scale.setScalar(1.5);
+        W2.root.add(r);
+        chasers.push(r);
+      }
+      const q = mesh(W2.root, new SphereGeometry(0.45, 16, 12), mat(12073514, { roughness: 0.7 }), 0, 15, -30);
+      const qv = V();
+      let stage = "play", saves = 0, goals = 0, shotT = 3, flying = false;
+      goal("save", "Save 6 shots! Move in front of the Quaffle (left/right, jump/crouch for up/down)", 6);
+      W2.upd.push((t, dt) => {
+        chasers.forEach((c, i2) => {
+          const a = t * 0.6 + i2 * 2.1;
+          c.position.set(Math.sin(a) * 14, 14 + Math.sin(a * 1.7) * 4, -40 + Math.cos(a) * 8);
+          c.rotation.y = Math.PI;
+        });
+        if (stage !== "play") return;
+        if (!flying) {
+          const c = chasers[Math.floor(t / 4) % 3];
+          q.position.copy(c.position).add(V(0, 1.8, 0));
+          shotT -= dt;
+          if (shotT <= 0) {
+            const h = hoops[Math.floor(Math.random() * 3)];
+            const tgt = V(h.x + rnd2(-1, 1), h.y + rnd2(-1, 1), h.z);
+            qv.copy(tgt).sub(q.position).normalize().multiplyScalar(19);
+            flying = true;
+            sfx("whoosh");
+            toast("\u26A0\uFE0F SHOT!");
+          }
+        } else {
+          q.position.addScaledVector(qv, dt);
+          for (const p2 of W2.players) {
+            if (q.position.distanceTo(V(p2.x, p2.y + 1, p2.z)) < 2.6) {
+              flying = false;
+              saves++;
+              prog("save", saves);
+              sfx("cheer");
+              burst(q.position.clone(), 16769120, 2);
+              toast("\u{1F9E4} SAVED! (" + saves + "/6)");
+              shotT = 2.6;
+              break;
+            }
+          }
+          if (flying && q.position.z < -70.5) {
+            flying = false;
+            shotT = 2.6;
+            const thru = hoops.some((h) => Math.hypot(q.position.x - h.x, q.position.y - h.y) < 2.4);
+            if (thru) {
+              goals++;
+              sfx("bad");
+              toast("GOAL to Slytherin... (" + goals + ") - get in front of it!");
+            } else toast("Missed the hoops!");
+          }
+        }
+        if (saves >= 6) {
+          stage = "end";
+          done("save");
+          talk([["narr", 'The Gryffindor stands go absolutely wild. They are singing a new song about you: "Weasley is our King" has a new rival - "Our Keepers Never Miss"!'], ["narr", "Gryffindor win the match, and the party in the common room lasts until well after midnight."]], () => {
+            W2.players.forEach((p2) => {
+              if (p2.br) {
+                W2.root.remove(p2.br);
+                p2.br = null;
+              }
+              p2.fly = null;
+            });
+            W2.mode = "walk";
+            finish();
+          });
+        }
+      });
+      W2.dbgSave = () => {
+        saves = 6;
+      };
+      W2.spawn = [V(-3.5, 0, -64), V(3.5, 0, -64)];
+      W2.spawnFace = 0;
+      W2.hints = ["Move left and right (and up with jump, down with crouch) to block the Quaffle."];
+    }
+  };
+  var L54 = {
+    id: "felix",
+    ch: 9,
+    ico: "\u2728",
+    name: "Liquid Luck",
+    sub: "One sip of Felix Felicis... and everything goes right",
+    music: "adventure",
+    seed: 541,
+    robe: true,
+    intro: [["dumb", "There is one memory I need, and only Professor Slughorn has it. The true memory of what he told young Tom Riddle about something called a Horcrux. He is ashamed of it, and he has hidden it away."], ["R", "We have the Felix Felicis. If anything can get that memory out of him... it is liquid luck."]],
+    build(W2, two) {
+      W2.dbgStages = {};
+      sc9().background = new Color(1714746);
+      sc9().fog = new Fog(1714746, 30, 140);
+      const SKY = B.sky(3824272, 15773824, 4872762, false);
+      B.hemi(16771280, 3820074, 0.95);
+      B.sun(V(-60, 18, -20), 16756848, 1.8, { size: 70 });
+      W2.sunDir = V(-60, 18, -20);
+      setBloom(0.6, 0.8);
+      W2.cam = { dist: 10, h: 6, yaw: 0, pitch: 0.5, fov: 55 };
+      W2.leash = 28;
+      const gr = mesh(W2.root, new PlaneGeometry(220, 220), M("grass", { rep: [44, 44] }), 0, 0, 0, 0, false);
+      gr.rotation.x = -Math.PI / 2;
+      for (let i2 = 0; i2 < 30; i2++) P.tree(rnd2(-90, -30), rnd2(-70, 40), rnd2(1.4, 2.2), 2771498);
+      const hut = B.group(-10, 0, -20);
+      cyl(hut, 3, 3, 3.4, mat(8022616, { roughness: 1 }), 0, 1.7, 0, 14);
+      mesh(hut, new ConeGeometry(3.6, 2.6, 14), mat(4864554), 0, 4.7, 0);
+      B.solid(-10, -20, 6, 6, 4);
+      const gh = new Group();
+      gh.position.set(14, 0, -4);
+      W2.root.add(gh);
+      box(gh, 8, 3, 5, new MeshStandardMaterial({ color: 13166808, transparent: true, opacity: 0.35, roughness: 0.05 }), 0, 1.5, 0);
+      B.solid(14, -4, 8, 5, 3);
+      const sl = person({ x: 13, z: 1, kind: "professor", mode: "stand", face: Math.PI, talk: false });
+      let stage = "drink", lucky = 0;
+      goal("drink", "Take one sip of Felix Felicis");
+      B.thing({ x: 0, z: 8, r: 30, label: "DRINK THE FELIX FELICIS", raw: true, cond: () => stage === "drink", use(p2) {
+        if (p2.seq) return;
+        act(p2, [{ anim: p2.acts.drink ? "drink" : null, dur: 1 }], { end() {
+          stage = "feel";
+          done("drink");
+          sfx("magic");
+          setTint(1.15, 1.1, 0.9);
+          setBloom(1, 0.6);
+          talk([["S", "Oh. Oh, that is... I feel amazing. I feel like I can do anything!"], ["R", "Where should we go?"], ["S", "Hagrid's. I have got a really good feeling about going down to Hagrid's hut. Do not ask me why."]], () => {
+            goal("feel", "Follow your lucky feeling: walk to Hagrid's hut (any way you like - everything goes right!)");
+            stage = "walk";
+          });
+        } });
+      } });
+      const events = [[-2, 0, "You trip over a root... and land right on a lost Galleon! Lucky!"], [-5, -8, "Professor Slughorn is out in the greenhouses, picking rare plants. What luck - he is right on your way!"], [-8, -14, "A huge hairy spider scuttles out of the trees - and runs straight past you."]];
+      W2.upd.push(() => {
+        if (stage === "walk") {
+          events.forEach((e) => {
+            if (!e.done && near3(e[0], e[1], 5)) {
+              e.done = true;
+              lucky++;
+              sfx("coin");
+              toast("\u2728 " + e[2]);
+            }
+          });
+          if (near3(-10, -15, 5)) {
+            stage = "talk";
+            done("feel");
+            talk([["narr", "Professor Slughorn has followed you down to Hagrid's hut - and before he knows it, he is sitting by Hagrid's fire with a mug of mead, telling stories and laughing."], ["narr", "When Hagrid nods off, you know exactly what to say. The words just come."]], () => {
+              goal("ask", "Ask Slughorn for the memory");
+              stage = "ask";
+            });
+          }
+        }
+      });
+      B.thing({ x: -10, z: -16, r: 3, label: "ASK SLUGHORN FOR THE MEMORY", raw: true, cond: () => stage === "ask", use() {
+        choice("What do you say?", "Felix whispers to you. Which is the right thing to say?", ["Please, Professor. You are the only one who can help us stop him.", "Give it to us or we will tell everyone!", "Never mind, it does not matter."], (i2) => {
+          if (i2 !== 0) {
+            toast("Felix nudges you... that is not quite it. Try again.");
+            return;
+          }
+          stage = "end";
+          done("ask");
+          talk([["narr", "For a long moment, Slughorn says nothing. Then, with shaking hands, he pulls out his wand and draws a long silver thread from his temple. He drops it into a little bottle, and gives it to you."], ["narr", "The true memory. Tom Riddle asking about Horcruxes: objects that hide a piece of a dark wizard's soul... so that he can never truly die."], ["dumb", "Seven pieces. Which means there are Horcruxes still out there to find. And I believe I know where one of them is hidden."]], () => {
+            setTint(1, 1, 1);
+            finish();
+          });
+        });
+      } });
+      W2.dbgStages.ask = () => {
+        stage = "ask";
+        W2.players.forEach((p2) => {
+          p2.x = -10;
+          p2.z = -14;
+        });
+      };
+      W2.spawn = [V(-1, 0, 10), V(1, 0, 10)];
+      W2.spawnFace = Math.PI;
+      W2.hints = ["Use E to drink the Felix Felicis, then head for Hagrid's hut."];
+    }
+  };
+  function inferius() {
+    const g = new Group();
+    const m = mat(12107960, { roughness: 0.8 });
+    mesh(g, new CapsuleGeometry(0.2, 0.8, 4, 8), m, 0, 0.6, 0);
+    mesh(g, new SphereGeometry(0.18, 10, 8), m, 0, 1.3, 0);
+    for (const s of [-1, 1]) {
+      const a = cyl(g, 0.04, 0.03, 0.8, m, s * 0.25, 1, 0.25, 5);
+      a.rotation.x = -1.1;
+    }
+    for (const s of [-1, 1]) mesh(g, new SphereGeometry(0.035, 6, 5), new MeshBasicMaterial({ color: 13693183 }), s * 0.07, 1.33, 0.15);
+    return g;
+  }
+  var L55 = {
+    id: "cave",
+    ch: 9,
+    ico: "\u{1F30A}",
+    name: "The Cave",
+    sub: "A dark lake, a green potion, and a locket",
+    music: "boss",
+    seed: 551,
+    robe: true,
+    intro: [["narr", "A night of wind and waves. Dumbledore Apparates you to a tall black cliff by the sea. Somewhere inside is a cave - and in the cave, one of Voldemort's Horcruxes."], ["dumb", "Stay close to me, both of you. Whatever happens, whatever I say... you must make me drink every drop of the potion. Promise me."]],
+    build(W2, two) {
+      W2.dbgStages = {};
+      sc9().background = new Color(329740);
+      sc9().fog = new Fog(528410, 10, 70);
+      B.hemi(9085128, 1054744, 1.2);
+      B.light(0, 6, -10, 8429760, 10, 40);
+      W2.cam = { dist: 8, h: 5, yaw: 0, pitch: 0.5, fov: 58 };
+      W2.leash = 14;
+      setBloom(1.1, 0.58);
+      const rock2 = mat(2764340, { roughness: 1 });
+      const fl2 = mesh(W2.root, new PlaneGeometry(60, 10), rock2, 0, 0, 16, 0, false);
+      fl2.rotation.x = -Math.PI / 2;
+      for (let i2 = 0; i2 < 30; i2++) {
+        const r = mesh(W2.root, new DodecahedronGeometry(rnd2(2, 5), 0), rock2, rnd2(-30, 30), rnd2(0, 8), rnd2(-45, -48));
+        r.scale.y = rnd2(1, 2);
+      }
+      for (let i2 = 0; i2 < 20; i2++) for (const s of [-1, 1]) mesh(W2.root, new DodecahedronGeometry(rnd2(2, 4), 0), rock2, s * rnd2(22, 28), rnd2(0, 6), rnd2(-40, 20));
+      const lake = mesh(W2.root, new PlaneGeometry(50, 60), new MeshStandardMaterial({ color: 132616, metalness: 0.8, roughness: 0.05 }), 0, -0.05, -18, 0, false);
+      lake.rotation.x = -Math.PI / 2;
+      const isl = cyl(W2.root, 4, 5, 1, rock2, 0, 0.3, -30, 16);
+      const bas = new Group();
+      bas.position.set(0, 0.8, -30);
+      W2.root.add(bas);
+      cyl(bas, 0.4, 0.5, 1, mat(6974064), 0, 0.5, 0, 12);
+      cyl(bas, 0.9, 0.5, 0.4, mat(6974064), 0, 1.2, 0, 20);
+      const pot = cyl(bas, 0.82, 0.82, 0.04, new MeshStandardMaterial({ color: 3211120, emissive: 2138176, emissiveIntensity: 1.4, transparent: true, opacity: 0.9 }), 0, 1.35, 0, 24);
+      const pl = new PointLight(3211120, 14, 18);
+      pl.position.set(0, 2.4, 0);
+      bas.add(pl);
+      const boat = new Group();
+      boat.position.set(0, 0, 10);
+      W2.root.add(boat);
+      box(boat, 1.4, 0.4, 3.4, mat(3820090, { roughness: 0.8 }), 0, 0.2, 0);
+      const bg = glow(8454032, 1.4, 0.5);
+      bg.position.set(0, 0.5, 0);
+      boat.add(bg);
+      let stage = "boat", sips = 0, inf = [], fireRing = null;
+      goal("boat", "Find the hidden boat (cast LUMOS to see in the dark)");
+      B.thing({ x: 0, z: 10.5, r: 2.4, label: "CLIMB INTO THE BOAT", raw: true, cond: () => stage === "boat", use() {
+        stage = "row";
+        done("boat");
+        W2.players.forEach((p2, i2) => {
+          p2.x = i2 ? 0.4 : -0.4;
+          p2.z = 10.5;
+        });
+        let k = 0;
+        const f = (t, dt) => {
+          k += dt * 0.12;
+          const z = 10 - k * 38;
+          boat.position.z = z;
+          W2.players.forEach((p2, i2) => {
+            p2.x = i2 ? 0.4 : -0.4;
+            p2.z = z + (i2 ? 0.6 : -0.6);
+            p2.y = 0.3;
+          });
+          if (k >= 1) {
+            W2.upd.splice(W2.upd.indexOf(f), 1);
+            W2.players.forEach((p2, i2) => {
+              p2.y = 0.8;
+              p2.z = -26;
+              p2.x = i2 ? 0.9 : -0.9;
+            });
+            stage = "drinkx";
+            talk([["narr", "The boat glides by itself across the black water. You look over the side... and wish you had not. There are pale shapes floating under the surface. Hundreds of them. Do not touch the water."], ["dumb", "The potion cannot be poured, or scooped away, or touched. It must be drunk. Use this goblet, and make me drink it all - even if I beg you to stop."]], () => goal("give", "Give Dumbledore the potion: fill the goblet 4 times", 4));
+          }
+        };
+        W2.upd.push(f);
+      } });
+      B.thing({ x: 0, z: -29, r: 2.4, label: "FILL THE GOBLET", raw: true, cond: () => stage === "drinkx", use(p2) {
+        if (p2.seq) return;
+        act(p2, [{ go: [0.8, -28.6] }, { reach: V(0, 2.1, -30), dur: 0.9 }], { end() {
+          sips++;
+          prog("give", sips);
+          pot.scale.setScalar(Math.max(0.1, 1 - sips * 0.22));
+          pot.position.y = 1.35 - sips * 0.08;
+          sfx("bubble");
+          const lines = [["dumb", "...Don't make me... I don't want to..."], ["dumb", "It is all my fault... please make it stop..."], ["S", "You told us! You said we had to! Just one more!"], ["dumb", "...Water..."]];
+          talk([lines[sips - 1]], () => {
+            if (sips >= 4) {
+              stage = "locket";
+              done("give");
+              pot.visible = false;
+              pl.intensity = 0;
+              goal("locket", "Take the locket from the empty basin");
+            }
+          });
+        } });
+      } });
+      B.thing({ x: 0, z: -29, r: 2.4, label: "TAKE THE LOCKET", raw: true, cond: () => stage === "locket", use(p2) {
+        stage = "inferi";
+        done("locket");
+        const lk = new Group();
+        mesh(lk, new TorusGeometry(0.12, 0.04, 6, 12), mat(14200896, { metalness: 0.9, roughness: 0.2 }), 0, 0, 0);
+        holdItem(p2, lk);
+        talk([["dumb", "Water... please..."], ["R", "Aguamenti! ... Wait - it vanishes every time! There is only the lake..."], ["narr", "You kneel by the black water and dip the goblet in. The moment it touches the surface, a white, slimy hand closes around your wrist."]], () => {
+          for (let i2 = 0; i2 < 14; i2++) {
+            const g = inferius();
+            const a = i2 / 14 * TAU;
+            g.position.set(Math.cos(a) * 6, -0.5, -30 + Math.sin(a) * 6);
+            W2.root.add(g);
+            inf.push({ g, a, stun: 0 });
+          }
+          if (!W2.spells.includes("incendio")) learn("incendio");
+          goal("fire", "The Inferi are climbing out of the lake! Cast INCENDIO to keep them back (fire scares them) - 3 times");
+          stage = "fire";
+        });
+      } });
+      let fires = 0;
+      W2.upd.push((t, dt) => {
+        for (const o of inf) {
+          if (o.stun > 0) {
+            o.stun -= dt;
+            o.g.position.x += (Math.cos(o.a) * 8 - o.g.position.x) * dt;
+            o.g.position.z += (-30 + Math.sin(o.a) * 8 - o.g.position.z) * dt;
+            continue;
+          }
+          const p2 = W2.players[Math.floor(o.a * 3) % W2.players.length];
+          o.g.position.y = Math.min(0.8, o.g.position.y + dt * 0.4);
+          const dx = p2.x - o.g.position.x, dz2 = p2.z - o.g.position.z, d = Math.hypot(dx, dz2);
+          o.g.rotation.y = Math.atan2(dx, dz2);
+          if (d > 1.2) {
+            o.g.position.x += dx / d * dt * 0.7;
+            o.g.position.z += dz2 / d * dt * 0.7;
+          } else if (Math.random() < dt * 0.8 && stage === "fire") {
+            p2.stun = 0.8;
+            toast("Cold hands grab at you! Cast INCENDIO!");
+          }
+        }
+      });
+      W2.onCast = (p2, id) => {
+        if (stage === "fire" && id === "incendio") {
+          fires++;
+          prog("fire", fires);
+          sfx("magic");
+          const r = new Mesh(new TorusGeometry(3.4, 0.4, 8, 40), new MeshBasicMaterial({ color: 16744496, transparent: true, opacity: 0.85, blending: AdditiveBlending, depthWrite: false }));
+          r.rotation.x = Math.PI / 2;
+          r.position.set(0, 0.9, -30);
+          W2.root.add(r);
+          let k = 0;
+          const f = (t, dt) => {
+            k += dt;
+            r.scale.setScalar(1 + k * 0.8);
+            r.material.opacity = Math.max(0, 0.85 - k * 0.3);
+            if (k > 3) {
+              W2.upd.splice(W2.upd.indexOf(f), 1);
+              W2.root.remove(r);
+            }
+          };
+          W2.upd.push(f);
+          inf.forEach((o) => o.stun = 3);
+          if (fires >= 3) {
+            stage = "end";
+            done("fire");
+            talk([["narr", "And then - a roaring ring of golden fire bursts out around the island. It is Dumbledore, on his feet again, wand held high. The Inferi sink back into the black water."], ["dumb", "Back to the boat... quickly now. We must get back to Hogwarts. Tonight, I fear, Hogwarts needs us."]], () => {
+              W2.players.forEach((q) => dropItem(q));
+              finish();
+            });
+          }
+          return false;
+        }
+      };
+      W2.dbgStages.drink = () => {
+        W2.things.find((t) => t.label === "CLIMB INTO THE BOAT").use();
+      };
+      W2.dbgStages.fire = () => {
+        stage = "locket";
+        W2.things.find((t) => t.label === "TAKE THE LOCKET").use(W2.players[0]);
+      };
+      W2.spawn = [V(-1, 0, 16), V(1, 0, 16)];
+      W2.spawnFace = Math.PI;
+      W2.hints = ["The boat glows faintly near the edge of the water."];
+    }
+  };
+  function maskMan2(x2, z) {
+    const g = new Group();
+    g.position.set(x2, 0, z);
+    W.root.add(g);
+    const cl = mat(921106, { roughness: 0.9 });
+    mesh(g, new ConeGeometry(0.55, 1.9, 12), cl, 0, 0.95, 0);
+    mesh(g, new SphereGeometry(0.24, 12, 10), cl, 0, 2.05, 0);
+    const mk = mesh(g, new SphereGeometry(0.2, 12, 10, 0, TAU, 0, Math.PI * 0.55), mat(14211288, { metalness: 0.8, roughness: 0.2 }), 0, 2.06, 0.08);
+    mk.rotation.x = Math.PI / 2;
+    return g;
+  }
+  var L56 = {
+    id: "tower",
+    ch: 9,
+    ico: "\u26A1",
+    name: "The Lightning-Struck Tower",
+    sub: "Death Eaters in Hogwarts - and the saddest night of all",
+    music: "boss",
+    seed: 561,
+    robe: true,
+    intro: [["narr", "You land back at Hogwarts... and above the Astronomy Tower hangs a green skull of light. The Dark Mark. Death Eaters have got into the castle."], ["dumb", "Go. Find the others. Defend the school. I must go up the tower. Do not follow me - that is the last thing I will ever ask of you."]],
+    build(W2, two) {
+      W2.dbgStages = {};
+      sc9().background = new Color(658456);
+      B.hemi(9081024, 1709080, 0.85);
+      W2.cam = { dist: 9, h: 6, yaw: 0, pitch: 0.5, fov: 56 };
+      W2.leash = 16;
+      setBloom(1, 0.6);
+      B.room({ x: 0, z: -10, w: 10, d: 44, h: 7, floorM: M("flag", { rep: [3, 12] }), wallM: M("stone", { rep: [12, 2] }) });
+      for (let i2 = 0; i2 < 6; i2++) B.light(0, 6, 8 - i2 * 7, 16763024, 10, 14);
+      const men = [];
+      for (let i2 = 0; i2 < 6; i2++) {
+        const m = maskMan2(rnd2(-3, 3), -6 - i2 * 5);
+        const o = { g: m, hp: 1 };
+        o.t = B.target({ x: m.position.x, z: m.position.z, y: 1.6, r: 0.9, range: 20, spells: ["stupefy", "expelliarmus", "immobulus", "reducto"], onSpell() {
+          if (o.hp <= 0) return;
+          o.hp = 0;
+          o.t.off = true;
+          sfx("hit");
+          m.rotation.x = -1.4;
+          m.position.y = 0.2;
+          down++;
+          prog("fight", down);
+          if (down >= 6) after();
+        } });
+        men.push(o);
+      }
+      let stage = "fight", down = 0;
+      goal("fight", "Stun the Death Eaters in the corridor!", 6);
+      W2.upd.push((t, dt) => {
+        for (const o of men) {
+          if (o.hp <= 0) continue;
+          const p2 = W2.players[0];
+          const dx = p2.x - o.g.position.x, dz2 = p2.z - o.g.position.z, d = Math.hypot(dx, dz2);
+          o.g.rotation.y = Math.atan2(dx, dz2);
+          if (d < 14 && d > 3) {
+            o.g.position.x += dx / d * dt * 0.9;
+            o.g.position.z += dz2 / d * dt * 0.9;
+          }
+          o.t.x = o.g.position.x;
+          o.t.z = o.g.position.z;
+          if (d < 10 && Math.random() < dt * 0.5) {
+            const pr = glow(6356832, 0.6, 1);
+            pr.position.copy(o.g.position).add(V(0, 1.6, 0));
+            W2.root.add(pr);
+            const v = V(dx, 0, dz2).normalize().multiplyScalar(12);
+            W2.fx.push({ o: pr, l: 1.2, t: 0, v, u(f) {
+              const q = W2.players.find((q2) => q2.shield <= 0 && pr.position.distanceTo(V(q2.x, 1.6, q2.z)) < 0.8);
+              if (q) {
+                q.stun = 1;
+                f.t = f.l;
+                toast("Hit! Use PROTEGO to block, or keep moving!");
+              }
+            } });
+          }
+        }
+      });
+      function after() {
+        stage = "quiet";
+        done("fight");
+        talk([["narr", "The last Death Eater falls. The corridor is suddenly very quiet. Far above, at the top of the tower, there is a flash of green light..."], ["narr", "... and then, silence."], ["narr", "Later, everyone gathers in the grounds below the tower. Nobody speaks. Professor McGonagall raises her wand, and a small light glows at its tip. Then another student does the same. And another."]], () => {
+          goal("lumos", "Raise your wand: cast LUMOS");
+          stage = "lumos";
+        });
+      }
+      W2.onCast = (p2, id) => {
+        if (stage === "lumos" && id === "lumos") {
+          stage = "end";
+          done("lumos");
+          setTimeout(() => {
+            sc9().background = new Color(131850);
+            for (let i2 = 0; i2 < 60; i2++) {
+              const l = glow(16774352, 0.5, 0.9);
+              l.position.set(rnd2(-4, 4), 1.8 + rnd2(0, 0.3), rnd2(-30, 10));
+              W2.root.add(l);
+            }
+            const mk = W2.root.children.length;
+            talk([["narr", "Hundreds of tiny lights glow in the dark, all raised towards the sky. Somewhere, a phoenix is singing - a sad, beautiful song that you will never forget."], ["narr", "Dumbledore is gone. But the things he taught you are not. There are still Horcruxes to find... and you will find them. Together."], ["narr", "And so ends Year Six. Next year, there will be no school. Only the hunt."]], () => finish());
+          }, 800);
+        }
+      };
+      W2.dbgStages.quiet = () => {
+        men.forEach((o) => {
+          o.hp = 0;
+          o.t.off = true;
+        });
+        down = 6;
+        after();
+      };
+      W2.spawn = [V(-1, 0, 5), V(1, 0, 5)];
+      W2.spawnFace = Math.PI;
+      W2.hints = ["Stun the masked Death Eaters coming down the corridor."];
+    }
+  };
+
+  // src/levels10.js
+  var sc10 = () => W.scene;
+  var go5 = (x2, z, face, cb) => {
+    setTint(0.05, 0.05, 0.08);
+    setTimeout(() => {
+      W.players.forEach((p2, i2) => {
+        p2.pose = null;
+        p2.seq = null;
+        p2.x = x2 + (i2 ? 0.9 : 0);
+        p2.z = z;
+        p2.y = 0;
+        p2.face = face;
+      });
+      setTint(1, 1, 1);
+      cb && cb();
+    }, 600);
+  };
+  var near4 = (x2, z, r) => W.players.some((p2) => Math.hypot(p2.x - x2, p2.z - z) < r);
+  function maskMan3() {
+    const g = new Group();
+    const cl = mat(921106, { roughness: 0.9 });
+    mesh(g, new ConeGeometry(0.55, 1.9, 12), cl, 0, 0.95, 0);
+    mesh(g, new SphereGeometry(0.24, 12, 10), cl, 0, 2.05, 0);
+    const mk = mesh(g, new SphereGeometry(0.2, 12, 10, 0, TAU, 0, Math.PI * 0.55), mat(14211288, { metalness: 0.8, roughness: 0.2 }), 0, 2.06, 0.08);
+    mk.rotation.x = Math.PI / 2;
+    W.root.add(g);
+    return g;
+  }
+  function craftFly(C, o) {
+    return (p2, I, dt) => {
+      const i2 = W.players.indexOf(p2);
+      if (i2 === 0) {
+        C.face -= I.x * 1.3 * dt;
+        C.v += (o.sp + Math.max(0, I.y) * o.sp * 0.5 - C.v) * Math.min(1, dt * 1.2);
+        C.y = Math.max(o.minY || 3, Math.min(o.maxY || 50, C.y + ((I.jump ? 1 : 0) - (I.crouch ? 1 : 0)) * 9 * dt));
+        C.x += Math.sin(C.face) * C.v * dt;
+        C.z += Math.cos(C.face) * C.v * dt;
+        if (o.rx) {
+          C.x = Math.max(-o.rx, Math.min(o.rx, C.x));
+        }
+        o.mesh.position.set(C.x, C.y, C.z);
+        o.mesh.rotation.y = C.face;
+        o.mesh.rotation.z = I.x * 0.25;
+        o.after && o.after(dt);
+      }
+      if (W.two && i2 === 1) C.y = Math.max(o.minY || 3, Math.min(o.maxY || 50, C.y - (I.y || 0) * 4 * dt));
+      const off = o.seat ? o.seat(i2) : [0, 0, 0];
+      p2.x = C.x + Math.cos(C.face) * off[0] - Math.sin(C.face) * off[2];
+      p2.z = C.z - Math.sin(C.face) * off[0] - Math.cos(C.face) * off[2];
+      p2.y = C.y + off[1];
+      p2.face = C.face;
+      play(p2, p2.acts.sit ? "sit" : "idle");
+    };
+  }
+  function bikeMesh() {
+    const g = new Group();
+    const bm = mat(2763306, { metalness: 0.7, roughness: 0.35 });
+    box(g, 0.5, 0.5, 2, bm, 0, 0.8, 0);
+    for (const z of [-0.8, 0.8]) {
+      const w = cyl(g, 0.4, 0.4, 0.15, mat(1118481), 0, 0.4, z, 16);
+      w.rotation.z = Math.PI / 2;
+    }
+    box(g, 0.7, 0.15, 0.8, mat(4860442), 0, 1.1, -0.2);
+    cyl(g, 0.05, 0.05, 0.8, bm, 0, 1.3, 0.9, 6).rotation.z = Math.PI / 2;
+    const sc22 = new Group();
+    sc22.position.set(1, 0, 0);
+    g.add(sc22);
+    box(sc22, 0.9, 0.55, 1.6, mat(3824186, { metalness: 0.4, roughness: 0.5 }), 0, 0.6, 0);
+    const sw = cyl(sc22, 0.32, 0.32, 0.12, mat(1118481), 0.2, 0.32, 0, 14);
+    sw.rotation.z = Math.PI / 2;
+    const hl = glow(16773312, 1.4, 0.9);
+    hl.position.set(0, 0.9, 1.1);
+    g.add(hl);
+    g.scale.setScalar(1.3);
+    return g;
+  }
+  var L57 = {
+    id: "sevenpotters",
+    ch: 10,
+    ico: "\u{1F3CD}\uFE0F",
+    name: "The Seven Potters",
+    sub: "Escape from Privet Drive - with Death Eaters everywhere",
+    music: "boss",
+    seed: 571,
+    robe: false,
+    intro: [["narr", "Your seventeenth birthday is close, and the magic that protects Privet Drive is about to break. Tonight the Order of the Phoenix is taking you to safety. There is a flying motorbike outside - and a sidecar."], ["hagrid", "Hop in, the both of yeh! Hold on tight - we may have company tonight."]],
+    build(W2, two) {
+      W2.dbgStages = {};
+      sc10().background = new Color(922664);
+      sc10().fog = new Fog(922664, 40, 240);
+      B.sky(659496, 2764888, 1053728, true);
+      B.moon(-50, 90, -200, 20);
+      B.hemi(11055328, 2763306, 1.1);
+      B.sun(V(-30, 60, -80), 12634352, 1.3, { size: 70 });
+      W2.sunDir = V(-30, 60, -80);
+      setBloom(0.9, 0.66);
+      W2.cam = { dist: 10, h: 6, yaw: 0, pitch: 0.45, fov: 56 };
+      W2.leash = 20;
+      const gr = mesh(W2.root, new PlaneGeometry(400, 1400), M("grass", { rep: [60, 200] }), 0, 0, -600, 0, false);
+      gr.rotation.x = -Math.PI / 2;
+      for (let i2 = 0; i2 < 60; i2++) {
+        const x2 = rnd2(-180, 180), z = rnd2(-1200, -40);
+        const h = new Group();
+        h.position.set(x2, 0, z);
+        W2.root.add(h);
+        box(h, 8, 5, 7, M("brick", { rep: [3, 2] }), 0, 2.5, 0);
+        const rf = mesh(h, new ConeGeometry(6, 3, 4), mat(4864560), 0, 6.5, 0);
+        rf.rotation.y = Math.PI / 4;
+        const w = glow(16767120, 1.2, 0.7);
+        w.position.set(0, 2.5, 3.6);
+        h.add(w);
+      }
+      const bike = bikeMesh();
+      bike.position.set(0, 0, -4);
+      W2.root.add(bike);
+      const C = { x: 0, y: 0, z: -4, face: Math.PI, v: 0 };
+      let stage = "board", hits = 0, dist = 0, evade = 0;
+      goal("board", "Climb into the sidecar");
+      const chasers = [];
+      B.thing({ x: 1.2, z: -4, r: 3, label: "CLIMB INTO THE SIDECAR", raw: true, cond: () => stage === "board", use() {
+        stage = "fly";
+        done("board");
+        C.y = 4;
+        W2.mode = "fly";
+        W2.broom = false;
+        W2.split = two;
+        W2.cam = { dist: 11, h: 4, yaw: 0, pitch: 0.2, fov: 64, follow: true };
+        W2.players.forEach((p2) => p2.fly = craftFly(C, { sp: 22, mesh: bike, minY: 6, maxY: 60, rx: 170, seat: (i2) => i2 ? [-0.1, 1.3, -0.2] : [1.3, 0.9, 0], after(dt) {
+          dist += C.v * dt;
+        } }));
+        for (let i2 = 0; i2 < 6; i2++) {
+          const m = maskMan3();
+          m.scale.setScalar(1.2);
+          const o = { g: m, off: V(rnd2(-20, 20), rnd2(-6, 8), rnd2(20, 50)), hp: 1, cd: rnd2(1, 3) };
+          o.t = B.target({ x: 0, z: 0, y: 1.6, r: 1.4, range: 40, spells: ["stupefy", "expelliarmus", "immobulus", "reducto"], onSpell() {
+            if (o.hp <= 0) return;
+            o.hp = 0;
+            o.t.off = true;
+            sfx("hit");
+            burst(m.position.clone(), 16736352, 3);
+            evade++;
+            prog("fight", evade);
+            toast("Stunned! He tumbles away into the dark (" + evade + "/6)");
+            if (evade >= 6) safe();
+          } });
+          chasers.push(o);
+        }
+        talk([["narr", "The bike roars into the sky - and the moment you are above the rooftops, you are surrounded. Hooded figures on broomsticks, thirty of them, sweeping in from every side."], ["hagrid", "Hold on! An' if yeh can - STUN 'em!"]], () => goal("fight", "Stun the Death Eaters chasing the bike (6)!", 6));
+      } });
+      W2.upd.push((t, dt) => {
+        if (stage !== "fly") return;
+        for (const o of chasers) {
+          if (o.hp <= 0) {
+            o.g.position.y -= dt * 8;
+            continue;
+          }
+          const back = V(Math.sin(C.face), 0, Math.cos(C.face)).multiplyScalar(-1);
+          const side = V(Math.cos(C.face), 0, -Math.sin(C.face));
+          const tgt = V(C.x, C.y, C.z).addScaledVector(back, o.off.z * 0.6).addScaledVector(side, o.off.x).add(V(0, o.off.y, 0));
+          o.g.position.lerp(tgt, Math.min(1, dt * 1.4));
+          o.g.rotation.y = C.face;
+          o.t.x = o.g.position.x;
+          o.t.z = o.g.position.z;
+          o.t.y = o.g.position.y - (W2.players[0].y || 0) + 1;
+          o.t.base = 0;
+          o.cd -= dt;
+          if (o.cd <= 0) {
+            o.cd = rnd2(2, 4);
+            const pr = glow(6356832, 0.7, 1);
+            pr.position.copy(o.g.position);
+            W2.root.add(pr);
+            const v = V(C.x, C.y + 1, C.z).sub(o.g.position).normalize().multiplyScalar(26);
+            W2.fx.push({ o: pr, l: 1.6, t: 0, v, u(f) {
+              if (pr.position.distanceTo(V(C.x, C.y + 1, C.z)) < 1.6 && !W2.players.some((q) => q.shield > 0)) {
+                f.t = f.l;
+                hits++;
+                sfx("bad");
+                setTint(1.4, 0.8, 0.8);
+                setTimeout(() => setTint(1, 1, 1), 200);
+                toast(hits % 2 ? "The bike shudders! Dodge - swerve left and right!" : 'Hagrid shouts: "Use PROTEGO to block!"');
+              }
+            } });
+          }
+        }
+      });
+      function safe() {
+        stage = "end";
+        done("fight");
+        W2.mode = "walk";
+        W2.players.forEach((p2) => {
+          p2.fly = null;
+          p2.y = 0;
+        });
+        talk([["hagrid", "Hold on - I'm gonna try the dragon fire button!"], ["narr", "A jet of white-hot dragon fire bursts out of the exhaust. The last of the Death Eaters falls behind. Below you, a little house in a garden appears, with its lights on: the Burrow, and safety."], ["narr", "You crash-land in the vegetable patch, laughing and shaking. You are alive. Everybody is alive. For now."]], () => finish());
+      }
+      W2.dbgStages.fly = () => {
+        W2.things.find((t) => t.label === "CLIMB INTO THE SIDECAR").use();
+      };
+      W2.dbgWin = () => {
+        chasers.forEach((o) => o.t.onSpell());
+      };
+      W2.spawn = [V(-1, 0, 2), V(1, 0, 2)];
+      W2.spawnFace = Math.PI;
+      W2.hints = ["Get in the sidecar next to the motorbike.", "Stun the Death Eaters behind you while you fly."];
+    }
+  };
+  var L58 = {
+    id: "silverdoe",
+    ch: 10,
+    ico: "\u{1F98C}",
+    name: "The Silver Doe",
+    sub: "A frozen pool in a winter forest... and the sword of Gryffindor",
+    music: "mystery",
+    seed: 581,
+    robe: false,
+    intro: [["narr", "Winter. You have been on the run for months, hiding in a tent in the forest. The locket - the Horcrux - hangs around your neck. It makes you cold, grumpy and sad. You cannot destroy it."], ["narr", "Tonight, in the snowy darkness, a silver light appears between the trees. A doe. Made of silver light. It looks at you... and walks away into the forest."]],
+    build(W2, two) {
+      W2.dbgStages = {};
+      sc10().background = new Color(922660);
+      sc10().fog = new Fog(1317420, 14, 80);
+      const SKY = B.sky(659492, 2765904, 1053728, true);
+      B.hemi(12636415, 2763322, 1.05);
+      B.sun(V(20, 40, -30), 13162751, 1, { size: 60 });
+      W2.sunDir = V(20, 40, -30);
+      setBloom(1, 0.62);
+      W2.cam = { dist: 10, h: 6, yaw: 0, pitch: 0.5, fov: 56 };
+      W2.leash = 22;
+      const snow = mesh(W2.root, new PlaneGeometry(200, 200), M("snow", { rep: [30, 30] }), 0, 0, -30, 0, false);
+      snow.rotation.x = -Math.PI / 2;
+      for (let i2 = 0; i2 < 110; i2++) {
+        const x2 = rnd2(-70, 70), z = rnd2(-90, 30);
+        if (Math.hypot(x2, z + 40) < 8 || Math.abs(x2) < 3 && z > -36) continue;
+        P.tree(x2, z, rnd2(1.6, 2.6), 1718826);
+      }
+      const tent = new Group();
+      tent.position.set(-4, 0, 14);
+      W2.root.add(tent);
+      const tm = mesh(tent, new ConeGeometry(2.4, 2.4, 4, 1, true), mat(6969914, { side: DoubleSide }), 0, 1.2, 0);
+      tm.rotation.y = Math.PI / 4;
+      W2.circles.push({ x: -4, z: 14, r: 1.8 });
+      const fl2 = new InstancedMesh(new SphereGeometry(0.04, 4, 3), new MeshBasicMaterial({ color: 16777215 }), 500), d = new Object3D(), sp = [];
+      for (let i2 = 0; i2 < 500; i2++) sp.push([rnd2(-30, 30), rnd2(0, 20), rnd2(-60, 20)]);
+      W2.root.add(fl2);
+      W2.upd.push((t, dt) => {
+        sp.forEach((s, i2) => {
+          s[1] -= dt * 0.8;
+          if (s[1] < 0) s[1] = 20;
+          d.position.set(s[0] + Math.sin(t + i2) * 0.4, s[1], s[2]);
+          d.updateMatrix();
+          fl2.setMatrixAt(i2, d.matrix);
+        });
+        fl2.instanceMatrix.needsUpdate = true;
+      });
+      const doe = patronusMesh("doe");
+      doe.position.set(0, 0, 0);
+      doe.scale.setScalar(1.3);
+      W2.root.add(doe);
+      const PZ = -40;
+      const ice = mesh(W2.root, new CircleGeometry(4, 32), new MeshStandardMaterial({ color: 12114160, metalness: 0.3, roughness: 0.08, transparent: true, opacity: 0.75 }), 0, 0.05, PZ, 0, false);
+      ice.rotation.x = -Math.PI / 2;
+      const sword = new Group();
+      sword.position.set(0, -0.4, PZ);
+      W2.root.add(sword);
+      box(sword, 0.08, 1.6, 0.02, mat(14212328, { metalness: 1, roughness: 0.15 }), 0, 0, 0);
+      box(sword, 0.5, 0.08, 0.08, mat(14200896, { metalness: 0.9 }), 0, -0.7, 0);
+      for (let i2 = 0; i2 < 3; i2++) mesh(sword, new SphereGeometry(0.05, 8, 6), mat(12589610, { metalness: 0.6, roughness: 0.2 }), 0, -0.82 - i2 * 0.1, 0);
+      sword.rotation.z = Math.PI;
+      const sg = glow(16769184, 1.6, 0.6);
+      sg.position.set(0, 0.2, PZ);
+      W2.root.add(sg);
+      let stage = "follow", doeK = 0;
+      goal("follow", "Follow the silver doe into the forest");
+      W2.upd.push((t, dt) => {
+        if (stage === "follow") {
+          const p2 = W2.players[0];
+          const d2 = Math.hypot(p2.x - doe.position.x, p2.z - doe.position.z);
+          if (d2 < 9) doe.position.z = Math.max(PZ + 5, doe.position.z - dt * 3);
+          doe.position.y = Math.sin(t * 2) * 0.05;
+          if (doe.position.z <= PZ + 5.1 && near4(0, PZ + 6, 6)) {
+            stage = "ice";
+            done("follow");
+            let k = 0;
+            const f = (t2, dt2) => {
+              k += dt2;
+              doe.traverse((o) => {
+                if (o.material) o.material.opacity = Math.max(0, 1 - k);
+              });
+              if (k > 1) {
+                W2.upd.splice(W2.upd.indexOf(f), 1);
+                W2.root.remove(doe);
+              }
+            };
+            W2.upd.push(f);
+            talk([["narr", "The doe stops by a small frozen pool... and fades away. Under the ice, glinting in the light of your wand, there is something silver and red. A sword. The sword of Gryffindor - the one thing that can destroy a Horcrux."], ["S", "The ice. We need to break it."]], () => {
+              goal("ice", "Break the ice! (cast a spell at it)");
+              if (!W2.spells.includes("reducto")) learn("reducto");
+            });
+          }
+        }
+      });
+      B.target({ x: 0, z: PZ, y: 0.1, r: 2, range: 20, spells: ["reducto", "incendio", "stupefy", "expelliarmus", "accio"], onSpell(id) {
+        if (stage !== "ice") return;
+        if (id === "accio") {
+          toast("Accio does not work - the sword must be taken by a TRUE Gryffindor, with bravery!");
+          return;
+        }
+        stage = "dive";
+        done("ice");
+        sfx("hit");
+        ice.material.opacity = 0.15;
+        burst(V(0, 0.3, PZ), 14217471, 4);
+        talk([["R", "The ice is broken. Someone has to go in and get it. In the freezing water."], ["S", "We do it together."]], () => goal("dive", "Jump into the freezing pool and grab the sword"));
+      } });
+      B.thing({ x: 0, z: PZ, r: 4.6, label: "JUMP IN AND GRAB THE SWORD", raw: true, cond: () => stage === "dive", use(p2) {
+        if (p2.seq) return;
+        act(p2, [{ go: [0, PZ + 1] }, { anim: p2.acts.kneeldown ? "kneeldown" : null, reach: V(0, -0.2, PZ), dur: 1 }], { end() {
+          stage = "lock";
+          sword.visible = false;
+          sg.visible = false;
+          const sw = new Group();
+          box(sw, 0.06, 1.2, 0.02, mat(14212328, { metalness: 1, roughness: 0.15 }), 0, 0.6, 0);
+          box(sw, 0.4, 0.06, 0.06, mat(14200896, { metalness: 0.9 }), 0, 0, 0);
+          holdItem(p2, sw);
+          sfx("win");
+          setTint(0.8, 0.9, 1.2);
+          setTimeout(() => setTint(1, 1, 1), 900);
+          talk([["narr", "The water is so cold it burns. But your hand closes around the hilt, and you burst back up into the night air, gasping, with the sword of Gryffindor."], ["R", "Now. Put the locket on that rock. When it opens... strike."]], () => {
+            goal("lock", "Put the locket on the rock and strike it with the sword!");
+            const rk = mesh(W2.root, new DodecahedronGeometry(0.6, 0), mat(6974064), 3, 0.4, PZ + 3);
+            const lk = mesh(W2.root, new TorusGeometry(0.15, 0.05, 6, 14), mat(14200896, { metalness: 0.9, roughness: 0.2 }), 3, 0.9, PZ + 3);
+            W2.lk = lk;
+          });
+        } });
+      } });
+      B.thing({ x: 3, z: PZ + 3, r: 2.4, label: "STRIKE THE LOCKET", raw: true, cond: () => stage === "lock", use(p2) {
+        if (p2.seq) return;
+        stage = "voice";
+        sfx("bad");
+        setTint(0.6, 0.8, 0.6);
+        talk([["dark", "You are not brave. You are not strong. Without me, you are nothing. Leave me... and go home..."], ["narr", "The locket whispers horrible things - the worst things you have ever been afraid of. Your hands shake."], ["S", "It is lying. It always lies. Together - NOW!"]], () => {
+          act(p2, [{ anim: "cast", dur: 0.8 }], { force: true, end() {
+            stage = "end";
+            done("lock");
+            sfx("hit");
+            burst(W2.lk.position.clone(), 16777215, 5);
+            W2.root.remove(W2.lk);
+            setTint(1, 1, 1);
+            W2.players.forEach((q) => dropItem(q));
+            talk([["narr", "A flash of light, a terrible scream - and silence. The locket lies broken on the rock, its little glass windows shattered. One Horcrux, destroyed."], ["R", "Do you feel that? It is... lighter. Like someone took a weight off."], ["S", "Two down. Diary and locket. And we know where the next one might be. Gringotts."]], () => finish());
+          } });
+        });
+      } });
+      W2.dbgStages.ice = () => {
+        doe.position.z = PZ + 5;
+        W2.players.forEach((p2) => {
+          p2.x = 0;
+          p2.z = PZ + 7;
+        });
+      };
+      W2.spawn = [V(-1, 0, 12), V(1, 0, 12)];
+      W2.spawnFace = Math.PI;
+      W2.hints = ["Follow the silver doe through the trees."];
+    }
+  };
+  var L59 = {
+    id: "gringotts",
+    ch: 10,
+    ico: "\u{1F3E6}",
+    name: "Breaking into Gringotts",
+    sub: "The Lestrange vault... and a dragon",
+    music: "boss",
+    seed: 591,
+    robe: false,
+    intro: [["narr", "The next Horcrux is hidden in a vault deep under Gringotts, the wizarding bank. Nobody has ever robbed Gringotts. Tonight, you will be the first."], ["narr", "A goblin guide helps you onto a little cart. It shoots down into the dark, faster and faster..."]],
+    build(W2, two) {
+      W2.dbgStages = {};
+      sc10().background = new Color(657414);
+      sc10().fog = new Fog(1183242, 12, 70);
+      B.hemi(16767136, 1709072, 0.9);
+      W2.cam = { dist: 8, h: 5, yaw: 0, pitch: 0.5, fov: 58 };
+      W2.leash = 16;
+      setBloom(1, 0.62);
+      B.room({ x: 0, z: 0, w: 14, d: 16, h: 7, floorM: M("stone", { rep: [4, 4] }), wallM: M("stone", { rep: [4, 2] }) });
+      B.light(0, 6, 0, 16767120, 22, 22);
+      const gold = new MeshStandardMaterial({ color: 14198840, metalness: 0.55, roughness: 0.35, emissive: 3810304, emissiveIntensity: 0.4 });
+      const coinG = new CylinderGeometry(0.12, 0.12, 0.02, 10);
+      const piles = [];
+      for (let i2 = 0; i2 < 14; i2++) {
+        const x2 = rnd2(-6, 6), z = rnd2(-7, 4);
+        const pl = mesh(W2.root, new SphereGeometry(rnd2(0.5, 1.1), 12, 8, 0, TAU, 0, Math.PI / 2), gold, x2, 0, z);
+        piles.push(pl);
+        for (let k = 0; k < 14; k++) {
+          const c = mesh(pl, coinG, gold, rnd2(-0.6, 0.6), rnd2(0.3, 0.9), rnd2(-0.6, 0.6));
+          c.rotation.set(rnd2(0, 3), 0, rnd2(0, 3));
+        }
+      }
+      for (let i2 = 0; i2 < 60; i2++) {
+        const c = mesh(W2.root, coinG, gold, rnd2(-6.5, 6.5), 0.01, rnd2(-7.5, 7));
+        c.rotation.y = rnd2(0, 3);
+      }
+      for (let i2 = 0; i2 < 6; i2++) {
+        const sh = box(W2.root, 0.4, 2.8, 4, mat(4864554), -6.8, 1.4, -6 + i2 * 2.4);
+      }
+      const cup = new Group();
+      cup.position.set(-6.4, 4.6, -1);
+      W2.root.add(cup);
+      cyl(cup, 0.18, 0.1, 0.35, gold, 0, 0, 0, 12);
+      for (const s of [-1, 1]) {
+        const h = mesh(cup, new TorusGeometry(0.1, 0.025, 6, 10, Math.PI), gold, s * 0.2, 0.05, 0);
+        h.rotation.z = s * Math.PI / 2;
+      }
+      const cg = glow(16771232, 1, 0.7);
+      cup.add(cg);
+      let stage = "find", touches = 0, level = 0;
+      goal("find", "Find the small golden cup with a badger on it - Hufflepuff's Cup (look up high!)");
+      W2.upd.push((t, dt) => {
+        for (const p2 of W2.players) {
+          for (const pl of piles) {
+            if (Math.hypot(p2.x - pl.position.x, p2.z - pl.position.z) < pl.scale.x * 1 && stage !== "end" && Math.random() < dt * 2) {
+              pl.scale.multiplyScalar(1.004);
+              level = Math.min(1.8, level + dt * 0.03);
+              if (Math.random() < dt * 1.5) toast("Ouch! The gold is burning hot - and MULTIPLYING every time you touch it!");
+            }
+          }
+        }
+        piles.forEach((pl) => pl.scale.y = 1 + level * 0.6);
+      });
+      B.thing({ x: -6.4, z: -1, r: 3, label: "LEVITATE UP TO THE CUP", raw: true, cond: () => stage === "find", use(p2) {
+        if (!W2.spells.includes("leviosa")) learn("leviosa");
+        choice("How do you reach the cup?", "It is on a high shelf, far out of reach. Every touch makes more burning gold...", ["Climb up the shelves", "Levitate yourself up - Levicorpus!", "Accio the cup"], (i2) => {
+          if (i2 === 2) {
+            toast("Accio does not work inside the vault - the cup is protected!");
+            return;
+          }
+          if (i2 === 0) {
+            toast("The shelves are covered in burning gold! Find another way.");
+            return;
+          }
+          stage = "grab";
+          sfx("magic");
+          let k = 0;
+          const f = (t, dt) => {
+            k += dt;
+            p2.y = Math.min(3.6, k * 3);
+            if (k > 1.4) {
+              W2.upd.splice(W2.upd.indexOf(f), 1);
+              W2.root.remove(cup);
+              cg.visible = false;
+              const c2 = new Group();
+              cyl(c2, 0.18, 0.1, 0.35, gold, 0, 0, 0, 12);
+              holdItem(p2, c2);
+              p2.y = 0;
+              done("find");
+              sfx("win");
+              talk([["narr", "Dangling upside-down, you grab the cup by its handle. Got it! But the gold is piling up to your knees now, and the vault doors are opening. Guards. And something huge and pale, roaring, further down the tunnel..."], ["R", "The dragon! The bank keeps a dragon down here. If we free it... it could carry us out!"], ["S", "Let us ride a dragon out of a bank. Why not?"]], () => {
+                goal("dragon", "Climb onto the dragon's back!");
+                stage = "dragon";
+                drag2();
+              });
+            }
+          };
+          W2.upd.push(f);
+        });
+      } });
+      const D = dragonMesh();
+      D.scale.setScalar(0.8);
+      D.traverse((o) => {
+        if (o.isMesh && o.material && o.material.color && o.material.color.getHex() === 2898474) {
+          o.material = o.material.clone();
+          o.material.color.set(12105904);
+        }
+      });
+      D.position.set(0, 0, 30);
+      D.rotation.y = Math.PI;
+      W2.root.add(D);
+      function drag2() {
+        B.room({ x: 0, z: 30, w: 22, d: 26, h: 14, floorM: M("stone", { rep: [6, 6] }), wallM: M("stone", { rep: [6, 4] }) });
+        B.light(0, 10, 30, 16748624, 30, 40);
+        go5(0, 20, 0, () => {
+        });
+      }
+      const C = { x: 0, y: 0, z: 30, face: Math.PI, v: 0 };
+      B.thing({ x: 0, z: 27, r: 4, label: "CLIMB ONTO THE DRAGON", raw: true, cond: () => stage === "dragon", use() {
+        stage = "fly";
+        done("dragon");
+        C.y = 3;
+        W2.mode = "fly";
+        W2.broom = false;
+        W2.split = two;
+        W2.cam = { dist: 14, h: 6, yaw: 0, pitch: 0.25, fov: 64, follow: true };
+        sc10().background = new Color(7377088);
+        sc10().fog = new Fog(9085128, 60, 300);
+        B.sky(4880584, 13162736, 5925466, false);
+        B.sun(V(40, 60, 30), 16773336, 2, { size: 70 });
+        B.hemi(15266047, 5921354, 1);
+        const gr = mesh(W2.root, new PlaneGeometry(800, 800), M("grass", { rep: [80, 80] }), 0, -40, -200, 0, false);
+        gr.rotation.x = -Math.PI / 2;
+        for (let i2 = 0; i2 < 80; i2++) {
+          const h = new Group();
+          h.position.set(rnd2(-200, 200), -40, rnd2(-500, 100));
+          W2.root.add(h);
+          box(h, rnd2(6, 14), rnd2(8, 30), rnd2(6, 12), M("brick", { rep: [3, 4] }), 0, 8, 0);
+        }
+        const lake = mesh(W2.root, new CircleGeometry(40, 32), new MeshStandardMaterial({ color: 2775690, metalness: 0.6, roughness: 0.1 }), 60, -39.8, -380, 0, false);
+        lake.rotation.x = -Math.PI / 2;
+        W2.lake = lake;
+        talk([["narr", "The dragon bursts up through the bank, smashing through floor after floor, out into the daylight above Diagon Alley. Its huge wings spread and it soars into the sky with you clinging to its back."], ["R", "Where is it going?! ... It wants water! There is a lake - over there! Steer it down!"]], () => goal("lake", "Steer the dragon towards the lake in the distance - then JUMP off into the water!"));
+        W2.players.forEach((p2) => p2.fly = craftFly(C, { sp: 16, mesh: D, minY: -30, maxY: 60, seat: (i2) => i2 ? [0.6, 4.4, -1] : [-0.6, 4.4, 0.4], after(dt) {
+          const u = D.userData;
+          u.wings.forEach((w, k) => w.rotation.z = (k ? -1 : 1) * Math.sin(W2.t * 4) * 0.7);
+          if (stage === "fly" && W2.lake && Math.hypot(C.x - 60, C.z + 380) < 36 && C.y < 0) splash();
+        } }));
+      } });
+      function splash() {
+        stage = "end";
+        done("lake");
+        W2.mode = "walk";
+        W2.players.forEach((p2) => {
+          p2.fly = null;
+          dropItem(p2);
+        });
+        talk([["narr", "You let go and drop - a long, long way - into the cold lake. SPLASH. You come up spluttering, alive, with the cup still safe in your bag. The dragon lands on the far shore and drinks and drinks."], ["S", "Three Horcruxes gone, or nearly. Diary, locket... and this cup."], ["R", "And I think I know where the last ones are. Hogwarts. We have to go back."]], () => finish());
+      }
+      W2.dbgStages.dragon = () => {
+        stage = "dragon";
+        drag2();
+      };
+      W2.dbgC = C;
+      W2.spawn = [V(-1, 0, 6), V(1, 0, 6)];
+      W2.spawnFace = Math.PI;
+      W2.hints = ["Look up for the small golden cup on a high shelf.", "Do not walk through the gold - it multiplies!"];
+    }
+  };
+  var L60 = {
+    id: "battle",
+    ch: 10,
+    ico: "\u2694\uFE0F",
+    name: "The Battle of Hogwarts",
+    sub: "Defend the castle - and find the lost diadem",
+    music: "boss",
+    seed: 601,
+    robe: true,
+    intro: [["mcg", "Hogwarts is threatened! Man the boundaries, protect us, do your duty to our school! Piertotum Locomotor!"], ["narr", "All along the corridors, the stone statues and suits of armour jump down from their plinths and march out to defend the castle. Outside, an army is gathering in the dark."]],
+    build(W2, two) {
+      W2.dbgStages = {};
+      sc10().background = new Color(1708064);
+      sc10().fog = new Fog(1708064, 30, 180);
+      const SKY = B.sky(1314858, 5909050, 1709080, true);
+      B.hemi(12626120, 2759194, 1);
+      B.sun(V(-40, 30, -60), 16747104, 1.4, { size: 70 });
+      W2.sunDir = V(-40, 30, -60);
+      setBloom(1.1, 0.6);
+      W2.cam = { dist: 11, h: 7, yaw: 0, pitch: 0.5, fov: 58 };
+      W2.leash = 24;
+      const gr = mesh(W2.root, new PlaneGeometry(200, 200), M("grass", { rep: [40, 40] }), 0, 0, 0, 0, false);
+      gr.rotation.x = -Math.PI / 2;
+      const st = M("stone", { rep: [4, 2] });
+      for (const s of [-1, 1]) {
+        box(W2.root, 35, 14, 4, st, s * 22.5, 7, -30);
+        B.solid(s * 22.5, -30, 35, 4, 14);
+      }
+      box(W2.root, 10, 4, 4, st, 0, 12, -30);
+      for (let i2 = 0; i2 < 3; i2++) {
+        const tw = box(W2.root, 12, 26, 12, st, -14 + i2 * 14, 13, -48);
+        B.solid(-14 + i2 * 14, -48, 12, 12, 26);
+        mesh(W2.root, new ConeGeometry(9, 12, 8), mat(3813448), -14 + i2 * 14, 32, -48);
+      }
+      for (const s of [-1, 1]) {
+        box(W2.root, 10, 22, 10, st, s * 40, 11, -30);
+        B.solid(s * 40, -30, 10, 10, 22);
+        mesh(W2.root, new ConeGeometry(8, 10, 8), mat(3813448), s * 40, 27, -30);
+      }
+      const dome = mesh(W2.root, new SphereGeometry(60, 40, 20, 0, TAU, 0, Math.PI / 2), new MeshBasicMaterial({ color: 8429823, transparent: true, opacity: 0, side: DoubleSide, blending: AdditiveBlending, depthWrite: false }), 0, 0, -20, 0, false);
+      const statues = [];
+      for (let i2 = 0; i2 < 10; i2++) {
+        const g = new Group();
+        const sm = mat(9079434, { roughness: 0.9 });
+        mesh(g, new CapsuleGeometry(0.4, 1.2, 4, 8), sm, 0, 1.2, 0);
+        mesh(g, new SphereGeometry(0.3, 10, 8), sm, 0, 2.2, 0);
+        cyl(g, 0.04, 0.04, 1.6, sm, 0.45, 1.3, 0.2, 6);
+        g.position.set(-18 + i2 * 4, 0, -8);
+        g.rotation.y = Math.PI;
+        W2.root.add(g);
+        statues.push(g);
+      }
+      let stage = "shield", casts = 0, down = 0, enemies = [];
+      goal("shield", two ? "Help cast the protective shield over the castle: both cast PROTEGO (3 times)" : "Help cast the protective shield over the castle: cast PROTEGO 3 times", 3);
+      W2.onCast = (p2, id) => {
+        if (stage === "shield" && id === "protego") {
+          casts++;
+          prog("shield", casts);
+          dome.material.opacity = Math.min(0.22, casts * 0.07);
+          sfx("magic");
+          if (casts >= 3) {
+            stage = "march";
+            done("shield");
+            talk([["narr", "A great shimmering dome rises over the castle. And down the hill, the stone statues march out in rows, swords raised. Then the attack begins: spells crash against the dome like fireworks... and it begins to crack."]], () => {
+              goal("fight", "Defend the courtyard! Stun the Death Eaters breaking through (8)", 8);
+              stage = "fight";
+              wave();
+            });
+          }
+        }
+      };
+      function wave() {
+        for (let i2 = 0; i2 < 8; i2++) {
+          const m = maskMan3();
+          m.position.set(rnd2(-8, 8), 0, -60 - rnd2(0, 30));
+          const o = { g: m, hp: 1 };
+          o.t = B.target({ x: m.position.x, z: m.position.z, y: 1.6, r: 0.9, range: 22, spells: ["stupefy", "expelliarmus", "immobulus", "reducto", "incendio"], onSpell() {
+            if (o.hp <= 0) return;
+            o.hp = 0;
+            o.t.off = true;
+            sfx("hit");
+            m.rotation.x = -1.4;
+            m.position.y = 0.2;
+            down++;
+            prog("fight", down);
+            if (down >= 8) diadem();
+          } });
+          enemies.push(o);
+        }
+        dome.material.opacity = 0.06;
+      }
+      W2.upd.push((t, dt) => {
+        statues.forEach((g, i2) => {
+          if (stage === "march" || stage === "fight") {
+            g.position.z = Math.max(-24, g.position.z - dt * 2);
+            g.position.y = Math.abs(Math.sin(t * 4 + i2)) * 0.12;
+          }
+        });
+        for (const o of enemies) {
+          if (o.hp <= 0) continue;
+          const p2 = W2.players.reduce((a, q) => Math.hypot(q.x - o.g.position.x, q.z - o.g.position.z) < Math.hypot(a.x - o.g.position.x, a.z - o.g.position.z) ? q : a);
+          const dx = p2.x - o.g.position.x, dz2 = p2.z - o.g.position.z, d = Math.hypot(dx, dz2);
+          o.g.rotation.y = Math.atan2(dx, dz2);
+          if (o.g.position.z < -31.5) {
+            const gx = -o.g.position.x, gz = -27 - o.g.position.z, gd = Math.hypot(gx, gz);
+            o.g.position.x += gx / gd * dt * 2.4;
+            o.g.position.z += gz / gd * dt * 2.4;
+            o.g.rotation.y = Math.atan2(gx, gz);
+          } else if (d > 6) {
+            o.g.position.x += dx / d * dt * 2.2;
+            o.g.position.z += dz2 / d * dt * 2.2;
+          }
+          o.t.x = o.g.position.x;
+          o.t.z = o.g.position.z;
+          if (d < 14 && Math.random() < dt * 0.35) {
+            const pr = glow(6356832, 0.6, 1);
+            pr.position.copy(o.g.position).add(V(0, 1.6, 0));
+            W2.root.add(pr);
+            const v = V(dx, 0, dz2).normalize().multiplyScalar(13);
+            W2.fx.push({ o: pr, l: 1.3, t: 0, v, u(f) {
+              const q = W2.players.find((q2) => !(q2.shield > 0) && pr.position.distanceTo(V(q2.x, 1.6, q2.z)) < 0.9);
+              if (q) {
+                q.stun = 1;
+                f.t = f.l;
+                toast("Hit! Keep moving - or block with PROTEGO!");
+              }
+            } });
+          }
+        }
+      });
+      const RX = 120;
+      function diadem() {
+        stage = "room";
+        done("fight");
+        talk([["R", "The last Horcrux in the castle - Ravenclaw's lost diadem. It is in the Room of Requirement - the room where everything is hidden!"]], () => go5(RX, 16, Math.PI, () => {
+          B.room({ x: RX, z: 0, w: 30, d: 36, h: 12, floorM: M("wood", { rep: [6, 8] }), wallM: M("stone", { rep: [6, 3] }) });
+          B.light(RX, 10, 0, 16767136, 20, 40);
+          for (let i2 = 0; i2 < 70; i2++) {
+            const x2 = RX + rnd2(-13, 13), z = rnd2(-16, 12);
+            if (Math.abs(x2 - RX) < 2.5) continue;
+            const h = rnd2(0.6, 3);
+            const b = box(W2.root, rnd2(1, 2.4), h, rnd2(1, 2.4), mat([6965802, 4868698, 9071178, 3824202][i2 % 4], { roughness: 0.9 }), x2, h / 2, z);
+            b.rotation.y = rnd2(0, 3);
+            W2.circles.push({ x: x2, z, r: 1 });
+          }
+          const di = new Group();
+          di.position.set(RX + 8, 1.7, -12);
+          W2.root.add(di);
+          mesh(di, new TorusGeometry(0.18, 0.03, 6, 16), mat(13158616, { metalness: 0.9, roughness: 0.2 }), 0, 0, 0).rotation.x = Math.PI / 2;
+          mesh(di, new OctahedronGeometry(0.07), new MeshStandardMaterial({ color: 4227327, emissive: 2113696, metalness: 0.6 }), 0, 0.05, 0.18);
+          const dg = glow(10535167, 1.2, 0.6);
+          di.add(dg);
+          W2.diadem = di;
+          box(W2.root, 1, 1.6, 1, mat(6969930), RX + 8, 0.8, -12);
+          stage = "seek";
+          goal("seek", "Search the mountains of hidden things for the diadem (cast POINT ME if you are lost)");
+          if (!W2.spells.includes("pointme")) learn("pointme");
+        }));
+      }
+      W2.upd.push(() => {
+        if (stage === "seek" && near4(RX + 8, -11, 2.6)) {
+          stage = "fyre";
+          done("seek");
+          W2.root.remove(W2.diadem);
+          sfx("win");
+          talk([["narr", "There it is - a dusty silver tiara with a blue stone, sitting on an old wig on a bust. And at that moment, flames burst up behind you: cursed fire, Fiendfyre, roaring, shaped like snakes and dragons, eating everything."], ["S", "RUN! Back to the door - NOW!"]], () => {
+            goal("out", "Escape the Fiendfyre! Run back to the door");
+            const fy = [];
+            for (let i2 = 0; i2 < 20; i2++) {
+              const f = glow([16728080, 16744480, 16760896][i2 % 3], rnd2(3, 6), 0.85);
+              f.position.set(RX + rnd2(-12, 12), 2, -16);
+              W2.root.add(f);
+              fy.push(f);
+            }
+            W2.upd.push((t, dt) => {
+              fy.forEach((f, i2) => {
+                f.position.z += dt * (2.2 + Math.sin(t + i2) * 0.6);
+                f.position.y = 2 + Math.sin(t * 3 + i2) * 0.6;
+              });
+            });
+            W2.fy = fy;
+          });
+        }
+        if (stage === "fyre" && W2.players.some((p2) => p2.z > 15)) {
+          stage = "end";
+          done("out");
+          talk([["narr", "You dive through the door as it bursts into flame behind you. The diadem, the room, the fire - all of it collapses into ash."], ["narr", "Five Horcruxes gone. Only the snake is left... and then the Dark Lord himself."]], () => finish());
+        }
+        if (stage === "fyre" && W2.fy) {
+          for (const p2 of W2.players) for (const f of W2.fy) if (Math.hypot(p2.x - f.position.x, p2.z - f.position.z) < 1.6 && !(p2.stun > 0)) {
+            p2.stun = 0.6;
+            toast("Too hot! Keep running!");
+          }
+        }
+      });
+      W2.onCast2 = W2.onCast;
+      const oc = W2.onCast;
+      W2.onCast = (p2, id) => {
+        if (stage === "seek" && id === "pointme") {
+          const a = Math.atan2(RX + 8 - p2.x, -12 - p2.z);
+          const ar = new Mesh(new ConeGeometry(0.35, 1.2, 8), new MeshBasicMaterial({ color: 10543359 }));
+          ar.rotation.order = "YXZ";
+          ar.rotation.set(Math.PI / 2, a, 0);
+          ar.position.set(p2.x + Math.sin(a) * 1.5, 2.2, p2.z + Math.cos(a) * 1.5);
+          W2.root.add(ar);
+          setTimeout(() => W2.root.remove(ar), 4e3);
+          sfx("magic");
+          return false;
+        }
+        return oc(p2, id);
+      };
+      W2.dbgStages.fight = () => {
+        casts = 3;
+        stage = "fight";
+        wave();
+      };
+      W2.dbgStages.seek = () => {
+        down = 8;
+        diadem();
+      };
+      W2.spawn = [V(-1, 0, 2), V(1, 0, 2)];
+      W2.spawnFace = Math.PI;
+      W2.hints = ["Cast PROTEGO to help make the shield."];
+    }
+  };
+  var L61 = {
+    id: "finalduel",
+    ch: 10,
+    ico: "\u{1FA84}",
+    name: "The Final Battle",
+    sub: "Expelliarmus... one last time",
+    music: "boss",
+    seed: 611,
+    robe: true,
+    intro: [["narr", "Dawn. The Great Hall is full of tired, brave people. The snake is gone. Every Horcrux is destroyed. Only one enemy is left - and he has come into the Hall."], ["dark", "There are no more Horcruxes. It is just you and me. Neither can live while the other survives..."], ["narr", "You cannot see him clearly - only a tall, cold shadow at the far end of the Hall. But you know exactly who it is."]],
+    build(W2, two) {
+      W2.dbgStages = {};
+      sc10().background = new Color(920596);
+      B.hemi(12103888, 2759188, 0.8);
+      W2.cam = { dist: 12, h: 7, yaw: 0, pitch: 0.5, fov: 56 };
+      W2.leash = 18;
+      setBloom(1.1, 0.6);
+      greatHall({ bright: 1, noTables: true });
+      for (let i2 = 0; i2 < 30; i2++) person({ x: (i2 % 2 ? -1 : 1) * rnd2(5, 9), z: rnd2(-14, 14), kind: ["student", "wizard"][i2 % 2], house: ["gryffindor", "hufflepuff", "ravenclaw", "slytherin"][i2 % 4], mode: "stand", face: i2 % 2 ? Math.PI / 2 : -Math.PI / 2, talk: false });
+      const sh = new Group();
+      sh.position.set(0, 0, -14);
+      W2.root.add(sh);
+      mesh(sh, new CylinderGeometry(0.5, 1.2, 3.6, 16, 1, true), new MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.8 }), 0, 1.8, 0, 0, false);
+      const ey = glow(16719904, 0.5, 0.9);
+      ey.position.set(0, 3.2, 0.4);
+      sh.add(ey);
+      let stage = "duel", push = 0.5;
+      goal("duel", "When he attacks - cast EXPELLIARMUS at the shadow!");
+      const beam = new Mesh(new TubeGeometry(new LineCurve3(V(0, 1, 0), V(0, 1, 1)), 8, 0.08, 6), new MeshBasicMaterial({ color: 16765024, transparent: true, opacity: 0.85, blending: AdditiveBlending, depthWrite: false }));
+      const bead = glow(16769152, 1.6, 1);
+      B.target({ x: 0, z: -14, y: 1.8, r: 1.4, range: 30, spells: ["expelliarmus"], onSpell(id, p2) {
+        if (stage !== "duel") return;
+        stage = "beam";
+        done("duel");
+        W2.root.add(beam, bead);
+        sfx("magic");
+        talk([["narr", "A jet of green light and a jet of red light meet in the middle of the Hall in a burst of golden flame. Your two spells lock together. Everybody holds their breath."]], () => goal("beam", two ? "BOTH of you: press E as fast as you can to push the spell back!" : "Press E as fast as you can to push the spell back!"));
+      } });
+      B.thing({ x: 0, z: 0, r: 40, label: "PUSH!", raw: true, cond: () => stage === "beam", use(p2) {
+        push += 0.03;
+        sfx("spark");
+        sparks(V(p2.x, 1.6, p2.z), 16765024, 6);
+      } });
+      W2.upd.push((t, dt) => {
+        if (stage === "beam") {
+          push -= dt * 0.06;
+          if (push < 0.08) push = 0.4;
+          const pp = V(W2.players[0].x, 1.6, W2.players[0].z);
+          bead.position.lerpVectors(V(0, 1.8, -14), pp, push);
+          bead.scale.setScalar(1 + Math.sin(t * 10) * 0.15);
+          beam.geometry.dispose();
+          beam.geometry = new TubeGeometry(new LineCurve3(V(0, 1.8, -14), pp), 8, 0.07 + Math.sin(t * 20) * 0.02, 6);
+          if (push >= 1) {
+            stage = "end";
+            done("beam");
+            W2.root.remove(beam);
+            W2.root.remove(bead);
+            sfx("win");
+            let k = 0;
+            const f = (t2, dt2) => {
+              k += dt2;
+              sh.scale.setScalar(Math.max(0.01, 1 - k));
+              if (k > 1) {
+                W2.upd.splice(W2.upd.indexOf(f), 1);
+                W2.root.remove(sh);
+                end();
+              }
+            };
+            W2.upd.push(f);
+            setTint(1.4, 1.3, 1.1);
+            setTimeout(() => setTint(1, 1, 1), 800);
+          }
+        }
+      });
+      function end() {
+        sc10().background = new Color(3817568);
+        talk([["narr", "His own spell bounces back at him. The shadow wavers, shrinks... and is gone. Just like that. A great silence fills the Hall."], ["narr", "And then the noise: everyone shouting, cheering, crying, hugging. Outside the tall windows, the sun is rising over Hogwarts."], ["narr", "You did it. Both of you. Together, like always."]], () => after());
+      }
+      function after() {
+        go5(0, 8, Math.PI, () => {
+          stage = "nineteen";
+          sc10().background = new Color(14209216);
+          sc10().fog = new Fog(14209216, 20, 90);
+          setTint(1.05, 1.02, 0.95);
+          talk([["narr", "Nineteen years later."], ["narr", "King's Cross station, on a crisp golden morning in September. Steam drifts across platform nine and three-quarters, where a shining scarlet train is waiting."], ["narr", "Two grown-up wizards stand side by side, waving at the train... because two new first-years are leaning out of the window, waving back. Their own children."], ["S", "Do you think they will be all right?"], ["R", "They will have each other. That is all you need."]], () => {
+            goal("wave", "Wave goodbye to the Hogwarts Express");
+            stage = "wave";
+          });
+        });
+      }
+      B.thing({ x: 0, z: 4, r: 30, label: "WAVE GOODBYE", raw: true, cond: () => stage === "wave", use(p2) {
+        if (p2.seq) return;
+        stage = "fin";
+        done("wave");
+        act(p2, [{ anim: p2.acts.wave ? "wave" : "win", dur: 1.6 }], { end() {
+          sfx("win");
+          banner("THE END", "Thank you for playing, Shaked and Rotem!", 6);
+          keepNote("theend", "All Seven Years", "<p>You finished all seven years at Hogwarts!</p><p>All is well.</p>", "\u26A1");
+          setTimeout(() => finish(), 3e3);
+        } });
+      } });
+      W2.dbgStages.beam = () => {
+        W2.targets.find((t) => t.spells && t.spells[0] === "expelliarmus" && t.z === -14).onSpell("expelliarmus", W2.players[0]);
+      };
+      W2.dbgPush = () => push = 1.2;
+      W2.dbgStages.wave = () => {
+        stage = "nineteen";
+        after();
+      };
+      W2.spawn = [V(-1, 0, 10), V(1, 0, 10)];
+      W2.spawnFace = Math.PI;
+      W2.hints = ["Cast EXPELLIARMUS at the shadow (aim at it with F)."];
     }
   };
 
@@ -71243,6 +76312,10 @@ void main() {
       B.room({ x: 0, z: 0, w: 18, d: 12, h: 3.2, floorM: wood, wallM: wall, occ: true, gaps: { s: [[5, 1.4]], w: [[4.2, 1.3]] } });
       decorHouse(two);
       if (STY.on) newKitchen();
+      if (toonFor("letters")) {
+        polishL1(W2);
+        W2.cam = { dist: 8.2, h: 5.6, yaw: 0, pitch: 0.72, fov: 56 };
+      }
       const kfl = mesh(W2.root, new PlaneGeometry(9, 6), tile, 4.5, 0.01, -3, 0, false);
       kfl.rotation.x = -Math.PI / 2;
       const rug = mesh(W2.root, new PlaneGeometry(4, 3), car, -4.5, 0.015, 1, 0, false);
@@ -71852,9 +76925,9 @@ void main() {
       let riddle = false, keyG = false;
       B.thing({ x: 0, z: -54.5, r: 2.4, label: "TALK TO GRIPHOOK", cond: () => isDone("wand") && !riddle, use() {
         talk([["griphook", "Gringotts. The safest place in the world, except perhaps Hogwarts. To reach a vault, you must answer my question."]], () => {
-          const Q2 = two ? ["The more you take of me, the more you leave behind. What am I?", ["Gold coins", "Footsteps", "Keys", "Dragon eggs"], 1] : ["I have a lock but no door, keys but no house, and I keep gold that is not mine. What am I?", ["A dragon", "A goblin", "A bank vault", "A treasure map"], 2];
-          choice("Griphook's Question", Q2[0], Q2[1], (i2) => {
-            if (i2 === Q2[2]) {
+          const Q3 = two ? ["The more you take of me, the more you leave behind. What am I?", ["Gold coins", "Footsteps", "Keys", "Dragon eggs"], 1] : ["I have a lock but no door, keys but no house, and I keep gold that is not mine. What am I?", ["A dragon", "A goblin", "A bank vault", "A treasure map"], 2];
+          choice("Griphook's Question", Q3[0], Q3[1], (i2) => {
+            if (i2 === Q3[2]) {
               riddle = true;
               sfx("good");
               talk([["griphook", "Correct. Your key is hidden in that pile of gold. Goblins do not make things easy. Find it."]]);
@@ -72233,7 +77306,7 @@ void main() {
     }, { noClose: true });
     const closeMem = () => closePanel();
   }
-  var LEVELS = [L1, L2, L3, L4, L5, L6, L7, L8, L9, L10, L11, L12, L13, L14, L15, L16, L17, L18, L19, L20, L21, L22, L23, L24, L25, L26, L27, L28, L29, L30, L31, L32, L33, L34];
+  var LEVELS = [L1, L2, L3, L4, L5, L6, L7, L8, L9, L10, L11, L12, L13, L14, L15, L16, L17, L18, L19, L20, L21, L22, L23, L24, L25, L26, L27, L28, L29, L30, L31, L32, L33, L34, L35, L36, L37, L38, L39, L40, L41, L42, L43, L44, L45, L46, L47, L48, L49, L50, L51, L52, L53, L54, L55, L56, L57, L58, L59, L60, L61];
 
   // src/overworld.js
   var hsh = (i2, j) => {
@@ -72476,13 +77549,13 @@ void main() {
       }
       const grp = new Group();
       W2.root.add(grp);
-      const Mx = new Matrix4(), Q2 = new Quaternion(), Pv = new Vector3(), Sv = new Vector3(), UP = new Vector3(0, 1, 0);
+      const Mx = new Matrix4(), Q3 = new Quaternion(), Pv = new Vector3(), Sv = new Vector3(), UP = new Vector3(0, 1, 0);
       for (const n in NI) {
         const src2 = A.nat && A.nat[n];
         if (!src2) continue;
         src2.updateMatrixWorld(true);
         const inv = new Matrix4().copy(src2.matrixWorld).invert();
-        const L35 = NI[n];
+        const L62 = NI[n];
         src2.traverse((o) => {
           if (!o.isMesh) return;
           const rel = new Matrix4().multiplyMatrices(inv, o.matrixWorld);
@@ -72492,14 +77565,14 @@ void main() {
             m.side = DoubleSide;
             m.transparent = false;
           }
-          const im = new InstancedMesh(o.geometry, m, L35.length);
+          const im = new InstancedMesh(o.geometry, m, L62.length);
           im.castShadow = /Tree|Pine/.test(n);
           im.receiveShadow = true;
-          L35.forEach((q, i2) => {
+          L62.forEach((q, i2) => {
             Pv.set(q[0], q[1], q[2]);
-            Q2.setFromAxisAngle(UP, q[3]);
+            Q3.setFromAxisAngle(UP, q[3]);
             Sv.setScalar(q[4]);
-            Mx.compose(Pv, Q2, Sv).multiply(rel);
+            Mx.compose(Pv, Q3, Sv).multiply(rel);
             im.setMatrixAt(i2, Mx);
           });
           im.instanceMatrix.needsUpdate = true;
@@ -72557,8 +77630,8 @@ void main() {
       }
       for (let i2 = 0; i2 < RAIL.length - 1; i2++) {
         const a = RAIL[i2], b = RAIL[i2 + 1];
-        const L35 = Math.hypot(b[0] - a[0], b[1] - a[1]);
-        const n = Math.floor(L35 / 1.6);
+        const L62 = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        const n = Math.floor(L62 / 1.6);
         const ang = Math.atan2(b[0] - a[0], b[1] - a[1]);
         for (let k = 0; k < n; k++) {
           const x2 = a[0] + (b[0] - a[0]) * k / n, z = a[1] + (b[1] - a[1]) * k / n;
@@ -72566,7 +77639,7 @@ void main() {
         }
         for (const s of [-0.7, 0.7]) {
           const mx = (a[0] + b[0]) / 2 + Math.cos(ang) * s, mz = (a[1] + b[1]) / 2 - Math.sin(ang) * s;
-          const r = box(W2.root, 0.08, 0.1, L35, mat(5921376, { metalness: 0.8 }), mx, landH(mx, mz) + 0.15, mz, ang);
+          const r = box(W2.root, 0.08, 0.1, L62, mat(5921376, { metalness: 0.8 }), mx, landH(mx, mz) + 0.15, mz, ang);
           r.castShadow = false;
         }
       }
@@ -72666,7 +77739,7 @@ void main() {
         for (const sx of [-1, 1]) for (const sz of [-1.3, 1.3]) cyl(car, 0.32, 0.32, 0.25, mat(1118481), sx * 0.9, 0.32, sz, 12).rotation.z = Math.PI / 2;
         B.solid(x2, z, 4.1, 1.9, landH(x2, z) + 1.6);
       }
-      portal(T.x - 56 + 16 * 1 + 0, T.z - 16 + 4, "NUMBER 4, PRIVET DRIVE", [0, 12, 13, 25]);
+      portal(T.x - 56 + 16 * 1 + 0, T.z - 16 + 4, "NUMBER 4, PRIVET DRIVE", [0, 12, 13, 25, 34, 42, 56]);
       {
         const Bu = PLACES.burrow;
         burrowMesh(W2.root, Bu.x, ground(Bu.x, Bu.z - 8), Bu.z - 8);
@@ -72676,7 +77749,7 @@ void main() {
         ca.rotation.y = 0.6;
         W2.root.add(ca);
         B.solid(Bu.x - 9, Bu.z + 4, 2.4, 4.2, ground(Bu.x - 9, Bu.z + 4) + 1.6);
-        portal(Bu.x, Bu.z + 1, "THE BURROW", [14], { locked: "THE BURROW" });
+        portal(Bu.x, Bu.z + 1, "THE BURROW", [14, 57], { locked: "THE BURROW" });
       }
       const L = PLACES.london;
       const brick = M("brick", { rep: [4, 3] });
@@ -72694,7 +77767,7 @@ void main() {
       }
       const pub = house(L.x - 20, L.z - 24 + 0.01, 0, { w: 10, d: 10, h: 8, col: 3811870, roof: 2760728, door: 6957594, wc: 16752704 });
       B.sign(L.x - 20, 6.6, L.z - 18.6, 0, ["THE LEAKY", "CAULDRON"], { w: 3.6, bg: "#2a1a0e", col: "#f0c860", fs: 56, glow: 0.3 });
-      portal(L.x - 20, L.z - 17.5, "THE LEAKY CAULDRON", [1, 15]);
+      portal(L.x - 20, L.z - 17.5, "THE LEAKY CAULDRON", [1, 15, 43, 58]);
       const KC = B.group(L.x + 60, ground(L.x + 60, L.z - 10), L.z - 30);
       box(KC, 44, 14, 20, brick, 0, 7, 0);
       for (const s of [-1, 1]) {
@@ -72789,7 +77862,7 @@ void main() {
       const court = mesh(W2.root, new PlaneGeometry(120, 70), flag, Cs.x, cy + 0.05, Cs.z + 10, 0, false);
       court.rotation.x = -Math.PI / 2;
       const sm = M("stone", { rep: [3, 3] });
-      const doors = [["THE GREAT HALL", [4, 11, 19, 24, 32, 33], 0, -25], ["THE DUNGEONS", [5, 20, 23], -46, -10], ["THE CHARMS CORRIDOR", [6, 17, 27, 30], 46, -10], ["GRYFFINDOR TOWER & THE LIBRARY", [8, 21, 29], -30, -25], ["THE THIRD-FLOOR CORRIDOR", [9, 10, 18], 30, -25]];
+      const doors = [["THE GREAT HALL", [4, 11, 19, 24, 32, 33, 35, 37, 39, 41, 46, 49, 51, 54, 59, 60], 0, -25], ["THE DUNGEONS", [5, 20, 23, 50], -46, -10], ["THE CHARMS CORRIDOR", [6, 17, 27, 30, 44], 46, -10], ["GRYFFINDOR TOWER & THE LIBRARY", [8, 21, 29, 38], -30, -25], ["THE THIRD-FLOOR CORRIDOR", [9, 10, 18, 45], 30, -25]];
       for (const [nm2, q, dx, dz2] of doors) {
         const x2 = Cs.x + dx, z = Cs.z + dz2;
         const gg = B.group(x2, cy, z, dx < -40 ? Math.PI / 2 : dx > 40 ? -Math.PI / 2 : 0);
@@ -72849,7 +77922,7 @@ void main() {
       box(hut, 1.4, 2.4, 0.3, mat(4861462), 0, 1.2, 4.05);
       const ch = cyl(hut, 0.4, 0.5, 2.4, M("stone"), 2, 6, 0, 8);
       B.solid(Hu.x, Hu.z, 8, 8, Hu.h + 6);
-      portal(Hu.x, Hu.z + 6, "HAGRID'S HUT", [22, 28, 31], { locked: "HAGRID'S HUT" });
+      portal(Hu.x, Hu.z + 6, "HAGRID'S HUT", [22, 28, 31, 36, 47, 52, 53], { locked: "HAGRID'S HUT" });
       B.particles({ x: Hu.x + 2, z: Hu.z, w: 0.6, d: 0.6, y0: Hu.h + 7, y1: Hu.h + 16, n: 40, col: 14540253, size: 1, op: 0.3, vy: 1.5, drift: 0.02 });
       for (let i2 = 0; i2 < 10; i2++) {
         const a = rnd2(0, TAU), r = rnd2(6, 10);
@@ -72877,12 +77950,12 @@ void main() {
       }
       W2.circles.push({ x: wl.x, z: wl.z, r: 1.8 });
       W2.upd.push((t, dt) => {
-        const near = W2.players.some((p2) => Math.hypot(p2.x - wl.x, p2.z - wl.z) < 11);
+        const near5 = W2.players.some((p2) => Math.hypot(p2.x - wl.x, p2.z - wl.z) < 11);
         arms.forEach((a, i2) => {
-          a.rotation.y += dt * (near ? 2.4 : 0.15);
-          a.rotation.z = Math.sin(t * (near ? 4 : 0.6) + i2) * (near ? 0.5 : 0.08);
+          a.rotation.y += dt * (near5 ? 2.4 : 0.15);
+          a.rotation.z = Math.sin(t * (near5 ? 4 : 0.6) + i2) * (near5 ? 0.5 : 0.08);
         });
-        if (near) for (const p2 of W2.players) {
+        if (near5) for (const p2 of W2.players) {
           const d = Math.hypot(p2.x - wl.x, p2.z - wl.z);
           if (d < 8.5 && (!p2.wh || W2.t - p2.wh > 1.3)) {
             p2.wh = W2.t;
@@ -73014,10 +78087,37 @@ void main() {
     { n: "Expecto Patronum", where: "The Charms Corridor, Hogwarts", tip: "Professor Lupin has agreed to teach you the Patronus charm. Meet him through the Charms Corridor door.", ex: [40, -440], year: 3 },
     { n: "The Shrieking Shack", where: "Hagrid's Hut, by the Forbidden Forest", tip: "Something is wrong down by Hagrid's hut. Hurry!", ex: [-140, -322], year: 3 },
     { n: "The Time-Turner", where: "The Great Hall, Hogwarts", tip: "You wake up in the hospital wing... and Dumbledore has an idea.", ex: [0, -450], year: 3 },
-    { n: "The End of Year Three", where: "The Great Hall, Hogwarts", tip: "The end-of-year feast is in the Great Hall.", ex: [0, -450], year: 3 }
+    { n: "The End of Year Three", where: "The Great Hall, Hogwarts", tip: "The end-of-year feast is in the Great Hall.", ex: [0, -450], year: 3 },
+    { n: "The Quidditch World Cup", where: "Privet Drive (Mr Weasley is coming for you)", tip: "The summer holidays. Mr Weasley has tickets to the World Cup!", ex: [0, 0], year: 4 },
+    { n: "The Goblet of Fire", where: "The Great Hall, Hogwarts", tip: "Three schools have come to Hogwarts. Go to the Great Hall.", ex: [0, -450], year: 4 },
+    { n: "The First Task", where: "Hagrid's Hut, by the Forbidden Forest", tip: "Hagrid wants to show you something in the forest at midnight...", ex: [-140, -322], year: 4 },
+    { n: "The Yule Ball", where: "The Great Hall, Hogwarts", tip: "The Yule Ball is in the Great Hall tonight!", ex: [0, -450], year: 4 },
+    { n: "The Second Task", where: "Gryffindor Tower (down to the Black Lake)", tip: "The Second Task is at the Black Lake.", ex: [-30, -450], year: 4 },
+    { n: "The Third Task", where: "The Great Hall, Hogwarts (then down to the maze)", tip: "The Quidditch pitch has become a giant maze.", ex: [0, -450], year: 4 },
+    { n: "The Graveyard", where: "The maze", tip: "", ex: [0, -450], year: 4 },
+    { n: "The End of Year Four", where: "The Great Hall, Hogwarts", tip: "The end-of-year feast is in the Great Hall.", ex: [0, -450], year: 4 },
+    { n: "Dementors in Little Whinging", where: "Privet Drive", tip: "A hot summer night in Little Whinging...", ex: [0, 0], year: 5 },
+    { n: "Number Twelve, Grimmauld Place", where: "The Leaky Cauldron, London", tip: "The Order of the Phoenix has a secret headquarters in London.", ex: [0, 0], year: 5 },
+    { n: "The High Inquisitor", where: "The Charms Corridor (Defence classroom)", tip: "Your first lesson with the new Defence teacher.", ex: [40, -440], year: 5 },
+    { n: "Dumbledore's Army", where: "The third floor corridor", tip: "Find the Room of Requirement on the seventh floor.", ex: [0, -450], year: 5 },
+    { n: "The Great Escape", where: "The Great Hall, Hogwarts", tip: "Fred and George have a plan for the exams...", ex: [0, -450], year: 5 },
+    { n: "Flight of the Thestrals", where: "Hagrid's Hut, by the Forbidden Forest", tip: "The Thestrals live in the Forbidden Forest.", ex: [-140, -322], year: 5 },
+    { n: "The Department of Mysteries", where: "The flight to London", tip: "", ex: [0, -450], year: 5 },
+    { n: "The End of Year Five", where: "The Great Hall, Hogwarts", tip: "The end-of-year feast is in the Great Hall.", ex: [0, -450], year: 5 },
+    { n: "The Half-Blood Prince", where: "The Dungeons (Potions classroom)", tip: "Your first Potions lesson with Professor Slughorn.", ex: [0, -450], year: 6 },
+    { n: "The Pensieve", where: "The Great Hall, Hogwarts (to Dumbledore's office)", tip: "Dumbledore wants to see you in his office.", ex: [0, -450], year: 6 },
+    { n: "Keeper!", where: "Hagrid's Hut, by the Forbidden Forest (down to the pitch)", tip: "The big Quidditch match is today!", ex: [-140, -322], year: 6 },
+    { n: "Liquid Luck", where: "Hagrid's Hut, by the Forbidden Forest", tip: "Time to use the Felix Felicis.", ex: [-140, -322], year: 6 },
+    { n: "The Cave", where: "The Great Hall, Hogwarts (with Dumbledore)", tip: "Dumbledore has found a Horcrux. He wants you to come.", ex: [0, -450], year: 6 },
+    { n: "The Lightning-Struck Tower", where: "The cave", tip: "", ex: [0, -450], year: 6 },
+    { n: "The Seven Potters", where: "Privet Drive", tip: "The Order is coming to take you away from Privet Drive.", ex: [0, 0], year: 7 },
+    { n: "The Silver Doe", where: "The Burrow (then into hiding)", tip: "You are on the run, hiding in the forest.", ex: [0, 0], year: 7 },
+    { n: "Breaking into Gringotts", where: "The Leaky Cauldron (Diagon Alley)", tip: "The next Horcrux is deep under Gringotts bank.", ex: [0, 0], year: 7 },
+    { n: "The Battle of Hogwarts", where: "The Great Hall, Hogwarts", tip: "Hogwarts needs you. Go back to the castle.", ex: [0, -450], year: 7 },
+    { n: "The Final Battle", where: "The Great Hall, Hogwarts", tip: "One last fight in the Great Hall.", ex: [0, -450], year: 7 }
   ];
   var QUEST = YEAR2_READY ? QUEST_ALL : QUEST_ALL.slice(0, 11);
-  var YEAR_END = { 11: ["THE END OF YEAR ONE", "Your house won the House Cup!"], 24: ["THE END OF YEAR TWO", "You closed the Chamber of Secrets!"], 33: ["THE END OF YEAR THREE", "You saved Sirius and Buckbeak!"] };
+  var YEAR_END = { 11: ["THE END OF YEAR ONE", "Your house won the House Cup!"], 24: ["THE END OF YEAR TWO", "You closed the Chamber of Secrets!"], 33: ["THE END OF YEAR THREE", "You saved Sirius and Buckbeak!"], 41: ["THE END OF YEAR FOUR", "Triwizard champions!"], 49: ["THE END OF YEAR FIVE", "Dumbledore's Army forever!"], 55: ["THE END OF YEAR SIX", "The hunt for the Horcruxes begins..."], 60: ["THE END OF YEAR SEVEN", "All seven years complete!"] };
   function show(id) {
     ["title", "endc", "who"].forEach((k) => $(k).classList.toggle("hide", k !== id));
   }
@@ -73171,7 +78271,7 @@ void main() {
         addGold(SAVE, 10, "quest complete");
       }
       store();
-      const Q2 = QUEST[q];
+      const Q3 = QUEST[q];
       if (q === 9) {
         enterQuest(10);
         return;
@@ -73200,6 +78300,18 @@ void main() {
         enterQuest(32);
         return;
       }
+      if (q === 39) {
+        enterQuest(40);
+        return;
+      }
+      if (q === 47) {
+        enterQuest(48);
+        return;
+      }
+      if (q === 54) {
+        enterQuest(55);
+        return;
+      }
       if (YEAR_END[q] || q === QUEST.length - 1) {
         const YE = YEAR_END[q] || ["THE END OF YEAR ONE", "You found the Philosopher's Stone!"];
         show("endc");
@@ -73211,12 +78323,12 @@ void main() {
         $("ecnext").onclick = () => {
           show(null);
           $("hud").classList.remove("hide");
-          toWorld({ x: Q2.ex[0], z: Q2.ex[1] });
+          toWorld({ x: Q3.ex[0], z: Q3.ex[1] });
         };
         return;
       }
       const N = QUEST[q + 1];
-      toWorld({ x: Q2.ex[0], z: Q2.ex[1] }, ["\u2714 " + Q2.n, N ? "Next: " + N.tip : ""]);
+      toWorld({ x: Q3.ex[0], z: Q3.ex[1] }, ["\u2714 " + Q3.n, N ? "Next: " + N.tip : ""]);
     }, null);
     W.S = SAVE;
     W.act = null;
@@ -73251,13 +78363,13 @@ void main() {
       return;
     }
     if (!W.isOW) {
-      const Q2 = QUEST[SAVE.cur ?? 0];
-      toWorld({ x: Q2.ex[0], z: Q2.ex[1] });
+      const Q3 = QUEST[SAVE.cur ?? 0];
+      toWorld({ x: Q3.ex[0], z: Q3.ex[1] });
       return;
     }
-    const rows = QUEST.map((Q2, i2) => {
+    const rows = QUEST.map((Q3, i2) => {
       const st = i2 < SAVE.lv ? "\u2714" : i2 === SAVE.lv ? "\u27A4" : "\u{1F512}";
-      return '<div style="text-align:left;margin:6px 0;' + (i2 === SAVE.lv ? "font-weight:bold" : "opacity:" + (i2 < SAVE.lv ? 0.8 : 0.45)) + '">' + st + " " + (i2 <= SAVE.lv ? Q2.n + ' <i style="font-size:15px">- ' + Q2.where + "</i>" : "???") + "</div>";
+      return '<div style="text-align:left;margin:6px 0;' + (i2 === SAVE.lv ? "font-weight:bold" : "opacity:" + (i2 < SAVE.lv ? 0.8 : 0.45)) + '">' + st + " " + (i2 <= SAVE.lv ? Q3.n + ' <i style="font-size:15px">- ' + Q3.where + "</i>" : "???") + "</div>";
     }).join("");
     const spots = [["Little Whinging", [-40, 300], 0], ["London", [-170, 100], 1], ["Hogsmeade", [160, -136], 3], ["Hogwarts", [0, -400], 4], ["Quidditch Pitch", [230, -386], 8], ["Hagrid's Hut", [-140, -322], 4]].filter((s) => s[2] <= SAVE.lv);
     panel("<h2>\u{1F4DC} Quest Log</h2><p><b>" + (QUEST[SAVE.lv] ? QUEST[SAVE.lv].tip : "You have finished every quest of Year One! Explore and find all the cards.") + "</b></p>" + rows + "<p>\u{1F438} Chocolate Frog cards: " + SAVE.cards.length + " / 20 &nbsp; \u{1FA99} Galleons: " + (SAVE.gold || 0) + " &nbsp; \u{1F4DA} Books: " + (SAVE.books || []).length + " / " + (LIBRARY.length + RESTRICTED.length) + " &nbsp; \u{1F3C6} Cup wins: " + (SAVE.cup || []).length + " / 3 &nbsp; \u{1F47B} Ghosts: " + (SAVE.ghosts || []).length + " / 4 &nbsp; \u{1F52D} Stars: " + (SAVE.stars || []).length + " / 4" + (SAVE.dragon ? " &nbsp; \u{1F409} Norbert" : "") + '</p><p style="text-align:left"><b>\u2728 Magic for two</b> (cast on each other in the 2-player game):<br>' + Object.keys(JINX).map((k) => (W.spells.includes(k) ? "\u2705 " : "\u{1F512} ") + JINX[k].ico + " " + JINX[k].n + (W.spells.includes(k) ? "" : " <small>- learn it in " + TEACH[k] + "</small>")).join("<br>") + "<br>" + (SAVE.twin ? "\u2705" : "\u{1F512}") + " \u{1FAB6}\u{1FAB6} Twin Leviosa" + (SAVE.twin ? " - " + (SAVE.boulders || []).length + " / 5 boulders lifted" : " <small>- learn it from a library book</small>") + "</p>" + (SAVE.best ? "<p><small>" + [SAVE.best.fly ? "\u{1F9F9} Flying " + SAVE.best.fly.toFixed(1) + "s" : "", SAVE.best.charms ? "\u{1FAB6} Charms " + SAVE.best.charms : "", SAVE.best.dada ? "\u26A1 Defence " + SAVE.best.dada : "", SAVE.best.herb ? "\u{1F331} Herbology " + SAVE.best.herb.toFixed(0) + "s" : "", SAVE.best.cart ? "\u{1F6D2} Cart " + SAVE.best.cart + " coins" : "", SAVE.best.snap ? "\u{1F4A5} Snap " + SAVE.best.snap : ""].filter(Boolean).join(" &nbsp; ") + "</small></p>" : "") + '<h2 style="font-size:18px">\u{1F393} Activities - go any time:</h2><div class="opts">' + ACT_SPOTS.map((a, i2) => '<button class="pbtn" data-a="' + i2 + '" ' + (SAVE.lv >= a[3] ? "" : 'disabled style="opacity:.4"') + ">" + ACTS[a[0]].ico + " " + ACTS[a[0]].name + (SAVE.lv >= a[3] ? "" : "<br><small>\u{1F512} later</small>") + "</button>").join("") + '</div><h2 style="font-size:18px">\u{1F4BE} Save your game</h2><div class="opts">' + [1, 2, 3].map((n) => {
@@ -73474,7 +78586,7 @@ void main() {
     panel('<h2>\u{1F527} Admin</h2><p>Password:</p><p><input id="admpw" type="password" style="font-size:22px;padding:8px;border-radius:8px;width:220px" autocomplete="off"></p><p id="admerr" style="color:#b02020"></p><button class="pbtn" id="admok">ENTER</button>', (el) => {
       const i2 = el.querySelector("#admpw");
       setTimeout(() => i2.focus(), 50);
-      const go2 = () => {
+      const go6 = () => {
         if (i2.value === "nir123") {
           ADMIN = true;
           adminMenu();
@@ -73483,10 +78595,10 @@ void main() {
           i2.value = "";
         }
       };
-      el.querySelector("#admok").onclick = go2;
+      el.querySelector("#admok").onclick = go6;
       i2.onkeydown = (e) => {
         e.stopPropagation();
-        if (e.key === "Enter") go2();
+        if (e.key === "Enter") go6();
       };
       i2.onkeyup = (e) => e.stopPropagation();
     });
