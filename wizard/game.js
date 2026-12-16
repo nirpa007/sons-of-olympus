@@ -56931,11 +56931,19 @@ void main() {
     return p2._hb;
   }
   function worldRot(b, q) {
+    const pre = b.userData.pre || (b.userData.pre = new Quaternion());
+    pre.copy(b.quaternion);
     b.getWorldQuaternion(_q2);
     _q2.premultiply(q);
     b.parent.getWorldQuaternion(_qp).invert();
     b.quaternion.copy(_qp.multiply(_q2));
+    (b.userData.post || (b.userData.post = new Quaternion())).copy(b.quaternion);
     b.updateMatrixWorld(true);
+  }
+  function unpile(b) {
+    if (b && b.userData.post && b.quaternion.equals(b.userData.post)) {
+      b.quaternion.copy(b.userData.pre);
+    }
   }
   function lookTarget(p2, W2, near5) {
     if (p2.seq && p2.seq.look) return p2.seq.look;
@@ -56953,6 +56961,10 @@ void main() {
     if (!p2.model) return;
     const b = bones(p2);
     if (!b.head) return;
+    unpile(b.head);
+    unpile(b.neck);
+    unpile(b.sp2);
+    unpile(b.sp);
     p2.root.updateMatrixWorld(true);
     const L = p2._lk || (p2._lk = { y: 0, p: 0, w: 0, lean: 0, roll: 0, pf: p2.face, ps: 0 });
     let tgt = null;
@@ -57363,7 +57375,7 @@ void main() {
     };
     const sp = bone2(/Spine2$/);
     if (!sp) return;
-    const RM = robeMats(p2.robeCol || 2368558, H.c);
+    const RM = robeMats(p2.robeCol || (HOUSES[p2.house || W.house] ? new Color(H.c).lerp(new Color(1052692), 0.55).getHex() : 2368558), H.c);
     const fab = RM.fab.clone();
     fab.side = DoubleSide;
     const lin = RM.lin.clone();
@@ -59552,6 +59564,9 @@ void main() {
     for (const p2 of W.players) scene.remove(p2.root);
     W.players = [];
     for (let i2 = 0; i2 < (two ? 2 : 1); i2++) W.players.push(makePlayer(i2));
+    W.players.forEach((p2, i2) => {
+      p2.house = (W.houses || [])[two ? i2 : W.solo || 0] || W.house;
+    });
     SPC.forEach((c) => c.userData.i = 0);
     if (L.robe) W.players.forEach(addRobe);
     W.robeAt = null;
@@ -59793,7 +59808,11 @@ void main() {
     if (splitNow()) {
       const w = innerWidth, h = innerHeight;
       renderer.setScissorTest(true);
+      const eyesOf = (q) => W.mode !== "fly" && W.mode !== "boat" && (q.cami != null ? CAMS[q.cami][0] : CAMS[CAMI][0]) === "EYES";
       W.players.forEach((p2, i2) => {
+        W.players.forEach((q) => {
+          if (!q._hideAll) q.model.visible = !(q === p2 && eyesOf(q));
+        });
         const c = SPC[i2];
         c.aspect = w / 2 / h;
         c.updateProjectionMatrix();
@@ -59807,6 +59826,9 @@ void main() {
     } else if (W.split && W.players.length === 2) {
       const w = innerWidth, h = innerHeight;
       renderer.setScissorTest(true);
+      W.players.forEach((q) => {
+        if (!q._hideAll) q.model.visible = true;
+      });
       W.players.forEach((p2, i2) => {
         const c = SPC[i2];
         c.aspect = w / 2 / h;
@@ -68727,6 +68749,8 @@ void main() {
         box(W2.root, 6, 0.4, 1.4, M("stone", { rep: [2, 1] }), 0, 0.3 + i2 * 0.4, -144.5 - i2 * 1.4);
         B.solid(0, -144.5 - i2 * 1.4, 6, 1.4, 0.5 + i2 * 0.4);
       }
+      box(W2.root, 8, 2.6, 1.6, M("stone", { rep: [2, 1] }), 0, 1.2, -152.6);
+      B.solid(0, -152.6, 8, 1.6, 2.5);
       const door = new Group();
       door.position.set(0, 2.5, -153.5);
       W2.root.add(door);
@@ -68806,7 +68830,7 @@ void main() {
         cn.push({ c, ph: rnd2(0, 9), y: c.position.y });
       }
       W2.upd.push((t) => {
-        for (const q2 of cn) q2.c.position.y = q2.y + Math.sin(t * 0.8 + q2.ph) * 0.18;
+        for (const q of cn) q.c.position.y = q.y + Math.sin(t * 0.8 + q.ph) * 0.18;
       });
       for (const x2 of [-6, 0, 6]) B.light(x2, 8, -6, 16760944, 26, 30, x2 === 0);
       B.light(0, 8, 10, 16760944, 20, 30, false);
@@ -68841,48 +68865,77 @@ void main() {
       halo.position.y = 1.3;
       stool.add(halo);
       B.particles({ w: 20, d: 40, y0: 1, y1: 12, n: 200, col: 16769184, size: 0.08 });
-      goal("sort", "The Sorting");
-      let answers = [0, 0, 0, 0], q = 0;
-      let sHat = null;
-      B.thing({ x: 0, z: -15.8, r: 2.4, label: "THE STOOL", raw: true, cond: () => !isDone("sort"), use(p2) {
-        if (p2.seq) return;
-        if (p2.pose) {
-          go6();
+      const NM = (p2) => W2.two ? W2.players.indexOf(p2) ? "Rotem" : "Shaked" : "";
+      goal("sort", W2.two ? "The Sorting - both of you sit on the stool" : "The Sorting");
+      let busy = null;
+      W2.houses = W2.houses || [];
+      B.thing({ x: 0, z: -15.8, r: 2.4, label: "THE STOOL", raw: true, cond: (p2) => !isDone("sort") && !(p2 && p2.sorted), use(p2) {
+        if (p2.seq || p2.sorted) return;
+        if (busy && busy !== p2) {
+          toast("Wait - your brother is on the stool!");
           return;
         }
-        act(p2, [...sitSteps(p2, 0, -16.8, 0.8 + 0.64, 0), { fn(q2) {
-          sHat = hatOn(q2);
+        busy = p2;
+        p2._ans = [0, 0, 0, 0];
+        p2._q = 0;
+        if (p2.pose) {
+          go6(p2);
+          return;
+        }
+        act(p2, [...sitSteps(p2, 0, -16.8, 0.8 + 0.64, 0), { fn(q) {
+          p2._hat = hatOn(q);
           sfx("whoosh");
-        }, dur: 0.8 }], { end: go6 });
+        }, dur: 0.8 }], { end: () => go6(p2) });
       } });
-      function go6() {
-        if (q === 0) talk([["hat", "Hmm... difficult. Very difficult. Plenty of courage, I see. Not a bad mind either. Let me ask you a few things..."]]);
-        ask();
+      function go6(p2) {
+        talk([["hat", (NM(p2) ? NM(p2) + "... " : "") + "Hmm... difficult. Very difficult. Plenty of courage, I see. Not a bad mind either. Let me ask you a few things..."]]);
+        ask(p2);
       }
-      function ask() {
-        if (q >= QS.length) {
-          const best = answers.indexOf(Math.max(...answers));
+      function ask(p2) {
+        if (p2._q >= QS.length) {
+          const best = p2._ans.indexOf(Math.max(...p2._ans));
           const k = HKEY2[best];
-          W2.house = k;
+          const idx = W2.two ? W2.players.indexOf(p2) : W2.solo || 0;
+          W2.houses[idx] = k;
+          p2.house = k;
+          if (!W2.house || idx === 0 || !W2.two) W2.house = k;
           const H = HOUSES[k];
-          done("sort");
-          if (sHat && sHat.parent) {
-            sHat.parent.remove(sHat);
-            sHat = null;
+          p2.sorted = true;
+          busy = null;
+          if (p2._hat && p2._hat.parent) {
+            p2._hat.parent.remove(p2._hat);
+            p2._hat = null;
           }
           sfx("win");
-          banner(H.ico + " " + H.n + "!", "The whole table cheers!", 4);
+          banner(H.ico + " " + (NM(p2) ? NM(p2) + ": " : "") + H.n + "!", "The whole table cheers!", 4);
           sparks(V(0, 2.5, -16.8), H.c, 60, 5);
           setTint(1, 1, 1);
-          talk([["hat", "Better be... " + H.n + "!"], ["narr", "Your robes turn " + H.n.toLowerCase() + ' colours. A prefect waves at you: "This way to the common room! Mind the staircases - they like to change."']], () => stairs());
+          try {
+            if (!p2.robeParts) addRobe(p2);
+          } catch (e) {
+          }
+          const all = W2.players.every((q) => q.sorted);
+          talk([["hat", "Better be... " + H.n + "!"], ["narr", (NM(p2) ? NM(p2) + "'s" : "Your") + " robes appear - in " + H.n.toLowerCase() + " colours!" + (all ? ' A prefect waves: "This way to the common room! Mind the staircases - they like to change."' : " Now it is your brother's turn on the stool.")]], () => {
+            if (p2.pose) {
+              try {
+                p2.pose.end && p2.pose.end();
+              } catch (e) {
+              }
+              p2.pose = null;
+            }
+            if (all) {
+              done("sort");
+              stairs();
+            }
+          });
           return;
         }
-        const Q4 = QS[q];
-        choice("The Sorting Hat", Q4[0], Q4[1], (i2) => {
-          answers[i2]++;
-          q++;
-          setTimeout(ask, 250);
-        });
+        const Q4 = QS[p2._q];
+        choice("The Sorting Hat" + (NM(p2) ? " - " + NM(p2) : ""), Q4[0], Q4[1], (i2) => {
+          p2._ans[i2]++;
+          p2._q++;
+          setTimeout(() => ask(p2), 250);
+        }, { owner: p2 });
       }
       function stairs() {
         goal("stairs", "The common room is at the very top");
@@ -68911,15 +68964,22 @@ void main() {
         });
         const SC = [[0, 1, 2], [1, 2, 3], [2, 3, 4], [3, 4, 5], [4, 5, 6], [5, 6, 7]];
         const sm = mat(9075306, { roughness: 0.8 });
+        const rm = mat(5913120, { roughness: 0.6 });
         const sts = SC.map(([a, b, c], i2) => {
           const g = new Group();
           T.add(g);
           const step = [];
           const tgt = [[a, b], [a, c]];
-          const o = { g, cur: 0, t: rnd2(0, 4), frozen: 0, tg: tgt };
-          for (let k = 0; k < 10; k++) {
-            const s = box(g, 1.4, 0.2, 1, sm, 0, 0, 0);
-            step.push(s);
+          const o = { g, cur: 0, t: rnd2(0, 6), frozen: 0, tg: tgt, k: 1 };
+          for (let k = 0; k < 20; k++) {
+            const sg = new Group();
+            g.add(sg);
+            const s = box(sg, 1.4, 0.2, 1, sm, 0, 0, 0);
+            for (const sd of [-1, 1]) {
+              cyl(sg, 0.035, 0.035, 0.9, rm, sd * 0.68, 0.5, 0, 6);
+              box(sg, 0.07, 0.07, 1, rm, sd * 0.68, 0.95, 0);
+            }
+            step.push({ sg, s });
           }
           o.step = step;
           o.boxes = step.map(() => {
@@ -68929,36 +68989,67 @@ void main() {
           });
           return o;
         });
-        const place = (o) => {
-          const [A2, B2] = o.tg[o.cur].map((k) => lands[k]);
-          const len = Math.hypot(B2.x - A2.x, B2.z - A2.z) / 10 + 0.1;
-          for (let k = 0; k < 10; k++) {
-            const f = (k + 0.5) / 10;
-            const x2 = A2.x + (B2.x - A2.x) * f, z = A2.z + (B2.z - A2.z) * f, y = A2.y + (B2.y - A2.y) * f;
-            o.step[k].position.set(x2, y - 0.1, z + 60);
-            o.step[k].rotation.y = Math.atan2(B2.x - A2.x, B2.z - A2.z);
-            o.boxes[k].x = x2;
-            o.boxes[k].z = z;
-            o.boxes[k].top = y;
-            o.boxes[k].bot = y - 1;
-            o.boxes[k].hw = Math.max(0.75, len / 2);
-            o.boxes[k].hd = Math.max(0.75, len / 2);
-            o.step[k].scale.z = len;
+        const ends = (o) => o.tg[o.cur].map((k) => lands[k]);
+        const lay = (o, A2, bx, by, bz) => {
+          const len = Math.hypot(bx - A2.x, bz - A2.z) / 20 + 0.15;
+          const ry = Math.atan2(bx - A2.x, bz - A2.z);
+          const rise = Math.atan2(by - A2.y, Math.hypot(bx - A2.x, bz - A2.z));
+          for (let k = 0; k < 20; k++) {
+            const f = (k + 0.5) / 20;
+            const x2 = A2.x + (bx - A2.x) * f, z = A2.z + (bz - A2.z) * f, y = A2.y + (by - A2.y) * f;
+            const st2 = o.step[k];
+            st2.sg.position.set(x2, y - 0.1, z + 60);
+            st2.sg.rotation.y = ry;
+            st2.s.scale.z = len;
+            st2.sg.children.forEach((c, ci) => {
+              if (ci > 0 && c.geometry && c.geometry.type === "BoxGeometry") c.scale.z = len;
+            });
+            const bb = o.boxes[k];
+            bb.x = x2;
+            bb.z = z;
+            bb.top = y;
+            bb.bot = y - 1;
+            bb.hw = Math.max(0.75, len / 2);
+            bb.hd = Math.max(0.75, len / 2);
           }
+        };
+        const place = (o) => {
+          const [A2, B2] = ends(o);
+          o.bx = B2.x;
+          o.by = B2.y;
+          o.bz = B2.z;
+          lay(o, A2, B2.x, B2.y, B2.z);
         };
         sts.forEach(place);
         W2.upd.push((t, dt) => {
           for (const o of sts) {
+            if (o.k < 1) {
+              o.k = Math.min(1, o.k + dt / 3);
+              const e = o.k * o.k * (3 - 2 * o.k);
+              const [A2, B2] = ends(o);
+              const fx = o.fx + (B2.x - o.fx) * e, fy = o.fy + (B2.y - o.fy) * e, fz = o.fz + (B2.z - o.fz) * e;
+              const a0 = Math.atan2(o.fz + 60, o.fx), a1 = Math.atan2(B2.z + 60, B2.x);
+              let da = a1 - a0;
+              da = Math.atan2(Math.sin(da), Math.cos(da));
+              const r = Math.hypot(fx, fz + 60);
+              const aa = a0 + da * e;
+              lay(o, A2, Math.cos(aa) * r, fy, Math.sin(aa) * r - 60);
+              if (o.k >= 1) place(o);
+              continue;
+            }
             if (o.frozen > 0) {
               o.frozen -= dt;
               continue;
             }
             o.t += dt;
-            if (o.t > 5.5) {
+            if (o.t > 10) {
               o.t = 0;
+              o.fx = o.bx;
+              o.fy = o.by;
+              o.fz = o.bz;
               o.cur = 1 - o.cur;
+              o.k = 0;
               sfx("door");
-              place(o);
             }
           }
         });
@@ -81590,6 +81681,7 @@ void main() {
     if (ADMIN) return;
     SAVE.spells = W.spells.slice();
     SAVE.house = W.house || SAVE.house;
+    if (W.houses && W.houses.some(Boolean)) SAVE.houses = W.houses.slice();
     if (W.isOW && W.players[0]) SAVE.pos = [W.players[0].x, W.players[0].z];
     try {
       localStorage.setItem(key(mode), JSON.stringify(SAVE));
@@ -81763,6 +81855,7 @@ void main() {
     await new Promise((r) => setTimeout(r, 450));
     W.spells = (SAVE.spells || ["lumos"]).slice();
     W.house = SAVE.house;
+    W.houses = (SAVE.houses || [SAVE.house, SAVE.house]).slice();
     const x2 = at ? at.x : -40, z = at ? at.z : 292;
     ctx.spawn = [V(x2, 0, z), V(x2 + 1.6, 0, z)];
     W.S = SAVE;
@@ -81810,6 +81903,7 @@ void main() {
     const L = LEVELS[q];
     W.spells = (SAVE.spells || ["lumos"]).slice();
     W.house = SAVE.house;
+    W.houses = (SAVE.houses || [SAVE.house, SAVE.house]).slice();
     $("menu").textContent = "\u{1F6AA} LEAVE";
     W.S = SAVE;
     startLevel(Object.assign({}, L, { robe: L.muggle ? false : q >= 3 }), mode === 2, (secs) => {
@@ -81909,6 +82003,7 @@ void main() {
     await new Promise((r) => setTimeout(r, 450));
     W.spells = (SAVE.spells || ["lumos"]).slice();
     W.house = SAVE.house;
+    W.houses = (SAVE.houses || [SAVE.house, SAVE.house]).slice();
     $("menu").textContent = "\u{1F6AA} LEAVE";
     startLevel(Object.assign({}, A2), mode === 2, () => {
       store();
@@ -81929,6 +82024,7 @@ void main() {
     await new Promise((r) => setTimeout(r, 450));
     W.spells = (SAVE.spells || ["lumos"]).slice();
     W.house = SAVE.house;
+    W.houses = (SAVE.houses || [SAVE.house, SAVE.house]).slice();
     $("menu").textContent = "\u{1F6AA} LEAVE";
     startLevel(Object.assign({}, A2), mode === 2, () => {
       store();
