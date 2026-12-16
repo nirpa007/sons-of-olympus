@@ -61548,15 +61548,32 @@ void main() {
       W2.leash = 18;
       setBloom(0.8, 0.72);
       const myH = W2.house || "gryffindor", lead = LEAD(myH);
+      const h2 = two && W2.houses && W2.houses[1] || myH;
+      const DUO = h2 !== myH;
+      const HS = DUO ? [myH, h2] : [myH];
       const { tables } = greatHall({ bright: 1 });
       const bans = [];
       const hang = (k) => {
         for (const b of bans) W2.root.remove(b);
         bans.length = 0;
-        const H = HOUSES[k];
-        tables.forEach((t) => bans.push(P.banner(t.x, 13, -21.6, 0, H.c, H.ico, 2, 5)));
-        for (const x2 of [-10.6, 10.6]) for (const z of [-12, 0, 12]) bans.push(P.banner(x2, 12, z, x2 < 0 ? Math.PI / 2 : -Math.PI / 2, H.c, H.ico, 1.6, 4));
-        bans.push(P.banner(0, 13.4, -21.5, 0, H.c, H.ico, 4, 6.5));
+        const ks = Array.isArray(k) ? k : [k];
+        const HH = (n2) => HOUSES[ks[n2 % ks.length]];
+        tables.forEach((t, n2) => {
+          const H = HH(n2);
+          bans.push(P.banner(t.x, 13, -21.6, 0, H.c, H.ico, 2, 5));
+        });
+        let n = 0;
+        for (const x2 of [-10.6, 10.6]) for (const z of [-12, 0, 12]) {
+          const H = HH(n++);
+          bans.push(P.banner(x2, 12, z, x2 < 0 ? Math.PI / 2 : -Math.PI / 2, H.c, H.ico, 1.6, 4));
+        }
+        if (ks.length > 1) {
+          bans.push(P.banner(-2.4, 13.4, -21.5, 0, HH(0).c, HH(0).ico, 3.4, 6.5));
+          bans.push(P.banner(2.4, 13.4, -21.5, 0, HH(1).c, HH(1).ico, 3.4, 6.5));
+        } else {
+          const H = HH(0);
+          bans.push(P.banner(0, 13.4, -21.5, 0, H.c, H.ico, 4, 6.5));
+        }
       };
       hang(lead);
       const GEM = { gryffindor: 13637672, hufflepuff: 15777824, ravenclaw: 2117856, slytherin: 2142288 };
@@ -61606,7 +61623,8 @@ void main() {
       });
       const T = tables.find((t) => t.k === myH);
       const SE = [{ x: T.x + 1.05, z: 3.2, face: -Math.PI / 2 }, { x: T.x - 1.05, z: 3.2, face: Math.PI / 2 }];
-      const seats = two ? SE : [SE[0]];
+      const T2 = tables.find((t) => t.k === h2);
+      const seats = two ? DUO ? [SE[0], { x: T2.x + 1.05, z: 3.2, face: -Math.PI / 2 }] : SE : [SE[0]];
       const marks = seats.map((s) => {
         const m = glow(16771232, 1.6, 0.7);
         m.position.set(s.x, 0.9, s.z);
@@ -61615,10 +61633,11 @@ void main() {
       });
       let stage = "seat";
       const sat = [false, false];
-      goal("sit", "Find your places at the " + HOUSES[myH].n + " table");
+      goal("sit", DUO ? "Each of you: find your place at your own house table" : "Find your places at the " + HOUSES[myH].n + " table");
       const plates = [];
-      for (const s of SE) {
-        const px2 = T.x + (s.x > T.x ? 0.45 : -0.45);
+      for (const s of DUO ? seats : SE) {
+        const TT = tables.find((t) => Math.abs(Math.abs(t.x - s.x) - 1.05) < 0.1) || T;
+        const px2 = TT.x + (s.x > TT.x ? 0.45 : -0.45);
         cyl(W2.root, 0.2, 0.17, 0.03, mat(14200896, { metalness: 0.9, roughness: 0.25 }), px2, 0.82, s.z, 14);
         const fd2 = new Group();
         fd2.position.set(px2, 0.84, s.z);
@@ -61725,9 +61744,10 @@ void main() {
         }
         act(p2, [{ anim: p2.acts.standup && !already ? "standup" : null, dur: already ? 0.1 : 0.9, speed: 1.4 }, { anim: p2.acts.happy ? "happy" : "win", dur: 2.2 }, { anim: p2.acts.wave ? "wave" : null, dur: 1.4 }], { force: true });
         sfx("cheer");
-        pts[myH] += two ? 60 : 120;
-        sparks(V(p2.x, 2.2, p2.z), HOUSES[myH].c, 40, 3);
-        toast("+" + (two ? 60 : 120) + " points for " + HOUSES[myH].n + "!");
+        const hk = DUO ? HS[awardI] : myH;
+        pts[hk] += two ? 60 : 120;
+        sparks(V(p2.x, 2.2, p2.z), HOUSES[hk].c, 40, 3);
+        toast("+" + (two ? 60 : 120) + " points for " + HOUSES[hk].n + "!");
         setTimeout(() => {
           if (two && awardI === 0) {
             call(1);
@@ -61736,8 +61756,13 @@ void main() {
           stage = "last";
           talk([["dumb", "And finally. It takes a great deal of bravery to stand up to our enemies, but just as much to stand up to our friends. I award ten points to Mr Neville Longbottom."]], () => {
             pts[myH] += 10;
+            if (DUO) {
+              const top = Math.max(...Object.values(pts)) + 5;
+              pts[myH] = top;
+              pts[h2] = top;
+            }
             sfx("cheer");
-            setTimeout(() => talk([["narr", "The hourglasses fill... and then it happens. Your house has climbed above all the others!"], ...WIN[myH]], () => cup()), 1600);
+            setTimeout(() => talk(DUO ? [["narr", "The hourglasses fill... and fill... and then it happens. BOTH of your houses climb to the very top - with exactly the same number of points!"], ["dumb", "Well! It seems we have a tie. For the first time in a thousand years... the House Cup is shared!"]] : [["narr", "The hourglasses fill... and then it happens. Your house has climbed above all the others!"], ...WIN[myH]], () => cup()), 1600);
           });
         }, 3800);
       }
@@ -61751,10 +61776,11 @@ void main() {
           k++;
           if (k > 3) {
             clearInterval(sweep);
-            hang(myH);
+            hang(HS);
             burst(V(0, 6, -21), H.c, 120, 8);
+            if (DUO) burst(V(0, 6, -21), HOUSES[h2].c, 120, 8);
             playMusic("victory");
-            banner("\u{1F3C6} THE HOUSE CUP", "goes to " + H.n + "!", 4.5);
+            banner("\u{1F3C6} THE HOUSE CUP", "goes to " + (DUO ? H.n + " AND " + HOUSES[h2].n : H.n) + "!", 4.5);
             for (let n = 0; n < 26; n++) {
               const h = new Group();
               const hm = mat(1710626, { roughness: 0.9 });
@@ -61777,7 +61803,7 @@ void main() {
               };
               W2.upd.push(f);
             }
-            goal("cheer", "Celebrate with your house!");
+            goal("cheer", DUO ? "Celebrate with both your houses!" : "Celebrate with your house!");
             stage = "cheer";
             W2.hints = ["Cheer with everyone - press the action button."];
           } else {
@@ -66874,9 +66900,12 @@ void main() {
       const S = ctx2.S;
       S.cup = S.cup || [];
       const mine = W2.house || "gryffindor";
-      const opp = HK2.filter((k) => k !== mine && !S.cup.includes(k))[0] || HK2.filter((k) => k !== mine)[Math.floor(Math.random() * 3)];
-      const OH = HOUSES[opp], MH = HOUSES[mine];
-      banner(MH.ico + " " + MH.n + "  vs  " + OH.n + " " + OH.ico, "Quidditch Cup match " + (S.cup.length + 1) + " of 3", 4);
+      const mine2 = two && W2.houses && W2.houses[1] || mine;
+      const NO = (k) => k !== mine && k !== mine2;
+      const oppL = HK2.filter(NO);
+      const opp = oppL.filter((k) => !S.cup.includes(k))[0] || oppL[Math.floor(Math.random() * oppL.length)];
+      const OH = HOUSES[opp], MH = mine2 === mine ? HOUSES[mine] : { ...HOUSES[mine], n: HOUSES[mine].n + " + " + HOUSES[mine2].n, ico: HOUSES[mine].ico + HOUSES[mine2].ico };
+      banner(MH.ico + " " + MH.n + "  vs  " + OH.n + " " + OH.ico, "Quidditch Cup match " + (Math.min(S.cup.filter(NO).length, oppL.length - 1) + 1) + " of " + oppL.length, 4);
       const gr = mesh(W2.root, new CircleGeometry(220, 48), M("grass", { rep: [50, 50] }), 0, 0, 0, 0, false);
       gr.rotation.x = -Math.PI / 2;
       stadium();
@@ -67049,10 +67078,10 @@ void main() {
           if (!S.cup.includes(opp)) S.cup.push(opp);
           addGold(S, 10, "match won");
           banner("\u{1F3C6} " + MH.n + " WINS!", us + " - " + them, 4);
-          if (S.cup.length >= 3 && !S.cupWon) {
+          if (oppL.every((k) => S.cup.includes(k)) && !S.cupWon) {
             S.cupWon = true;
             addGold(S, 30, "THE QUIDDITCH CUP");
-            setTimeout(() => banner("\u{1F3C6} THE QUIDDITCH CUP IS YOURS!", "You beat all three houses!", 5), 2500);
+            setTimeout(() => banner("\u{1F3C6} THE QUIDDITCH CUP IS YOURS!", "You beat all the other houses!", 5), 2500);
           }
         } else {
           banner(we ? "You caught the Snitch... but they still win!" : OH.n + " caught the Snitch!", us + " - " + them + "  -  try again!", 4);
@@ -68450,7 +68479,7 @@ void main() {
         }) });
       } });
     }
-    for (const [x2, z, f] of [[-4.6, -2.4, Math.PI], [-4.6, -4.8, 0]]) person({ x: x2, z, kind: "student", house: W.house, mode: "stand", face: f, chat: true, lines: ["Your move! ...Hurry up.", "Knight to E4. Your turn."] });
+    for (const [x2, z, f] of [[-4.6, -2.4, Math.PI], [-4.6, -4.8, 0]]) person({ x: x2, z, kind: "student", house: W.houses && W.players && W.players.length > 1 && W.houses[1] && f === 0 ? W.houses[1] : W.house, mode: "stand", face: f, chat: true, lines: ["Your move! ...Hurry up.", "Knight to E4. Your turn."] });
     person({ x: 4.2, z: 3.6, r: 3, kind: "student", house: W.house, mode: "walk" });
     look(5.8, -2.2, { label: "LOOK AT THE CHRISTMAS TREE", r: 1.5, lines: ["Real fairies are making the lights!", "It smells like pine and snow."] });
     eat(-5.6, 4.6, { label: "EAT A MINCE PIE", r: 1.4, food: "pasty", lines: ["Christmas mince pie - warm and spicy!", "Crumbs on the carpet... Hermione would tell me off."] });
@@ -69917,6 +69946,7 @@ void main() {
       }
       towerFun();
       const H = HOUSES[W2.house] || HOUSES.gryffindor;
+      const H2 = two && W2.houses && HOUSES[W2.houses[1]] || H;
       sc5().background = new Color(395280);
       B.hemi(4214944, 2101264, 0.35);
       W2.cam = { dist: 10, h: 8, yaw: 0, pitch: 0.8, fov: 52 };
@@ -69929,9 +69959,9 @@ void main() {
       B.light(-3, 4, 1, 16763024, 9, 14);
       B.light(3, 4, 1, 16763024, 9, 14);
       P.sofa(-2.6, 1.6, Math.PI / 2, H.c, { w: 2 });
-      P.sofa(2.6, 1.6, -Math.PI / 2, H.c, { w: 2 });
+      P.sofa(2.6, 1.6, -Math.PI / 2, H2.c, { w: 2 });
       P.banner(-4, 4.6, -5.7, 0, H.c, H.ico, 1.4, 2.6);
-      P.banner(4, 4.6, -5.7, 0, H.c, H.ico, 1.4, 2.6);
+      P.banner(4, 4.6, -5.7, 0, H2.c, H2.ico, 1.4, 2.6);
       for (const x2 of [-6.9, 6.9]) P.window(x2, 2.4, -2, x2 < 0 ? Math.PI / 2 : -Math.PI / 2, 1.4, 2.4, { col: 3824288 });
       B.particles({ w: 14, d: 12, y0: 0, y1: 5, n: 90, col: 16777215, size: 0.06, vy: -0.4 });
       const tr = B.group(4.6, 0, -3.6);
@@ -72039,7 +72069,8 @@ void main() {
       const DX = 60;
       B.room({ x: DX, z: 0, w: 12, d: 9, h: 4.4, floorM: M("wood", { rep: [4, 3] }), wallM: M("stone", { rep: [4, 1], rough: 0.85 }), occ: true, stoneCeil: true });
       const H = HOUSES[W2.house || "gryffindor"];
-      for (let i2 = 0; i2 < 5; i2++) fourPoster(DX - 4.8 + i2 * 2.4, -3, 0, H.c);
+      const H2 = two && W2.houses && HOUSES[W2.houses[1]] || H;
+      for (let i2 = 0; i2 < 5; i2++) fourPoster(DX - 4.8 + i2 * 2.4, -3, 0, (i2 % 2 ? H2 : H).c);
       B.light(DX, 3.5, 0, 16767136, 4, 10, true);
       P.lamp(DX + 2.4, -1.4, 0.75, 16767136, 4);
       const tab = B.group(DX + 3.6, 0, -1.6);
@@ -73059,7 +73090,11 @@ void main() {
       const myH = W2.house || "gryffindor";
       const { tables } = greatHall({ bright: 1 });
       const H = HOUSES[myH];
-      tables.forEach((t) => P.banner(t.x, 13, -21.6, 0, H.c, H.ico, 2, 5));
+      const HS2 = [.../* @__PURE__ */ new Set([myH, ...(two && W2.houses || []).filter(Boolean)])];
+      tables.forEach((t, n) => {
+        const Hn = HOUSES[HS2[n % HS2.length]];
+        P.banner(t.x, 13, -21.6, 0, Hn.c, Hn.ico, 2, 5);
+      });
       P.banner(0, 13.4, -21.5, 0, H.c, H.ico, 4, 6.5);
       tables.forEach(({ k, x: x2 }) => {
         for (const [s, z] of [[1, -9.5], [-1, -7.5], [1, -3.6], [-1, -1.2], [1, 7.6], [-1, 9.6]]) person({ x: x2 + s * 1.05, z, kind: "student", house: k, mode: "sit", face: s > 0 ? -Math.PI / 2 : Math.PI / 2, h: 0.45, y0: 0, talk: true, lines: ["You two went INTO the Chamber?!", "Is it true there was a giant snake?", "I was Petrified for WEEKS. I missed everything!"] });
@@ -76829,7 +76864,11 @@ void main() {
       const myH = W2.house || "gryffindor";
       const { tables } = greatHall({ bright: 1 });
       const H = HOUSES[myH];
-      tables.forEach((t) => P.banner(t.x, 13, -21.6, 0, H.c, H.ico, 2, 5));
+      const HS2 = [.../* @__PURE__ */ new Set([myH, ...(two && W2.houses || []).filter(Boolean)])];
+      tables.forEach((t, n) => {
+        const Hn = HOUSES[HS2[n % HS2.length]];
+        P.banner(t.x, 13, -21.6, 0, Hn.c, Hn.ico, 2, 5);
+      });
       tables.forEach(({ k, x: x2 }) => {
         for (const [s, z] of [[1, -9.5], [-1, -7.5], [1, -3.6], [-1, -1.2], [1, 7.6]]) person({ x: x2 + s * 1.05, z, kind: "student", house: k, mode: "sit", face: s > 0 ? -Math.PI / 2 : Math.PI / 2, h: 0.45, y0: 0, talk: true, lines: ["Professor Lupin is leaving. Best teacher we ever had.", "Did you hear? Sirius Black escaped AGAIN!", "Next year there is a Quidditch World Cup!"] });
       });
@@ -77950,7 +77989,11 @@ void main() {
       const myH = W2.house || "gryffindor";
       const { tables } = greatHall({ bright: 1 });
       const H = HOUSES[myH];
-      tables.forEach((t) => P.banner(t.x, 13, -21.6, 0, H.c, H.ico, 2, 5));
+      const HS2 = [.../* @__PURE__ */ new Set([myH, ...(two && W2.houses || []).filter(Boolean)])];
+      tables.forEach((t, n) => {
+        const Hn = HOUSES[HS2[n % HS2.length]];
+        P.banner(t.x, 13, -21.6, 0, Hn.c, Hn.ico, 2, 5);
+      });
       tables.forEach(({ k, x: x2 }) => {
         for (const [s, z] of [[1, -9.5], [-1, -7.5], [1, -3.6], [-1, -1.2], [1, 7.6]]) person({ x: x2 + s * 1.05, z, kind: "student", house: k, mode: "sit", face: s > 0 ? -Math.PI / 2 : Math.PI / 2, h: 0.45, y0: 0, talk: true, lines: ["Did you see Fred and George's fireworks? Best day EVER.", "Umbridge? Gone! Carried off by centaurs!", "Dumbledore's Army forever!"] });
       });
