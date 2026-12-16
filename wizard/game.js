@@ -68888,7 +68888,7 @@ void main() {
         }, dur: 0.8 }], { end: () => go6(p2) });
       } });
       function go6(p2) {
-        talk([["hat", (NM(p2) ? NM(p2) + "... " : "") + "Hmm... difficult. Very difficult. Plenty of courage, I see. Not a bad mind either. Let me ask you a few things..."]]);
+        talk([["hat", "Hmm... difficult. Very difficult. Plenty of courage, I see. Not a bad mind either. Let me ask you a few things..."]]);
         ask(p2);
       }
       function ask(p2) {
